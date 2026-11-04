@@ -553,7 +553,7 @@ def run_ttest(
     condition2: str | None = None,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str | None = "subject",
+    subject: str | None = None,
     group: str = "group",
     correction: str = "fdr_bh",
     permutations: int = 0,
@@ -596,13 +596,10 @@ def run_ttest(
                            'age' would be tested like a protein. There is one column per
                            protein, so no 'protein' or 'protein_id' column exists to drop.
                            For example ``drop_cols=['sample']``.
-    :param str subject: column with subject identifiers. The default is 'subject'; the
-                        column must exist in the table then, and it is dropped for an
-                        unpaired test, so never also list it in ``drop_cols``. Pass
-                        ``subject=None`` when the table has no such column, as in a
-                        table with only 'sample', 'strain' and the measurements. Both
-                        mistakes fail with ``['subject'] not found in axis``. A paired
-                        test needs it.
+    :param str subject: column with subject identifiers. Only needed for a paired test;
+                        leave it as ``None`` for unpaired samples. If a column is named
+                        here for an unpaired test it is dropped from the data, so never
+                        also list it in ``drop_cols``.
     :param str group: name of the column that holds the group labels (independent
                       variable), as written in the table header. The default is 'group';
                       pass another name when the labels are in a differently named

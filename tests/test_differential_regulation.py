@@ -191,6 +191,7 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
             condition1="A",
             condition2="B",
             drop_cols=None,
+            subject="subject",
             is_logged=False,
         )
         self.assertIn("FC", result.columns)
@@ -206,6 +207,7 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
             condition1="B",
             condition2="A",
             drop_cols=None,
+            subject="subject",
             is_logged=False,
         )
         expected_fc = (
@@ -214,6 +216,42 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
         )
         self.assertAlmostEqual(result["FC"].iloc[0], expected_fc)
         self.assertAlmostEqual(result["log2FC"].iloc[0], np.log2(expected_fc))
+
+
+class TestRunTtestSubjectOptional(unittest.TestCase):
+    """Tests that run_ttest needs no subject column unless the test is paired."""
+
+    def setUp(self):
+        self.df_without_subject = pd.DataFrame(
+            {
+                "group": ["A", "A", "A", "A", "B", "B", "B", "B"],
+                "protein": [1.4, 2.3, 4.5, 7.5, 6.2, 7.4, 9.6, 11.6],
+            }
+        )
+
+    def test_unpaired_test_runs_when_subject_is_not_given(self):
+        # Given a table with no subject column
+        df = self.df_without_subject
+
+        # When an unpaired test is run without naming a subject
+        result = dr.run_ttest(df, condition1="A", condition2="B", group="group")
+
+        # Then it returns the test result
+        self.assertIsInstance(result, pd.DataFrame)
+        self.assertIn("identifier", result.columns)
+
+    def test_unpaired_test_matches_the_result_when_subject_is_none(self):
+        # Given a table with no subject column
+        df = self.df_without_subject
+
+        # When the subject is left out and when it is passed as None
+        left_out = dr.run_ttest(df, condition1="A", condition2="B", group="group")
+        explicit_none = dr.run_ttest(
+            df, condition1="A", condition2="B", group="group", subject=None
+        )
+
+        # Then the results are identical
+        pd.testing.assert_frame_equal(left_out, explicit_none)
 
 
 class TestDropColsOptional(unittest.TestCase):
