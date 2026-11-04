@@ -125,7 +125,9 @@ def run_anova(
     :param str subject: column with subject identifiers which is used to determine
         whether the data is paired or unpaired. If ``None``, the data is treated as
         unpaired.
-    :param str group: column with group identifiers
+    :param str group: name of the column that holds the group labels. The default is
+        'group'; when the table names that column differently, for example
+        'strain' or 'condition', pass its name here.
     :param int permutations: number of permutations used to estimate false discovery
         rates. Only supported for unpaired data, see above.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
@@ -278,7 +280,9 @@ def run_ancova(
                            or ``[]`` to drop no columns.
     :param str subject: column with subject identifiers, only used to check that the
         data is not paired. It is not used as a feature.
-    :param str group: column with group identifiers
+    :param str group: name of the column that holds the group labels. The default is
+        'group'; when the table names that column differently, for example
+        'strain' or 'condition', pass its name here.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed. Only affects how fold changes
@@ -540,6 +544,9 @@ def run_ttest(
     permutation-based (if permutations>0) or Benjamini/Hochberg (if permutations=0)
     multiple hypothesis correction.
 
+    This compares exactly two groups of one factor. Use ``run_anova`` to compare three
+    or more groups, and ``run_two_way_anova`` for a design with two factors.
+
     A paired t-test is used if ``subject`` is given and every subject is measured in
     both conditions, otherwise an unpaired t-test.
 
@@ -550,16 +557,24 @@ def run_ttest(
         ``group`` column. The order defines the direction of the comparison
         (``condition1`` vs. ``condition2``): ``log2FC`` is ``mean(condition1) -
         mean(condition2)`` for logged data, so a positive ``log2FC`` means
-        ``condition1`` is higher than ``condition2``.
+        ``condition1`` is higher than ``condition2``. Copy the value exactly as it is
+        written in the table (for example 'WT', not 'wild type').
     :param str condition2: second of two conditions of the independent variable
-        (the reference in the comparison)
+        (the reference in the comparison). To compare several groups with one
+        reference, call this function once per pair.
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns. The ``subject`` column should
                            not be included here as it is handled separately.
     :param str subject: column with subject identifiers, used to determine whether the
-        samples are paired. If ``None``, the samples are treated as unpaired.
-    :param str group: column with group identifiers (independent variable)
+        samples are paired. If ``None``, the samples are treated as unpaired. The
+        default is 'subject' and that column must then exist in the table; it is
+        dropped for an unpaired test, so never also list it in ``drop_cols``. Pass
+        ``subject=None`` when the table has no such column.
+    :param str group: name of the column that holds the group labels (independent
+        variable). The default is 'group'; when the table names that column
+        differently, for example 'strain', 'genotype' or 'condition', pass its name
+        here. ``condition1`` and ``condition2`` are values in this column.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
         methods
     :param int permutations: number of permutations used to estimate false discovery
