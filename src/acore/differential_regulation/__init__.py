@@ -119,9 +119,12 @@ def run_anova(
 
     :param pd.DataFrame df: pandas dataframe with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
+               The table is passed as ``df``; there is no ``data`` parameter.
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the dataframe. Pass ``None``
                            or ``[]`` to drop no columns.
+                           Use the exact column names from the table header; never a name
+                           made up from the wording of the task.
     :param str subject: column with subject identifiers which is used to determine
         whether the data is paired or unpaired. If ``None``, the data is treated as
         unpaired.
@@ -274,10 +277,13 @@ def run_ancova(
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                and covariates as columns (with additional columns 'group', 'sample' and
                'subject').
+               The table is passed as ``df``; there is no ``data`` parameter.
     :param list covariates: list of covariates to include in the model (column in df)
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns.
+                           Use the exact column names from the table header; never a name
+                           made up from the wording of the task.
     :param str subject: column with subject identifiers, only used to check that the
         data is not paired. It is not used as a feature.
     :param str group: name of the column that holds the group labels. The default is
@@ -376,10 +382,13 @@ def run_repeated_measurements_anova(
 
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
+               The table is passed as ``df``; there is no ``data`` parameter.
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns. The ``subject`` column must not
                            be included here as it is required for the analysis.
+                           Use the exact column names from the table header; never a name
+                           made up from the wording of the task.
     :param str subject: column with subject identifiers
     :param str within: column with within factor identifiers
     :param str correction: method of pvalue correction see apply_pvalue_correction for
@@ -470,9 +479,12 @@ def run_mixed_anova(
 
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
+               The table is passed as ``df``; there is no ``data`` parameter.
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns.
+                           Use the exact column names from the table header; never a name
+                           made up from the wording of the task.
     :param str subject: column with subject identifiers
     :param str within: column with within factor identifiers
     :param str between: column with between factor identifiers
@@ -552,6 +564,7 @@ def run_ttest(
 
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and feature identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
+               The table is passed as ``df``; there is no ``data`` parameter.
     :param str condition1: first of two conditions of the independent variable. If
         ``None`` (together with ``condition2``), the two groups are inferred from the
         ``group`` column. The order defines the direction of the comparison
@@ -566,6 +579,8 @@ def run_ttest(
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns. The ``subject`` column should
                            not be included here as it is handled separately.
+                           Use the exact column names from the table header; never a name
+                           made up from the wording of the task.
     :param str subject: column with subject identifiers, used to determine whether the
         samples are paired. If ``None``, the samples are treated as unpaired. The
         default is 'subject' and that column must then exist in the table; it is
@@ -734,11 +749,16 @@ def run_two_way_anova(
 
     :param pd.DataFrame df: processed pandas DataFrame with samples as rows, and proteins
                and groups as columns.
+               The table is passed as ``df``; there is no ``data`` parameter.
     :param list drop_cols: column names to drop from DataFrame. Pass ``None`` or ``[]``
                            to drop no columns.
+                           Use the exact column names from the table header; never a name
+                           made up from the wording of the task.
     :param str subject: column name containing subject identifiers.
-    :param list group: column names corresponding to independent variable groups.
-                       Defaults to ('group', 'secondary_group').
+    :param list group: names of the two columns that hold the labels of the two factors
+                       (independent variables), for example ['genotype', 'treatment'].
+                       Defaults to ('group', 'secondary_group'), so name them when the
+                       table calls these columns anything else.
     :return: Two DataFrames, anova results and residuals.
 
     Example::
