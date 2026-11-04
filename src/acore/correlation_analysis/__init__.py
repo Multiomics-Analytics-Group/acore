@@ -227,6 +227,7 @@ def calculate_rm_correlation(
     repeated measures (rm).
 
     :param df: pandas dataframe with subjects as rows and two features and columns.
+        The table is passed as ``df``; there is no ``data`` parameter.
     :param str x: feature a name.
     :param str y: feature b name.
     :param subject: column name containing the covariate variable.
@@ -384,6 +385,7 @@ def run_efficient_correlation(
     assuming a fixed number of observations.
 
     :param data: pandas dataframe with samples as index and features as columns (numeric data only).
+        The table is passed as ``data``; there is no ``df`` parameter.
     :param str method: method to use for correlation calculation ('pearson', 'spearman').
     :param drop_cols: metadata columns to exclude from correlation, such as a column
                       holding the sample IDs of a table read from a file.

@@ -412,6 +412,7 @@ def run_enrichment(
 
     :param data: pandas.DataFrame with annotations for dataset features
         (columns: 'annotation', 'identifier', 'group').
+        The table is passed as ``data``; there is no ``df`` parameter.
     :param str foreground_id: group identifier of features that belong to the foreground.
     :param str background_id: group identifier of features that belong to the background.
     :param int foreground_pop: number of features in the foreground.

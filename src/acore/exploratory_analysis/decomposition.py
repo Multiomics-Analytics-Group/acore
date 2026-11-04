@@ -314,6 +314,7 @@ def run_umap(
 
     :param data: pandas dataframe with samples as rows and protein identifiers as columns
                  (with additional columns 'group', 'sample' and 'subject').
+                 The table is passed as ``data``; there is no ``df`` parameter.
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is [] if None.
                            Names that are not columns are ignored with a warning, and
