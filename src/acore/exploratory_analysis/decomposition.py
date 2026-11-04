@@ -97,7 +97,8 @@ def run_pca(
     https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html.
 
     :param data: pandas dataframe with samples as rows and protein identifiers as columns
-                 (with additional columns 'group', 'sample' and 'subject').
+                 (with additional columns 'group', 'sample' and 'subject'). The table is
+                 passed as ``data``; this function has no ``df`` parameter.
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is [] if None. Drop the identifier columns that are
                            not measurements, such as 'sample' and 'subject'.
