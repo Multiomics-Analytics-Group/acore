@@ -556,8 +556,14 @@ def run_ttest(
     permutation-based (if permutations>0) or Benjamini/Hochberg (if permutations=0)
     multiple hypothesis correction.
 
-    This compares exactly two groups of one factor. Use ``run_anova`` to compare three
-    or more groups, and ``run_two_way_anova`` for a design with two factors.
+    This compares exactly two groups of one factor, so name both ``condition1`` and
+    ``condition2``, two values from the ``group`` column. They can be omitted only
+    when the column holds exactly two groups. To compare each of several groups with
+    a reference, call it once per group, for example
+    ``run_ttest(df, condition1='WT', condition2='zwf', group='strain', drop_cols=['sample'])``
+    and again with ``condition2='sucA'``. Read the labels from the table; do not invent
+    them. Use ``run_anova`` to compare three or more groups at once, and
+    ``run_two_way_anova`` for a design with two factors.
 
     A paired t-test is used if ``subject`` is given and every subject is measured in
     both conditions, otherwise an unpaired t-test.
