@@ -268,7 +268,6 @@ replacemissingfromgaussian.html
 
     :param data: pandas dataframe with samples as rows and protein identifiers as
                  columns (with additional columns 'group', 'sample' and 'subject').
-                 The table is passed as ``data``; there is no ``df`` parameter.
     :param list drop_cols: list of column labels to be dropped from the imputation.
     :param group: group column or Series indexed by samples. It is not used for
                       the imputation, but excluded from it and returned as the first
@@ -371,7 +370,6 @@ def imputation_zeros(
     Replace missing values with zeros.
 
     :param data: DataFrame with samples as rows and features as columns.
-        The table is passed as ``data``; there is no ``df`` parameter.
     :param list drop_cols: columns to permanently drop before imputation. If a column
                            appears in both "on_cols" and "drop_cols" it will be dropped
                            and a warning is emitted. Text columns need not be listed,
@@ -420,7 +418,6 @@ def imputation_half_minimum(
     Replace missing values with half the per-column minimum of observed values.
 
     :param data: DataFrame with samples as rows and features as columns.
-        The table is passed as ``data``; there is no ``df`` parameter.
     :param list drop_cols: columns to permanently drop before imputation. If a column
                            appears in both ``on_cols`` and ``drop_cols`` it will be dropped
                            and a warning is emitted.

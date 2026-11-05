@@ -127,7 +127,6 @@ def run_anova(
 
     :param pd.DataFrame df: pandas dataframe with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
-               The table is passed as ``df``; there is no ``data`` parameter.
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the dataframe. Pass ``None``
                            or ``[]`` to drop no columns.
@@ -541,7 +540,6 @@ def run_mixed_anova(
 
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
-               The table is passed as ``df``; there is no ``data`` parameter.
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns.
@@ -973,7 +971,6 @@ def run_two_way_anova(
 
     :param pd.DataFrame df: processed pandas DataFrame with samples as rows, and proteins
                and groups as columns.
-               The table is passed as ``df``; there is no ``data`` parameter.
     :param list drop_cols: column names to drop from DataFrame. Pass ``None`` or ``[]``
                            to drop no columns.
                            List every column that

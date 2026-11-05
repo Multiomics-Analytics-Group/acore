@@ -64,7 +64,6 @@ def extract_percentage_missing(
     lower ratio than the minimum threshold defined.
 
     :param data: pandas dataframe with group as rows and protein identifier as column.
-        The table is passed as ``data``; there is no ``df`` parameter.
     :param float missing_max: maximum ratio of missing/valid values to be filtered.
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is ['sample'] if None.
