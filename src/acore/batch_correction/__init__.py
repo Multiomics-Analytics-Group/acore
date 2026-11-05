@@ -18,6 +18,8 @@ def combat_batch_correction(
     # index_cols: list[str],
 ) -> pd.DataFrame:
     """
+    Corrects data for batch effects; the data must have no missing values.
+
     This function corrects processed data for batch effects. For more information visit:
     https://github.com/epigenelabs/inmoose
 
@@ -25,6 +27,10 @@ def combat_batch_correction(
                  Columns that are not numbers, such as 'sample' and 'group', are kept
                  unchanged in the result.
                  The table is passed as ``data``; there is no ``df`` parameter.
+                 It must have no missing values (NaN): otherwise the call fails with
+                 ``The count matrix contains NaN values``. Run an imputation first, for
+                 example ``imputation_KNN``, and pass its result here, not the original
+                 table.
     :param batch_col: column with the batch identifiers
         Use the exact column names from the table header; never a name made up from the
         wording of the task.
@@ -35,6 +41,10 @@ def combat_batch_correction(
     Example::
 
         result = combat_batch_correction(data, batch_col="batch")
+
+        # a table with missing values: impute first, then correct the imputed table
+        imputed = imputation_KNN(data, drop_cols=["sample"], group="group")
+        result = combat_batch_correction(imputed, batch_col="site")
 
     """
     check_columns_in_data(data, batch_col=batch_col)
