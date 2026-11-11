@@ -817,12 +817,17 @@ def run_two_way_anova(
             "exactly two group columns."
         )
 
+    acore.utils.check_columns_in_data(df, subject=subject, group=group)
+
     if _is_paired(df, subject, group):
         raise ValueError(
             "Paired data (subjects measured in more than one group) is not supported "
             "by run_two_way_anova. Use run_mixed_anova instead."
         )
     drop_cols = drop_cols or []
+    drop_cols = acore.utils.columns_to_drop(
+        df, drop_cols, "drop_cols", required={"subject": subject, "group": group}
+    )
     df = df.copy()
     factor_a, factor_b = group
     df = df.set_index([subject] + group)
