@@ -26,7 +26,6 @@ __all__ = [
     "decomposition",
     "differential_regulation",
     "drift_correction",
-    "dsp_pandas",
     "enrichment_analysis",
     "exploratory_analysis",
     "filter_metabolomics",
