@@ -23,7 +23,10 @@ from acore.types.differential_analysis import (
     TtestSchema,
 )
 
+# The statistical helpers stay behind their modules: only the run_* functions
+# are public, and calculate_anova, the one-way ANOVA of a single column.
 from . import effect_sizes, format_test_table, tests
+from .tests import calculate_anova
 
 __all__ = [
     "run_ancova",
