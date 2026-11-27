@@ -12,7 +12,8 @@
 #
 # The analysis has two parts:
 #
-# 1. **UMAP**: do the samples group by strain, and do the QC samples sit in the middle?
+# 1. **UMAP**: do the samples group by strain, and do the pooled quality control (QC)
+#    samples sit in the middle?
 # 2. **Differential analysis**: which metabolites differ
 #    - between phage-resistant strains and the wild type (two groups), and
 #    - between the three strains (ANOVA with pairwise posthoc tests).
@@ -21,7 +22,7 @@
 # [decomposition](../api/exploratory_analysis/decomposition.ipynb) and [differential
 # regulation](../api/diff_reg/differential_regulation_two_groups.ipynb).
 
-# %% tags=["hide-output"] %pip install acore vuecore
+# %%
 
 # %%
 from pathlib import Path
@@ -37,9 +38,10 @@ import acore.normalization as an
 
 dsp_pandas.format.set_pandas_options(max_colwidth=60)
 
-# %% [markdown] Parameters of this notebook
+# %% [markdown]
+# Parameters of this notebook
 
-# %% tags=["parameters"] folder in the acore repository, searched from the working
+# %%
 # directory upwards
 local_dir: str = "example_data/MTBLS13411"
 # fallback outside the repository (e.g. Google Colab): download from the main branch
@@ -77,8 +79,9 @@ meta_cols = [strain_type, strain]
 omics = omics_and_meta.drop(columns=meta_cols)
 omics_and_meta[meta_cols].value_counts(dropna=False).to_frame()
 
-# %% [markdown] Summary of the metabolite intensities per sample. The distributions are
-# similar across samples, so no further normalization is applied here.
+# %% [markdown]
+# Summary of the metabolite intensities per sample. The replica counts are the same for
+# each strain.
 
 # %% tags=["hide-input"]
 omics.T.describe().T.join(omics_and_meta[strain])
@@ -119,14 +122,15 @@ figure = get_embedding_plot_interactive(
 )
 figure
 
-# %% [markdown] The wild type and the `rapZE227Stop` replicates each form a tight
-# cluster, separated from each other. Five of the six `WRP` replicates form a third
-# cluster, while `WRP-1` lies with the `rapZE227Stop` samples. This sample could be
-# checked further before drawing conclusions. The three QC samples lie close together,
-# which indicates a stable measurement over the run. UMAP preserves local neighborhoods
-# only: distances between clusters are not directly interpretable, and the exact
-# coordinates can change between runs. The differential analysis below quantifies which
-# metabolites drive the separation.
+# %% [markdown]
+# The wild type and the `rapZE227Stop` replicates each form a tight cluster, separated
+# from each other. Five of the six `WRP` replicates form a third cluster, while `WRP-1`
+# lies closer to the `rapZE227Stop` samples. This sample could be checked further before
+# drawing conclusions. The three QC samples lie close together, which indicates a stable
+# measurement over the run. UMAP preserves local neighborhoods only: distances between
+# clusters are not directly interpretable, and the exact coordinates can change between
+# runs. The differential analysis below quantifies which metabolites drive the
+# separation.
 
 # %% [markdown]
 # ## Differential analysis: phage-resistant versus wild type
@@ -151,12 +155,13 @@ anova_two_groups = (
 )
 anova_two_groups[["group1", "group2"]].drop_duplicates()
 
-# %% [markdown] Number of differentially abundant metabolites:
+# %% [markdown]
+#
 
 # %%
 anova_two_groups["rejected"].value_counts()
 
-# %% [markdown] The top hits by adjusted p-value. The GlcN6P pathway metabolites
+# %% [markdown]
 # N-acetylglucosamine 1-phosphate, UDP-N-acetylglucosamine and N-acetylglucosamine
 # 6-phosphate are among the most significant, and are higher in the phage-resistant
 # strains, matching the findings of the study.
@@ -164,7 +169,7 @@ anova_two_groups["rejected"].value_counts()
 # %%
 anova_two_groups.filter(regex="mean|std|log2FC|pvalue|padj|rejected").head(20)
 
-# %% [markdown] The volcano plot shows the log2 fold change against the unadjusted
+# %% [markdown]
 # p-value. Red metabolites are significant after FDR correction.
 
 # %%
@@ -195,7 +200,7 @@ anova_three_groups.filter(
     regex="^padj|^rejected|posthoc pvalue adj|posthoc rejected|log2FC"
 ).head(9)
 
-# %% [markdown] Number of metabolites with a significant omnibus test, and number of
+# %% [markdown]
 # significant metabolites per pairwise comparison:
 
 # %%
@@ -236,7 +241,8 @@ figures["WRP~rapZE227Stop"]
 # ### Metabolites changed in both mutants
 # Metabolites that are significantly different from the wild type in both resistant
 # mutants are candidates for a shared resistance mechanism. Note that the comparison with
-# `rapZE227Stop` has the wild type as `group1`, so its fold change has the opposite sign.
+# `rapZE227Stop` has the wild type as `group1`, so its fold change has the opposite sign
+# (therefore we invert it in the following code snippet).
 
 # %%
 vs_wt = (
@@ -254,4 +260,5 @@ vs_wt = (
 shared = vs_wt["posthoc rejected"].all(axis=1)
 vs_wt.loc[shared].sort_values(("log2FC_vs_WT", "WRP"), ascending=False)
 
-# %% [markdown] Done.
+# %% [markdown]
+# Done.
