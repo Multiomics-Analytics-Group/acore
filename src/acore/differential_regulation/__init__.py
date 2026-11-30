@@ -478,10 +478,12 @@ def run_ttest(
     :param int permutations: number of permutations used to estimate false discovery
         rates.
     :param bool is_logged: data is log-transformed
-    :raises ValueError: if conditions are not given and the ``group`` column does not
-        contain exactly two unique groups, or if only one condition is given.
     :param bool non_par: if True, normality and variance equality assumptions are checked
                          and non-parametric test Mann Whitney U test if not passed
+
+    :raises ValueError: if conditions are not given and the ``group`` column does not
+        contain exactly two unique groups, or if only one condition is given.
+
     :return: Pandas DataFrame with columns 'identifier', 'group1', 'group2',
         'mean(group1)', 'mean(group2)', 'std(group1)', 'std(group2)', 'Log2FC', 'FC',
         'rejected', 'T-statistics', 'p-value', 'correction', '-log10 p-value', and
@@ -495,13 +497,14 @@ def run_ttest(
                            paired=False, correction='fdr_bh', permutations=50,
                 )
     """
+
     if (condition1 is None) != (condition2 is None):
         raise ValueError(
             "Provide both condition1 and condition2, or neither to infer them from "
             f"column '{group}'."
         )
     if condition1 is None:
-        available = df[group].dropna().unique().tolist()
+        available = [str(c) for c in df[group].dropna().unique().sort_values()]
         if len(available) != 2:
             raise ValueError(
                 f"Found {len(available)} groups in column '{group}': {available}. "
