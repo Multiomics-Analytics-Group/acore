@@ -17,14 +17,15 @@ Python >=3.10.
 pip install -e '.[dev]'          # dev install (add '.[all]' for optional network/KM/TDA modules, '.[docs]' for docs)
 pytest tests                      # CI runs `python -m pytest tests`
 pytest tests/test_normalization.py::test_name   # single test
-ruff check src                    # lint (CI)
-black . && isort .                # format (CI checks black + isort, profile=black)
+ruff check src                    # lint incl. import sorting (CI); add --fix to sort imports
+ruff format .                     # format (CI checks `ruff format --check .`)
 pytest tests_api                  # tests hitting external APIs (UniProt etc.); run separately, weekly CI only
 ```
 
-Pre-commit (`.pre-commit-config.yaml`) runs black, isort and `ruff check` on `src/`,
-mirroring CI; set up once per clone with `pip install pre-commit && pre-commit install`,
-run manually with `pre-commit run --all-files`. Don't bypass it with `--no-verify`.
+Pre-commit (`.pre-commit-config.yaml`) runs `ruff check` (incl. isort rules) on `src/`
+and `ruff format`, mirroring CI; set up once per clone with `pip install pre-commit &&
+pre-commit install`, run manually with `pre-commit run --all-files`. Don't bypass it with
+`--no-verify`.
 
 Docs: `pip install .[docs]`, then `sphinx-build` from `docs/` (see `docs/README.md`).
 Notebooks in `docs/api/` are paired with `.py` (jupytext percent format, configured in

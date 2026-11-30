@@ -58,10 +58,8 @@ docs = [
   "vuecore>=0.3.0",
 ]
 dev = [
-  "black[jupyter]",
   "flake8",
   "ruff",
-  "isort",
   "pytest",
   "pytest-cov",
   "twine",
@@ -99,7 +97,9 @@ Documentation = "https://analytics-core.readthedocs.io/"
 # 1. Enable flake8-bugbear (`B`) rules
 # 2. Enable pycodestyle (`E`) errors and (`W`) warnings
 # 3. Pyflakes (`F`) errors
+# 4. Enable isort (`I`) rules: import sorting (replaces the isort package)
 # extend-select = ["E", "W", "F", "B"]
+extend-select = ["I"] # default rules (E4, E7, E9, F) plus import sorting
 # Ignore line length errors:
 # ignore = ["E501"]
 
@@ -110,9 +110,6 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools_scm]
 # https://setuptools-scm.readthedocs.io/ 
 # used to pick up the version from the git tags or the latest commit.
-
-[tool.isort]
-profile = "black"
 
 # [entrypoints]
 # console_scripts = {

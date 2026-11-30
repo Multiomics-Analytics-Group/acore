@@ -207,7 +207,6 @@ reference/api/pandas.DataFrame.groupby.html
     ret = []
     # In case of multiple comparisons this is used to get all possible combinations
     for g1, g2 in regulation_data.groupby(groups).groups:
-
         df = regulation_data.groupby(groups).get_group((g1, g2))
 
         df["up_pairwise_regulation"] = (df[pval_col] <= correction_alpha) & (
