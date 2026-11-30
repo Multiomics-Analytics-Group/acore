@@ -83,7 +83,7 @@ def run_cpca_drift_correction(
     var_cpc = np.round(var_projected / np.sum(Xs**2), 3)[:n_comps]
     logger.info(
         "CPC explained variance: %s",
-        str(dict(zip([f"CPC{i+1}" for i in range(n_comps)], var_cpc))),
+        str(dict(zip([f"CPC{i + 1}" for i in range(n_comps)], var_cpc))),
     )
 
     W = cpcs[:, :n_comps]
