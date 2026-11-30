@@ -1,6 +1,7 @@
 """Differential regulation module."""
 
 import warnings
+from collections.abc import Iterable
 
 import numpy as np
 import pandas as pd
@@ -388,6 +389,11 @@ def run_mixed_anova(
 
     .. _source: https://en.wikipedia.org/wiki/Mixed-design_analysis_of_variance
 
+    Use `run_mixed_anova` when the same subjects are measured under several conditions of
+    one factor, for example timepoints, and also differ on a between-subject factor such
+    as treatment. Use `run_two_way_anova` when every sample is an independent observation
+    and you want main effects and the interaction.
+
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
     :param float alpha: error rate for multiple hypothesis correction
@@ -408,6 +414,7 @@ def run_mixed_anova(
                                  within='group', between='group2',
                 )
     """
+
     drop_cols = drop_cols or []
     df = df.drop(drop_cols, axis=1).dropna(axis=1)
     aov_results = []
@@ -597,10 +604,15 @@ def run_two_way_anova(
     df: pd.DataFrame,
     drop_cols: list[str] | None = None,
     subject: str = "subject",
-    group: list[str] | None = None,
+    group: Iterable[str] = ("group", "secondary_group"),
 ) -> tuple[pd.DataFrame, dict[str, pd.Series]]:
     """
-    Run a 2-way ANOVA when df['secondary_group'] is not empty
+    Run a 2-way ANOVA when df['secondary_group'] is not empty.
+
+    Use `run_mixed_anova` when the same subjects are measured under several conditions of
+    one factor, for example timepoints, and also differ on a between-subject factor such
+    as treatment. Use `run_two_way_anova` when every sample is an independent observation
+    and you want main effects and the interaction.
 
     :param pd.DataFrame df: processed pandas DataFrame with samples as rows, and proteins
                and groups as columns.
@@ -618,8 +630,13 @@ def run_two_way_anova(
                                    group=['group', 'secondary_group']
                 )
     """
-    if group is None:
-        group = ["group", "secondary_group"]
+
+    if len(group) != 2:
+        raise ValueError(
+            f"Expected two group columns, got {len(group)}: {group}. Please provide "
+            "exactly two group columns."
+        )
+
     drop_cols = drop_cols or []
     df = df.copy()
     factor_a, factor_b = group
