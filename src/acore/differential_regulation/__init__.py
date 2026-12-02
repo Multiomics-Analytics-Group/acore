@@ -255,7 +255,7 @@ def run_ancova(
         result = run_ancova(df,
                             covariates=['age'], alpha=0.05,
                             drop_cols=["sample",'subject'], subject='subject',
-                            group='group', permutations=50
+                            group='group'
                 )
     """
     if non_par:
@@ -345,8 +345,7 @@ def run_repeated_measurements_anova(
 
         result = run_repeated_measurements_anova(df,
                                                  alpha=0.05, drop_cols=['sample'],
-                                                 subject='subject', within='group',
-                                                 permutations=50
+                                                 subject='subject', within='group'
                 )
     """
     drop_cols = drop_cols or []
@@ -510,7 +509,8 @@ def run_ttest(
     :param str correction: method of pvalue correction see apply_pvalue_correction for
         methods
     :param int permutations: number of permutations used to estimate false discovery
-        rates.
+        rates. Only supported for unpaired samples: if ``paired`` and ``> 0`` a
+        warning is raised and ``correction`` is used instead.
     :param bool is_logged: data is log-transformed
     :param bool non_par: if True, normality and variance equality assumptions are checked
                          and non-parametric test Mann Whitney U test if not passed
@@ -546,6 +546,16 @@ def run_ttest(
                 "'condition1' and 'condition2'."
             )
         condition1, condition2 = available
+    if paired and permutations > 0:
+        # the permutation null is a between-group one-way ANOVA, which ignores the
+        # pairing
+        warnings.warn(
+            "Permutation-based FDR is not supported for paired samples; using "
+            f"'{correction}' correction instead.",
+            UserWarning,
+            stacklevel=2,
+        )
+        permutations = 0
     drop_cols = drop_cols or []
     columns = [
         "T-Statistics",
