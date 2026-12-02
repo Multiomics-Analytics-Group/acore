@@ -586,13 +586,14 @@ def run_ttest(
         condition2.astype(str) if not isinstance(condition2, str) else condition2
     )
     if is_logged:
-        scores["FC"] = scores["log2FC"].apply(lambda x: np.power(2, x))
+        scores["FC"] = np.power(2, scores["log2FC"])
     else:
         scores = scores.rename(columns={"log2FC": "FC"})
+        scores["log2FC"] = np.log2(scores["FC"].where(scores["FC"] > 0))
 
-    scores["-log10 pvalue"] = [
-        -np.log10(x) if x != 0 else -np.log10(alpha) for x in scores["pvalue"].values
-    ]
+    scores["-log10 pvalue"] = -np.log10(
+        scores["pvalue"].where(scores["pvalue"] != 0, alpha)
+    )
     scores["Method"] = method
     scores.index.name = "identifier"
     scores = scores.reset_index()

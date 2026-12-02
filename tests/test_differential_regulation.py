@@ -1,5 +1,6 @@
 import unittest
 
+import numpy as np
 import pandas as pd
 import pingouin as pg
 
@@ -170,6 +171,49 @@ class TestCalculateTtest(unittest.TestCase):
         )
 
         self.assertEqual(result.values.tolist(), expected_result.values.tolist())
+
+
+class TestRunTtestUnloggedFoldChange(unittest.TestCase):
+    """run_ttest with is_logged=False reports both FC and log2FC."""
+
+    def setUp(self):
+        self.df = pd.DataFrame(
+            {
+                "subject": [1, 2, 3, 4, 1, 2, 3, 4],
+                "group": ["A", "A", "A", "A", "B", "B", "B", "B"],
+                "protein": [1.4, 2.3, 4.5, 7.5, 6.2, 7.4, 9.6, 11.6],
+            }
+        )
+
+    def test_fc_and_log2fc_columns_present(self):
+        result = dr.run_ttest(
+            self.df,
+            condition1="A",
+            condition2="B",
+            drop_cols=None,
+            is_logged=False,
+        )
+        self.assertIn("FC", result.columns)
+        self.assertIn("log2FC", result.columns)
+        # log2FC must be derived from FC
+        self.assertAlmostEqual(
+            result["log2FC"].iloc[0], np.log2(result["FC"].iloc[0]), places=10
+        )
+
+    def test_fc_is_ratio_of_means(self):
+        result = dr.run_ttest(
+            self.df,
+            condition1="B",
+            condition2="A",
+            drop_cols=None,
+            is_logged=False,
+        )
+        expected_fc = (
+            self.df.loc[self.df["group"] == "B", "protein"].mean()
+            / self.df.loc[self.df["group"] == "A", "protein"].mean()
+        )
+        self.assertAlmostEqual(result["FC"].iloc[0], expected_fc)
+        self.assertAlmostEqual(result["log2FC"].iloc[0], np.log2(expected_fc))
 
 
 class TestDropColsOptional(unittest.TestCase):
