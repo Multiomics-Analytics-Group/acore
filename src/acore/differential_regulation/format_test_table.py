@@ -26,12 +26,14 @@ def format_anova_table(
 
     :param df: pandas dataframe with samples as rows and protein identifiers as columns
                (with additional columns 'group', 'sample' and 'subject').
-    :param list[tuple] aov_results: list of tuples with anova results (one tuple per feature).
-    :param list[dataframes] pairwise_results: list of pandas dataframes with
-                                              posthoc tests results
+    :param list[tuple] aov_results: list of tuples with anova results (one tuple per
+        feature).
+    :param list[dataframes] pairwise_results: list of pandas dataframes with posthoc
+                                              tests results
     :param str group: column with group identifiers
     :param float alpha: error rate for multiple hypothesis correction
-    :param int permutations: number of permutations used to estimate false discovery rates
+    :param int permutations: number of permutations used to estimate false discovery
+        rates
     :return: Pandas dataframe
     """
     columns = ["identifier", "dfk", "dfn", "F-statistics", "pvalue"]
