@@ -506,7 +506,9 @@ class TestDropColsOptional(unittest.TestCase):
         self.assertTrue((result["padj"] <= 1).all())
 
         with self.assertWarns(UserWarning):
-            result = dr.run_ttest(make(True), "A", "B", subject="subject", permutations=20)
+            result = dr.run_ttest(
+                make(True), "A", "B", subject="subject", permutations=20
+            )
         self.assertTrue(result["correction"].eq("fdr_bh").all())
         self.assertEqual(result["Method"].iloc[0], "Paired t-test")
 

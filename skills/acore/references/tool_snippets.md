@@ -25,7 +25,9 @@ def load(path: str) -> pd.DataFrame:
 
     suffix = pathlib.Path(path).suffix.lower()
     if suffix not in READERS:
-        raise ValueError(f"Unsupported extension {suffix!r}; expected {sorted(READERS)}")
+        raise ValueError(
+            f"Unsupported extension {suffix!r}; expected {sorted(READERS)}"
+        )
     return READERS[suffix](path)
 ```
 
@@ -66,9 +68,9 @@ from acore.imputation_analysis import imputation_KNN
 df = load("normalized.csv")
 imputed = imputation_KNN(
     df,
-    drop_cols=None,      # metadata columns to exclude, e.g. ["sample", "subject"]
-    group=None,          # impute within group when set
-    cutoff=0.6,          # min fraction of valid values: features missing in more than 40% are skipped
+    drop_cols=None,  # metadata columns to exclude, e.g. ["sample", "subject"]
+    group=None,  # impute within group when set
+    cutoff=0.6,  # min fraction of valid values: features missing in more than 40% are skipped
     alone=True,
     n_neighbors=3,
 )
@@ -92,13 +94,13 @@ assert group in df.columns, f"Missing required group column: {group}"
 res = run_anova(
     df,
     alpha=0.05,
-    drop_cols=["sample", "subject"],   # REQUIRED: acore defaults to None (drops nothing)
-    subject=None,                      # name the column for paired/repeated-measures designs;
-                                       # a non-None subject that is not a column raises KeyError
+    drop_cols=["sample", "subject"],  # REQUIRED: acore defaults to None (drops nothing)
+    subject=None,  # name the column for paired/repeated-measures designs;
+    # a non-None subject that is not a column raises KeyError
     group=group,
     permutations=0,
     correction="fdr_bh",
-    is_logged=True,                    # WRONG value silently corrupts log2FC
+    is_logged=True,  # WRONG value silently corrupts log2FC
     non_par=False,
 )
 res.to_csv("anova.csv", index=False)
@@ -115,11 +117,11 @@ res = run_ttest(
     condition1="control",
     condition2="treated",
     alpha=0.05,
-    drop_cols=["sample"],              # REQUIRED: acore defaults to None (drops nothing).
-                                       # Keep `subject` out: run_ttest drops it itself, and a
-                                       # second drop raises KeyError
-    subject=None,                      # unpaired; pass the subject column name to run a
-                                       # paired t-test if every subject is in both conditions
+    drop_cols=["sample"],  # REQUIRED: acore defaults to None (drops nothing).
+    # Keep `subject` out: run_ttest drops it itself, and a
+    # second drop raises KeyError
+    subject=None,  # unpaired; pass the subject column name to run a
+    # paired t-test if every subject is in both conditions
     group="group",
     correction="fdr_bh",
     permutations=0,
@@ -134,17 +136,19 @@ import numpy as np
 from acore.multiple_testing import apply_pvalue_correction
 
 res = load("anova.csv")
-pvalues = np.asarray(res["pvalue"], dtype=float)   # None/missing -> np.nan
+pvalues = np.asarray(res["pvalue"], dtype=float)  # None/missing -> np.nan
 
 rejected, adjusted = apply_pvalue_correction(
     pvalues,
     alpha=0.05,
-    method="fdr_bh",   # acore defaults to "bonferroni"; prefer fdr_bh
+    method="fdr_bh",  # acore defaults to "bonferroni"; prefer fdr_bh
 )
 res["rejected"], res["padj"] = rejected, adjusted
 # `rejected` is a float array with NaN where the p-value was missing, so count NaN-aware.
 n_rejected = int(np.nansum(rejected))
-print(f"{n_rejected} of {int(np.isfinite(pvalues).sum())} tested rejected at alpha=0.05")
+print(
+    f"{n_rejected} of {int(np.isfinite(pvalues).sum())} tested rejected at alpha=0.05"
+)
 ```
 
 Report `padj`, never raw `pvalue`.
@@ -156,7 +160,7 @@ Performs a network request to the UniProt API.
 ```python
 from acore.io import uniprot
 
-ids = ["P01234", "Q99999"]     # must be a non-empty list
+ids = ["P01234", "Q99999"]  # must be a non-empty list
 assert ids, "ids must be a non-empty list of UniProt IDs"
 
 fields = "go_p,go_c,go_f"
@@ -177,9 +181,9 @@ enr = run_up_down_regulation_enrichment(
     regulation_data=load("anova.csv"),
     annotation=load("annotations.csv"),
     identifier="identifier",
-    groups=("group1", "group2"),   # NAMES of columns in the regulation table (the
-                                   # anova.csv columns identifying the compared groups),
-                                   # not the condition values like "control"/"treated"
+    groups=("group1", "group2"),  # NAMES of columns in the regulation table (the
+    # anova.csv columns identifying the compared groups),
+    # not the condition values like "control"/"treated"
     annotation_col="annotation",
     pval_col="padj",
     group_col="group",
@@ -200,12 +204,12 @@ from acore.enrichment_analysis import run_enrichment
 
 from acore.enrichment_analysis.annotate import annotate_features
 
-annotations = load("annotations.csv")   # columns: identifier, source, annotation
+annotations = load("annotations.csv")  # columns: identifier, source, annotation
 
 # annotations.csv has no foreground/background membership; run_enrichment groups by
 # `group_col`, so assign it from the selected feature sets first.
-foreground_ids = ["P01234"]                       # e.g. significant proteins from anova.csv
-background_ids = ["P01234", "Q99999", "P05067"]   # e.g. every protein that was tested
+foreground_ids = ["P01234"]  # e.g. significant proteins from anova.csv
+background_ids = ["P01234", "Q99999", "P05067"]  # e.g. every protein that was tested
 annotations["group"] = annotate_features(
     annotations["identifier"], foreground_ids, background_ids
 )
@@ -235,9 +239,9 @@ from acore.correlation_analysis import run_correlation
 res = run_correlation(
     load("normalized.csv"),
     alpha=0.05,
-    subject=None,          # set for repeated measures
+    subject=None,  # set for repeated measures
     group="group",
-    method="pearson",      # or "spearman"
+    method="pearson",  # or "spearman"
     correction="fdr_bh",
     numeric_only=True,
     dropna=True,
@@ -275,7 +279,7 @@ numeric = df.select_dtypes("number")
 assert not numeric.empty, "No numeric columns to compute coefficient of variation over"
 
 cv = calculate_coefficient_variation(numeric).reset_index()
-cv.columns = ["feature", "coef_of_var"]     # CV in %
+cv.columns = ["feature", "coef_of_var"]  # CV in %
 cv.to_csv("cv.csv", index=False)
 ```
 
@@ -297,7 +301,7 @@ figures = get_enrichment_plots(
     args={"title": "Enrichment Analysis", "width": 900, "height": 800},
 )
 for i, fig in enumerate(figures):
-    fig.write_html(f"enrichment_{i}.html")   # or .write_image(...) for static output
+    fig.write_html(f"enrichment_{i}.html")  # or .write_image(...) for static output
 ```
 
 ---
@@ -316,7 +320,9 @@ URL = (
     "https://raw.githubusercontent.com/Multiomics-Analytics-Group/acore/main/"
     "example_data/alzheimer_proteomics/alzheimer_example_omics_and_clinic.csv"
 )
-df = pd.read_csv(URL)   # columns: Sample ID, AD, age, male, collection_site, <UniProt ids...>
+df = pd.read_csv(
+    URL
+)  # columns: Sample ID, AD, age, male, collection_site, <UniProt ids...>
 
 # Normalize only the protein columns; normalize_data would also rewrite numeric
 # metadata such as the `AD` labels.
@@ -326,9 +332,9 @@ normalized_proteins = normalize_data(df[protein_cols], method="median")
 norm = pd.concat([df[metadata_cols], normalized_proteins], axis=1)
 res = run_anova(
     norm,
-    group="AD",                                             # this dataset's condition column
+    group="AD",  # this dataset's condition column
     drop_cols=["Sample ID", "age", "male", "collection_site"],
-    subject=None,                                           # no subject column in this dataset
+    subject=None,  # no subject column in this dataset
     correction="fdr_bh",
     is_logged=True,
 )

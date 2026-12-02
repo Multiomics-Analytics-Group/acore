@@ -752,9 +752,9 @@ def test_run_enrichment_efdr_monotone_padj():
     )
     result_sorted = result.sort_values("pvalue")
     padj = result_sorted["padj"].to_numpy()
-    assert np.all(
-        np.diff(padj) >= -1e-12
-    ), f"padj is not monotonically non-decreasing: {padj}"
+    assert np.all(np.diff(padj) >= -1e-12), (
+        f"padj is not monotonically non-decreasing: {padj}"
+    )
 
 
 def test_run_enrichment_efdr_shared_features_across_terms():
