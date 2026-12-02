@@ -388,16 +388,14 @@ class TestDropColsOptional(unittest.TestCase):
         self.assertIsInstance(result, pd.DataFrame)
         self.assertIn("identifier", result.columns)
 
-    def test_run_anova_paired_three_groups_with_permutations(self):
-        """Repeated-measures route with permutations>0 should return results.
+    def test_run_anova_nested_subjects_three_groups_with_permutations(self):
+        """Subjects nested in one group (with replicates) + permutations.
 
-        Regression: run_anova forwards ``permutations`` to
-        apply_pvalue_permutation_fdrcorrection, which currently crashes (it calls
-        the one-way ANOVA on repeated-measures data and iterates
-        ``observed_pvalues.to_frame()`` as if it were rows).
+        Such data is not paired, so it takes the one-way ANOVA route and the
+        permutation-based FDR must work there.
         """
         rng = np.random.default_rng(0)
-        # each subject belongs to a single group and is measured twice
+        # each subject belongs to a single group and is measured four times
         df = pd.DataFrame(
             [
                 {
@@ -407,12 +405,45 @@ class TestDropColsOptional(unittest.TestCase):
                 }
                 for g in "ABC"
                 for i in range(3)
-                for _ in range(2)
+                for _ in range(4)
             ]
         )
         result = dr.run_anova(df, subject="subject", group="group", permutations=10)
         self.assertIn("padj", result.columns)
         self.assertEqual(set(result["identifier"]), {f"f{k}" for k in range(4)})
+        self.assertTrue((result["Method"] == "One-way anova").all())
+        self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
+
+    def test_run_anova_truly_paired_with_permutations_falls_back(self):
+        """Subjects in every group + permutations: warn and use the BH correction."""
+        rng = np.random.default_rng(0)
+        df = pd.DataFrame(
+            [
+                {
+                    "subject": f"s{i}",
+                    "group": g,
+                    **{f"f{k}": rng.normal() for k in range(4)},
+                }
+                for g in "ABC"
+                for i in range(6)
+            ]
+        )
+        with self.assertWarns(UserWarning):
+            result = dr.run_anova(df, subject="subject", group="group", permutations=10)
+        self.assertIn("padj", result.columns)
+        self.assertTrue(result["correction"].eq("fdr_bh").all())
+
+    def test_check_is_paired_nested_subjects(self):
+        from acore.utils import check_is_paired
+
+        nested = pd.DataFrame(
+            {"subject": ["a", "a", "b", "b"], "group": ["A", "A", "B", "B"]}
+        )
+        crossed = pd.DataFrame(
+            {"subject": ["a", "a", "b", "b"], "group": ["A", "B", "A", "B"]}
+        )
+        self.assertFalse(check_is_paired(nested, "subject", "group"))
+        self.assertTrue(check_is_paired(crossed, "subject", "group"))
 
     def test_run_repeated_measurements_anova_drop_cols_none(self):
         """run_repeated_measurements_anova should not crash when drop_cols=None."""

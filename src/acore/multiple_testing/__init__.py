@@ -138,12 +138,12 @@ def apply_pvalue_permutation_fdrcorrection(
     rand_pvalues = np.array(rand_pvalues)
 
     qvalues = []
-    for i, row in observed_pvalues.to_frame():
+    for identifier, pvalue in observed_pvalues.items():
         qvalues.append(
             get_counts_permutation_fdr(
-                row["pvalue"], rand_pvalues, df["pvalue"], permutations, alpha
+                pvalue, rand_pvalues, observed_pvalues, permutations, alpha
             )
-            + (i,)
+            + (identifier,)
         )
 
     qvalues = pd.DataFrame(

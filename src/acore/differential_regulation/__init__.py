@@ -166,7 +166,12 @@ def run_anova(
                 is_logged=is_logged,
             )
         else:
-            df = df.drop(drop_cols, axis=1)
+            # subjects are nested in groups here, so the subject column is not a feature
+            df = df.drop(
+                list(dict.fromkeys(drop_cols + ([subject] if subject else []))),
+                axis=1,
+                errors="ignore",
+            )
             aov_results = []
             pairwise_results = []
             for col in df.columns.drop(group).tolist():
@@ -217,7 +222,8 @@ def run_ancova(
     Performs statistical test for each protein in a dataset. Checks what type of data is
     the input (paired, unpaired or repeated measurements) and performs posthoc tests for
     multiclass data. Multiple hypothesis correction uses permutation-based if
-    permutations>0 and Benjamini/Hochberg if permutations=0.
+    permutations>0 and Benjamini/Hochberg if permutations=0 (permutations are not
+    supported for ANCOVA, see below).
 
     This is a one-way ANCOVA: a single grouping variable (``group``) is tested while
     adjusting for the ``covariates``. Repeated measurements are not supported, i.e.
@@ -235,7 +241,8 @@ def run_ancova(
     :param str subject: column with subject identifiers (currently ignored)
     :param str group: column with group identifiers
     :param int permutations: number of permutations used to estimate false discovery
-        rates.
+        rates. Not supported for
+        ANCOVA: if ``> 0`` a warning is raised and ``correction`` is used instead.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed
@@ -257,6 +264,16 @@ def run_ancova(
             UserWarning,
             stacklevel=2,
         )
+    if permutations > 0:
+        # the permutation null is a one-way ANOVA without covariates, which does not
+        # match the covariate-adjusted observed p-values
+        warnings.warn(
+            "Permutation-based FDR is not supported for ANCOVA; using "
+            f"'{correction}' correction instead.",
+            UserWarning,
+            stacklevel=2,
+        )
+        permutations = 0
     drop_cols = drop_cols or []
     df = df.drop(drop_cols, axis=1)
     for cova in covariates:
@@ -301,7 +318,7 @@ def run_repeated_measurements_anova(
     drop_cols: list[str] | None = None,
     subject: str = "subject",
     within: str = "group",
-    permutations: int = 50,
+    permutations: int = 0,
     correction: str = "fdr_bh",
     is_logged: bool = True,
 ) -> pd.DataFrame:
@@ -333,6 +350,16 @@ def run_repeated_measurements_anova(
                 )
     """
     drop_cols = drop_cols or []
+    if permutations > 0:
+        # the permutation null is a between-group one-way ANOVA, which is not valid
+        # for repeated measures
+        warnings.warn(
+            "Permutation-based FDR is not supported for repeated measures; using "
+            f"'{correction}' correction instead.",
+            UserWarning,
+            stacklevel=2,
+        )
+        permutations = 0
     df = df.drop(drop_cols, axis=1).dropna(axis=1)
     aov_results = []
     pairwise_results = []

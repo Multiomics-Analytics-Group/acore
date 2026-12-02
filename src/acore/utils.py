@@ -22,17 +22,23 @@ def convertToEdgeList(data, cols):
 # TODO move to dsp_pandas
 def check_is_paired(df, subject, group):
     """
-    Check if samples are paired.
+    Check if samples are paired, i.e. every subject is measured in more than one group.
 
-    :param df: pandas dataframe with samples as rows and protein identifiers as columns (with additional columns 'group', 'sample' and 'subject').
+    Subjects that only appear in a single group (even with several measurements) are
+    nested in that group and do not make the data paired: Paired data are e.g. repeated
+    measurements of the same subjects in different timepoints or conditions.
+
+    :param df: pandas dataframe with samples as rows and features as columns
+        (with additional columns 'group', 'sample' and 'subject').
     :param str subject: column with subject identifiers
     :param str group: column with group identifiers
     :return: True if paired samples.
-    :rtype: bool
+    :rtype: bool Wheather all subjects are measured in more than one group
+                (timepoint or condition).
     """
     is_pair = False
     if subject is not None:
-        count_subject_groups = df.groupby(subject)[group].count()
+        count_subject_groups = df.groupby(subject)[group].nunique()
         is_pair = (count_subject_groups > 1).all()
 
     return is_pair
