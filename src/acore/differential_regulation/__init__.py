@@ -84,20 +84,30 @@ def run_anova(
     significant overall effect). Multiple hypothesis correction uses permutation-based if
     permutations>0 and Benjamini/Hochberg if permutations=0.
 
+    The data is paired if every subject is measured in more than one group (e.g. the
+    same patients at several time points). Subjects that only occur in a single group,
+    even with several measurements, are nested in that group and the data is unpaired.
+
     With exactly two groups, :func:`run_ttest` is used (paired or unpaired). With more
     than two groups, a repeated measures ANOVA (:func:`run_repeated_measurements_anova`)
-    is used if all subjects have more than one sample (paired), otherwise a one-way ANOVA
-    is used. ``non_par`` is only supported for exactly two groups.
+    is used for paired data, otherwise a one-way ANOVA is used. ``non_par`` is only
+    supported for exactly two groups.
+
+    ``permutations`` is only supported for unpaired data. For paired data (paired
+    t-test or repeated measures ANOVA) a warning is raised and ``correction`` is used
+    instead.
 
     :param pd.DataFrame df: pandas dataframe with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the dataframe. Pass ``None``
                            or ``[]`` to drop no columns.
-    :param str subject: column with subject identifiers
+    :param str subject: column with subject identifiers which is used to determine
+        whether the data is paired or unpaired. If ``None``, the data is treated as
+        unpaired.
     :param str group: column with group identifiers
     :param int permutations: number of permutations used to estimate false discovery
-        rates.
+        rates. Only supported for unpaired data, see above.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                             methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed
