@@ -388,6 +388,32 @@ class TestDropColsOptional(unittest.TestCase):
         self.assertIsInstance(result, pd.DataFrame)
         self.assertIn("identifier", result.columns)
 
+    def test_run_anova_paired_three_groups_with_permutations(self):
+        """Repeated-measures route with permutations>0 should return results.
+
+        Regression: run_anova forwards ``permutations`` to
+        apply_pvalue_permutation_fdrcorrection, which currently crashes (it calls
+        the one-way ANOVA on repeated-measures data and iterates
+        ``observed_pvalues.to_frame()`` as if it were rows).
+        """
+        rng = np.random.default_rng(0)
+        # each subject belongs to a single group and is measured twice
+        df = pd.DataFrame(
+            [
+                {
+                    "subject": f"{g}{i}",
+                    "group": g,
+                    **{f"f{k}": rng.normal() for k in range(4)},
+                }
+                for g in "ABC"
+                for i in range(3)
+                for _ in range(2)
+            ]
+        )
+        result = dr.run_anova(df, subject="subject", group="group", permutations=10)
+        self.assertIn("padj", result.columns)
+        self.assertEqual(set(result["identifier"]), {f"f{k}" for k in range(4)})
+
     def test_run_repeated_measurements_anova_drop_cols_none(self):
         """run_repeated_measurements_anova should not crash when drop_cols=None."""
         result = dr.run_repeated_measurements_anova(
