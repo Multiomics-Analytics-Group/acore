@@ -307,7 +307,6 @@ def run_loess_drift_correction(
 
     # Loop through all features (columns) in filtered df
     for feature_name, col in df.loc[all_rows].items():
-
         # Y VALUES ARE INTENSITIES
         # X VALUES ARE RUN ORDER IDX
 
@@ -368,8 +367,8 @@ def run_loess_drift_correction(
                 y_all.copy()
             )  # Preserve original values where correction is not possible
             corrected[valid_mask] = (
-                y_all[valid_mask] / drift_curve[valid_mask]
-            ) * median_qc  # Only valid positions get corrected; skipped samples retain original intensity
+                (y_all[valid_mask] / drift_curve[valid_mask]) * median_qc
+            )  # Only valid positions get corrected; skipped samples retain original intensity
 
             corrected_df[feature_name] = corrected
 
