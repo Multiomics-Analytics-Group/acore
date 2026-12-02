@@ -118,10 +118,9 @@ res = run_ttest(
     drop_cols=["sample"],              # REQUIRED: acore defaults to None (drops nothing).
                                        # Keep `subject` out: run_ttest drops it itself, and a
                                        # second drop raises KeyError
-    subject=None,                      # unpaired; for paired designs pass the subject column
-                                       # name and set paired=True
+    subject=None,                      # unpaired; pass the subject column name to run a
+                                       # paired t-test if every subject is in both conditions
     group="group",
-    paired=False,
     correction="fdr_bh",
     permutations=0,
     is_logged=True,

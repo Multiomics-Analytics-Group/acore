@@ -166,7 +166,7 @@ anova.drop(columns=viewed_cols)
 # requires the two conditions to compare. The result adheres to the
 # `TtestSchema` and contains one row per feature.
 #
-# - use `paired=True` and `subject` for paired samples
+# - pass `subject` to run a paired t-test if every subject is measured in both conditions
 # - use `non_par=True` for a Mann-Whitney U test instead of a t-test
 
 # %%

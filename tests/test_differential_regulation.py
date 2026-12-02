@@ -433,31 +433,46 @@ class TestDropColsOptional(unittest.TestCase):
         self.assertIn("padj", result.columns)
         self.assertTrue(result["correction"].eq("fdr_bh").all())
 
-    def test_run_ancova_with_permutations_falls_back(self):
-        """ANCOVA + permutations: warn and use the chosen correction, padj <= 1."""
+    def test_run_ancova_nested_subjects_and_paired(self):
+        """ANCOVA: nested subjects are fine (subject is no feature), paired raises."""
         rng = np.random.default_rng(0)
-        df = pd.DataFrame(
-            [
-                {
-                    "subject": f"{g}{i}",
-                    "group": g,
-                    "age": rng.integers(20, 60),
-                    **{f"f{k}": rng.normal() for k in range(4)},
-                }
-                for g in "ABC"
-                for i in range(4)
-            ]
-        )
-        with self.assertWarns(UserWarning):
-            result = dr.run_ancova(
-                df,
-                covariates=["age"],
-                drop_cols=["subject"],
-                group="group",
-                permutations=10,
+
+        def make(paired):
+            return pd.DataFrame(
+                [
+                    {
+                        "subject": f"s{i}" if paired else f"{g}{i}",
+                        "group": g,
+                        "age": rng.integers(20, 60),
+                        **{f"f{k}": rng.normal() for k in range(4)},
+                    }
+                    for g in "ABC"
+                    for i in range(4)
+                ]
             )
+
+        result = dr.run_ancova(
+            make(False), covariates=["age"], subject="subject", group="group"
+        )
         self.assertTrue(result["correction"].eq("fdr_bh").all())
-        self.assertTrue((result["padj"] <= 1).all())
+        self.assertEqual(set(result["identifier"]), {f"f{k}" for k in range(4)})
+
+        with self.assertRaises(ValueError):
+            dr.run_ancova(
+                make(True), covariates=["age"], subject="subject", group="group"
+            )
+
+    def test_run_repeated_measurements_anova_unpaired_raises(self):
+        """Subjects nested in groups are not repeated measures."""
+        df = pd.DataFrame(
+            {
+                "subject": ["a", "a", "b", "b", "c", "c"],
+                "group": ["A", "A", "B", "B", "C", "C"],
+                "f0": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            }
+        )
+        with self.assertRaises(ValueError):
+            dr.run_repeated_measurements_anova(df, subject="subject", within="group")
 
     def test_permutation_qvalue_capped_at_one(self):
         from acore.multiple_testing import get_counts_permutation_fdr
@@ -485,16 +500,13 @@ class TestDropColsOptional(unittest.TestCase):
                 ]
             )
 
-        result = dr.run_ttest(
-            make(False), "A", "B", subject="subject", paired=False, permutations=20
-        )
+        result = dr.run_ttest(make(False), "A", "B", subject="subject", permutations=20)
         self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
+        self.assertEqual(result["Method"].iloc[0], "Unpaired t-test")
         self.assertTrue((result["padj"] <= 1).all())
 
         with self.assertWarns(UserWarning):
-            result = dr.run_ttest(
-                make(True), "A", "B", subject="subject", paired=True, permutations=20
-            )
+            result = dr.run_ttest(make(True), "A", "B", subject="subject", permutations=20)
         self.assertTrue(result["correction"].eq("fdr_bh").all())
         self.assertEqual(result["Method"].iloc[0], "Paired t-test")
 
@@ -517,7 +529,6 @@ class TestDropColsOptional(unittest.TestCase):
             drop_cols=None,
             subject="subject",
             within="group",
-            permutations=0,
         )
         self.assertIsInstance(result, pd.DataFrame)
         self.assertIn("identifier", result.columns)

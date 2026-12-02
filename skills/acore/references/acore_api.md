@@ -30,14 +30,15 @@ capability from its submodule; `import acore` alone exposes nothing but `__versi
 
 `run_anova` runs `run_ttest` for exactly two groups (paired or unpaired samples). For
 more than two groups, it runs `run_repeated_measurements_anova` if a `subject` column is
-provided and the samples are paired (every subject has more than one sample), otherwise
+provided and the samples are paired (every subject is measured in more than one group), otherwise
 it runs a one-way anova across all groups with pairwise t-tests as posthoc tests for each
 pair of groups. `non_par` is only supported for exactly two groups (ignored with a
 warning otherwise).
 
 Use `run_ancova` when you want to control for a covariate. It is a one-way ANCOVA (one
-grouping variable plus covariates); repeated measurements are not supported (`subject` is
-ignored) and `non_par` is ignored with a warning.
+grouping variable plus covariates); paired data raises a `ValueError` (`subject` is only
+used for that check) and `non_par` is ignored with a warning. Permutation-based FDR is only
+available in `run_anova`/`run_ttest` for unpaired data.
 
 Use `run_mixed_anova` when the same subjects are measured under several conditions of one
 factor, for example timepoints, and also differ on a between-subject factor such as
@@ -45,7 +46,7 @@ treatment. Use `run_two_way_anova` when every sample is an independent observati
 you want main effects and the interaction.
 
 - `run_anova(df, alpha=0.05, drop_cols=None, subject=None, group="group", permutations=0, correction="fdr_bh", is_logged=True, non_par=False)`
-- `run_ttest(df, condition1='condition1', condition2='condition2', alpha=0.05, drop_cols=None, subject="subject", group="group", paired=False, correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
+- `run_ttest(df, condition1='condition1', condition2='condition2', alpha=0.05, drop_cols=None, subject="subject", group="group", correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
 - `run_ancova(...)`, `run_repeated_measurements_anova(...)`, `run_mixed_anova(...)`,
   `run_two_way_anova(...)`, `run_diff_analysis(...)` (deprecated, use `run_ttest`)
 - underlying tests (`acore.differential_regulation.tests`): `calculate_ttest`, `calculate_anova`,

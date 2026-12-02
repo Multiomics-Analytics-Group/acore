@@ -37,6 +37,26 @@ __all__ = [
 # njab.stats.groups_comparision.py
 
 
+def _is_paired(df: pd.DataFrame, subject: str | None, group: str | list[str]) -> bool:
+    """Whether every subject is measured in more than one group.
+
+    ``group`` can be one column or several columns, which are then combined into
+    one group per unique combination. Returns ``False`` if ``subject`` is ``None``.
+    """
+    if subject is None:
+        return False
+    if subject not in df.columns:
+        raise ValueError(
+            f"Subject column '{subject}' not found in DataFrame. Pass subject=None "
+            "if there are no subject identifiers."
+        )
+    if not isinstance(group, str):
+        cols = list(group)
+        df = df.assign(_group=df[cols].astype(str).agg("~~".join, axis=1))
+        group = "_group"
+    return bool(acore.utils.check_is_paired(df, subject, group))
+
+
 def run_diff_analysis(
     df: pd.DataFrame,
     boolean_array: pd.Series,
@@ -128,10 +148,7 @@ def run_anova(
     """
     drop_cols = drop_cols or []
     res = pd.DataFrame()
-    if subject is not None and acore.utils.check_is_paired(df, subject, group):
-        paired = True
-    else:
-        paired = False
+    paired = _is_paired(df, subject, group)
 
     if len(df[group].unique()) == 2:
         groups = df[group].unique()
@@ -146,7 +163,6 @@ def run_anova(
             drop_cols=ttest_drop_cols,
             subject=subject,
             group=group,
-            paired=paired,
             correction=correction,
             permutations=permutations,
             is_logged=is_logged,
@@ -162,6 +178,15 @@ def run_anova(
                 stacklevel=2,
             )
         if paired:
+            if permutations > 0:
+                # the permutation null is a between-group one-way ANOVA, which is not
+                # valid for repeated measures
+                warnings.warn(
+                    "Permutation-based FDR is not supported for repeated measures; "
+                    f"using '{correction}' correction instead.",
+                    UserWarning,
+                    stacklevel=2,
+                )
             # subject must not be in drop_cols because run_repeated_measurements_anova
             # needs the subject column in the DataFrame
             rm_drop_cols = [d for d in drop_cols if d != subject]
@@ -171,7 +196,6 @@ def run_anova(
                 drop_cols=rm_drop_cols,
                 subject=subject,
                 within=group,
-                permutations=permutations,
                 correction=correction,
                 is_logged=is_logged,
             )
@@ -221,23 +245,23 @@ def run_ancova(
     covariates: list[str],
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str = "subject",
+    subject: str | None = None,
     group: str = "group",
-    permutations: int = 0,
     correction: str = "fdr_bh",
     is_logged: bool = True,
     non_par: bool = False,
 ) -> DataFrame[AncovaSchema]:
     """
-    Performs statistical test for each protein in a dataset. Checks what type of data is
-    the input (paired, unpaired or repeated measurements) and performs posthoc tests for
-    multiclass data. Multiple hypothesis correction uses permutation-based if
-    permutations>0 and Benjamini/Hochberg if permutations=0 (permutations are not
-    supported for ANCOVA, see below).
+    Performs a one-way ANCOVA for each protein in a dataset and pairwise posthoc tests
+    adjusted for the covariates. Multiple hypothesis correction uses ``correction``
+    (permutation-based FDR is not supported, as the permutations would need to account
+    for the covariates).
 
     This is a one-way ANCOVA: a single grouping variable (``group``) is tested while
-    adjusting for the ``covariates``. Repeated measurements are not supported, i.e.
-    ``subject`` is ignored and samples are treated as independent. Unlike
+    adjusting for the ``covariates``. Paired data is not supported: if ``subject`` is
+    given and every subject is measured in more than one group, a ``ValueError`` is
+    raised. Subjects nested in a single group are allowed and samples are treated as
+    independent. Unlike
     :func:`run_anova`, there is no special handling for two groups and no
     non-parametric alternative (``non_par`` is ignored with a warning).
 
@@ -248,17 +272,17 @@ def run_ancova(
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns.
-    :param str subject: column with subject identifiers (currently ignored)
+    :param str subject: column with subject identifiers, only used to check that the
+        data is not paired. It is not used as a feature.
     :param str group: column with group identifiers
-    :param int permutations: number of permutations used to estimate false discovery
-        rates. Not supported for
-        ANCOVA: if ``> 0`` a warning is raised and ``correction`` is used instead.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed
     :param bool non_par: not supported, ignored (a warning is raised if True)
     :return: DataFrame adhering to AncovaSchema
     :rtype: DataFrame[AncovaSchema]
+
+    :raises ValueError: if the data is paired.
 
     Example::
 
@@ -274,18 +298,17 @@ def run_ancova(
             UserWarning,
             stacklevel=2,
         )
-    if permutations > 0:
-        # the permutation null is a one-way ANOVA without covariates, which does not
-        # match the covariate-adjusted observed p-values
-        warnings.warn(
-            "Permutation-based FDR is not supported for ANCOVA; using "
-            f"'{correction}' correction instead.",
-            UserWarning,
-            stacklevel=2,
+    if _is_paired(df, subject, group):
+        raise ValueError(
+            "Paired data (subjects measured in more than one group) is not supported "
+            "by run_ancova. Use run_repeated_measurements_anova or run_mixed_anova."
         )
-        permutations = 0
     drop_cols = drop_cols or []
-    df = df.drop(drop_cols, axis=1)
+    df = df.drop(
+        list(dict.fromkeys(drop_cols + ([subject] if subject else []))),
+        axis=1,
+        errors="ignore",
+    )
     for cova in covariates:
         if df[cova].dtype != np.number:
             df[cova] = pd.Categorical(df[cova])
@@ -311,7 +334,7 @@ def run_ancova(
         pairwise_results,
         pairwise_cols,
         group,
-        permutations,
+        0,  # no permutation-based FDR
         alpha,
         correction,
     )
@@ -328,13 +351,16 @@ def run_repeated_measurements_anova(
     drop_cols: list[str] | None = None,
     subject: str = "subject",
     within: str = "group",
-    permutations: int = 0,
     correction: str = "fdr_bh",
     is_logged: bool = True,
 ) -> pd.DataFrame:
     """
     Performs repeated measurements anova and pairwise posthoc tests for each protein in
-    dataframe.
+    dataframe. Multiple hypothesis correction uses ``correction`` (permutation-based FDR
+    is not supported for repeated measures).
+
+    The data must be paired, i.e. every subject is measured in more than one group of
+    ``within``, otherwise a ``ValueError`` is raised (use :func:`run_anova`).
 
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
@@ -344,8 +370,6 @@ def run_repeated_measurements_anova(
                            be included here as it is required for the analysis.
     :param str subject: column with subject identifiers
     :param str within: column with within factor identifiers
-    :param int permutations: number of permutations used to estimate false discovery
-        rates
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed
@@ -358,17 +382,12 @@ def run_repeated_measurements_anova(
                                                  subject='subject', within='group'
                 )
     """
-    drop_cols = drop_cols or []
-    if permutations > 0:
-        # the permutation null is a between-group one-way ANOVA, which is not valid
-        # for repeated measures
-        warnings.warn(
-            "Permutation-based FDR is not supported for repeated measures; using "
-            f"'{correction}' correction instead.",
-            UserWarning,
-            stacklevel=2,
+    if not _is_paired(df, subject, within):
+        raise ValueError(
+            "run_repeated_measurements_anova needs paired data, i.e. every subject "
+            f"measured in more than one group of '{within}'. Use run_anova instead."
         )
-        permutations = 0
+    drop_cols = drop_cols or []
     df = df.drop(drop_cols, axis=1).dropna(axis=1)
     aov_results = []
     pairwise_results = []
@@ -396,7 +415,7 @@ def run_repeated_measurements_anova(
         pairwise_results,
         pairwise_cols,
         within,
-        permutations,
+        0,  # no permutation-based FDR
         alpha,
         correction,
     )
@@ -430,6 +449,9 @@ def run_mixed_anova(
     as treatment. Use `run_two_way_anova` when every sample is an independent observation
     and you want main effects and the interaction.
 
+    The data must be paired on ``within``, i.e. every subject is measured in more than
+    one group of ``within``, otherwise a ``ValueError`` is raised.
+
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
     :param float alpha: error rate for multiple hypothesis correction
@@ -450,7 +472,12 @@ def run_mixed_anova(
                                  within='group', between='group2',
                 )
     """
-
+    if not _is_paired(df, subject, within):
+        raise ValueError(
+            "run_mixed_anova needs data paired on the within factor, i.e. every "
+            f"subject measured in more than one group of '{within}'. Use "
+            "run_two_way_anova instead."
+        )
     drop_cols = drop_cols or []
     df = df.drop(drop_cols, axis=1).dropna(axis=1)
     aov_results = []
@@ -487,7 +514,6 @@ def run_ttest(
     drop_cols: list[str] | None = None,
     subject: str | None = "subject",
     group: str = "group",
-    paired: bool = False,
     correction: str = "fdr_bh",
     permutations: int = 0,
     is_logged: bool = True,
@@ -497,6 +523,9 @@ def run_ttest(
     Runs t-test (paired/unpaired) for each feature in dataset and performs
     permutation-based (if permutations>0) or Benjamini/Hochberg (if permutations=0)
     multiple hypothesis correction.
+
+    A paired t-test is used if ``subject`` is given and every subject is measured in
+    both conditions, otherwise an unpaired t-test.
 
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and feature identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
@@ -511,15 +540,14 @@ def run_ttest(
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns. The ``subject`` column should
-                           not be included here as it is handled separately based on the
-                           ``paired`` parameter.
-    :param str subject: column with subject identifiers
+                           not be included here as it is handled separately.
+    :param str subject: column with subject identifiers, used to determine whether the
+        samples are paired. If ``None``, the samples are treated as unpaired.
     :param str group: column with group identifiers (independent variable)
-    :param bool paired: paired or unpaired samples
     :param str correction: method of pvalue correction see apply_pvalue_correction for
         methods
     :param int permutations: number of permutations used to estimate false discovery
-        rates. Only supported for unpaired samples: if ``paired`` and ``> 0`` a
+        rates. Only supported for unpaired samples: for paired samples and ``> 0`` a
         warning is raised and ``correction`` is used instead.
     :param bool is_logged: data is log-transformed
     :param bool non_par: if True, normality and variance equality assumptions are checked
@@ -538,7 +566,7 @@ def run_ttest(
         result = run_ttest(df,
                            condition1='group1', condition2='group2', alpha = 0.05,
                            drop_cols=['sample'], subject='subject', group='group',
-                           paired=False, correction='fdr_bh', permutations=50,
+                           correction='fdr_bh', permutations=50,
                 )
     """
 
@@ -556,6 +584,8 @@ def run_ttest(
                 "'condition1' and 'condition2'."
             )
         condition1, condition2 = available
+    in_conditions = df[group].astype(str).isin([str(condition1), str(condition2)])
+    paired = _is_paired(df.loc[in_conditions], subject, group)
     if paired and permutations > 0:
         # the permutation null is a between-group one-way ANOVA, which ignores the
         # pairing
@@ -588,7 +618,7 @@ def run_ttest(
         method = "Paired t-test"
     else:
         if subject is not None:
-            df = df.drop([subject], axis=1)
+            df = df.drop([subject], axis=1, errors="ignore")
 
     scores = df.T.apply(
         func=tests.calculate_ttest,
@@ -662,6 +692,9 @@ def run_two_way_anova(
     as treatment. Use `run_two_way_anova` when every sample is an independent observation
     and you want main effects and the interaction.
 
+    Paired data is not supported: if every subject is measured in more than one
+    combination of the two groups, a ``ValueError`` is raised.
+
     :param pd.DataFrame df: processed pandas DataFrame with samples as rows, and proteins
                and groups as columns.
     :param list drop_cols: column names to drop from DataFrame. Pass ``None`` or ``[]``
@@ -685,6 +718,11 @@ def run_two_way_anova(
             "exactly two group columns."
         )
 
+    if _is_paired(df, subject, group):
+        raise ValueError(
+            "Paired data (subjects measured in more than one group) is not supported "
+            "by run_two_way_anova. Use run_mixed_anova instead."
+        )
     drop_cols = drop_cols or []
     df = df.copy()
     factor_a, factor_b = group
