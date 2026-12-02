@@ -433,6 +433,71 @@ class TestDropColsOptional(unittest.TestCase):
         self.assertIn("padj", result.columns)
         self.assertTrue(result["correction"].eq("fdr_bh").all())
 
+    def test_run_ancova_with_permutations_falls_back(self):
+        """ANCOVA + permutations: warn and use the chosen correction, padj <= 1."""
+        rng = np.random.default_rng(0)
+        df = pd.DataFrame(
+            [
+                {
+                    "subject": f"{g}{i}",
+                    "group": g,
+                    "age": rng.integers(20, 60),
+                    **{f"f{k}": rng.normal() for k in range(4)},
+                }
+                for g in "ABC"
+                for i in range(4)
+            ]
+        )
+        with self.assertWarns(UserWarning):
+            result = dr.run_ancova(
+                df,
+                covariates=["age"],
+                drop_cols=["subject"],
+                group="group",
+                permutations=10,
+            )
+        self.assertTrue(result["correction"].eq("fdr_bh").all())
+        self.assertTrue((result["padj"] <= 1).all())
+
+    def test_permutation_qvalue_capped_at_one(self):
+        from acore.multiple_testing import get_counts_permutation_fdr
+
+        qvalue, rejected = get_counts_permutation_fdr(
+            0.5, np.full(100, 0.1), pd.Series([0.5]), 1, 0.05
+        )
+        self.assertEqual(qvalue, 1.0)
+        self.assertFalse(rejected)
+
+    def test_run_ttest_permutations_unpaired_and_paired(self):
+        """Unpaired: permutation FDR is used. Paired: warn and fall back."""
+        rng = np.random.default_rng(1)
+
+        def make(paired):
+            return pd.DataFrame(
+                [
+                    {
+                        "subject": f"s{i}" if paired else f"{g}{i}",
+                        "group": g,
+                        **{f"f{k}": rng.normal() for k in range(5)},
+                    }
+                    for g in "AB"
+                    for i in range(6)
+                ]
+            )
+
+        result = dr.run_ttest(
+            make(False), "A", "B", subject="subject", paired=False, permutations=20
+        )
+        self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
+        self.assertTrue((result["padj"] <= 1).all())
+
+        with self.assertWarns(UserWarning):
+            result = dr.run_ttest(
+                make(True), "A", "B", subject="subject", paired=True, permutations=20
+            )
+        self.assertTrue(result["correction"].eq("fdr_bh").all())
+        self.assertEqual(result["Method"].iloc[0], "Paired t-test")
+
     def test_check_is_paired_nested_subjects(self):
         from acore.utils import check_is_paired
 
