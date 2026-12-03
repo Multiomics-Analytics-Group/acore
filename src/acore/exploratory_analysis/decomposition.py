@@ -170,7 +170,7 @@ def run_tsne(
     dropna: bool = True,
     method: str = "barnes_hut",
     random_state: int | None = None,
-) -> tuple[dict[str, pd.DataFrame], dict[str, str]]:
+) -> tuple[pd.DataFrame, dict[str, str]]:
     """
     Performs t-distributed Stochastic Neighbor Embedding analysis.
 
@@ -209,9 +209,10 @@ def run_tsne(
                        slower (quadratic) but reproducible across platforms.
     :param int random_state: seed for reproducible results (used with
                              init='random' and the optimization).
-    :return: Two dictionaries:
-                1) pandas dataframe with embedding vectors,
-                2) xaxis and yaxis titles for plotly.
+    :return: A tuple of
+                1) pandas dataframe with the group of each sample and its embedding
+                   vectors (empty when no numeric column is left to embed),
+                2) dictionary with the xaxis and yaxis titles for plotly.
 
     Example::
 
@@ -229,7 +230,7 @@ def run_tsne(
         annotation_cols = []
     if drop_cols is None:
         drop_cols = []
-    result = {}
+    result = pd.DataFrame()
     args = {}
     df = data.copy()
     annotations, non_feature_cols = _get_annotations(data, annotation_cols, group)
@@ -262,7 +263,7 @@ def run_tsne(
         resultDf = pd.DataFrame(X, columns=embedding_cols)
         resultDf.insert(0, "group", y)
         resultDf = pd.concat([resultDf, annotations], axis=1)
-        result["tsne"] = resultDf
+        result = resultDf
     return result, args
 
 
@@ -275,7 +276,7 @@ def run_umap(
     min_dist: float = 0.3,
     metric: str = "cosine",
     dropna: bool = True,
-) -> tuple[dict[str, pd.DataFrame], dict[str, str]]:
+) -> tuple[pd.DataFrame, dict[str, str]]:
     """
     Performs Uniform Manifold Approximation and Projection.
 
@@ -303,9 +304,10 @@ def run_umap(
     :param float min_dist: controls how tightly the embedding is allowed compress points together.
     :param str metric: metric used to measure distance in the input space.
     :param bool dropna: if True removes all columns with any missing values.
-    :return: Two dictionaries:
-                1) pandas dataframe with embedding of the training data in low-dimensional space,
-                2) xaxis and yaxis titles for plotly.
+    :return: A tuple of
+                1) pandas dataframe with the group of each sample and its embedding in
+                   low-dimensional space (empty when no numeric column is left to embed),
+                2) dictionary with the xaxis and yaxis titles for plotly.
 
     Example::
 
@@ -323,7 +325,7 @@ def run_umap(
     if drop_cols is None:
         drop_cols = []
     np.random.seed(1145536)
-    result = {}
+    result = pd.DataFrame()
     args = {}
     df = data.copy()
     annotations, non_feature_cols = _get_annotations(data, annotation_cols, group)
@@ -351,6 +353,6 @@ def run_umap(
     resultDf = pd.DataFrame(X, columns=embedding_cols)
     resultDf.insert(0, "group", y)
     resultDf = pd.concat([resultDf, annotations], axis=1)
-    result["umap"] = resultDf
+    result = resultDf
 
     return result, args

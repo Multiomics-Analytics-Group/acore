@@ -136,13 +136,12 @@ class TestDimensionalityReduction(unittest.TestCase):
             method="exact",
             random_state=0,
         )
-        result = result["tsne"]
         pd.testing.assert_frame_equal(
             result, expected_result, check_exact=False, check_dtype=False
         )
 
     def test_run_umap(self):
-        _ = ea.decomposition.run_umap(
+        result, args = ea.decomposition.run_umap(
             self.data,
             drop_cols=["sample", "subject"],
             group="group",
@@ -152,7 +151,21 @@ class TestDimensionalityReduction(unittest.TestCase):
             dropna=True,
         )
 
-        self.assertEqual(1, 1)
+        # The embedding is the table itself, so a plotting tool can take it as it is.
+        self.assertIsInstance(result, pd.DataFrame)
+        self.assertListEqual(result.columns.tolist(), ["group", "x", "y"])
+        self.assertEqual(len(result), len(self.data))
+        self.assertDictEqual(args, {"x": "UMAP1", "y": "UMAP2"})
+
+    def test_run_tsne_and_umap_return_an_empty_table_without_numeric_columns(self):
+        data = self.data[["group"]]
+
+        for run in (ea.decomposition.run_tsne, ea.decomposition.run_umap):
+            result, args = run(data, group="group")
+
+            self.assertIsInstance(result, pd.DataFrame)
+            self.assertTrue(result.empty)
+            self.assertDictEqual(args, {})
 
 
 if __name__ == "__main__":
