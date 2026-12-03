@@ -316,6 +316,7 @@ def run_umap(
         min_dist=min_dist,
         metric=metric,
         n_components=components,
+        compatibility_layout=False,
     ).fit_transform(X)
     args = {"x": "UMAP1", "y": "UMAP2"}
     embedding_cols = ["x", "y"]
