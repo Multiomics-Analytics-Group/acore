@@ -585,7 +585,8 @@ def run_ttest(
             )
         condition1, condition2 = available
     in_conditions = df[group].astype(str).isin([str(condition1), str(condition2)])
-    paired = _is_paired(df.loc[in_conditions], subject, group)
+    df = df.loc[in_conditions]
+    paired = _is_paired(df, subject, group)
     if paired and permutations > 0:
         # the permutation null is a between-group one-way ANOVA, which ignores the
         # pairing

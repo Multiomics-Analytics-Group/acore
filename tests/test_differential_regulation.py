@@ -512,6 +512,34 @@ class TestDropColsOptional(unittest.TestCase):
         self.assertTrue(result["correction"].eq("fdr_bh").all())
         self.assertEqual(result["Method"].iloc[0], "Paired t-test")
 
+    def test_run_ttest_permutations_subsets_to_selected_conditions(self):
+        """With more than two groups, the permutation null uses only the two
+        selected conditions: same result as passing the pre-filtered frame."""
+        rng = np.random.default_rng(2)
+        df = pd.DataFrame(
+            [
+                {
+                    "subject": f"{g}{i}",
+                    "group": g,
+                    # group C is far away, so including it would change the null
+                    **{
+                        f"f{k}": rng.normal(loc=10 if g == "C" else 0) for k in range(5)
+                    },
+                }
+                for g in "ABC"
+                for i in range(6)
+            ]
+        )
+        df_ab = df[df["group"].isin(["A", "B"])]
+
+        np.random.seed(0)  # sklearn.utils.shuffle uses the global numpy state
+        result = dr.run_ttest(df, "A", "B", subject="subject", permutations=20)
+        np.random.seed(0)
+        expected = dr.run_ttest(df_ab, "A", "B", subject="subject", permutations=20)
+
+        self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
+        pd.testing.assert_frame_equal(result, expected)
+
     def test_check_is_paired_nested_subjects(self):
         from acore.utils import check_is_paired
 
