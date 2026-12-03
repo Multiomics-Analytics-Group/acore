@@ -378,7 +378,7 @@ match.group(1)
 #   is typically set to 1. Also, instead of the sum over $i$, the enrichment score is
 #   computed according to the largest difference. This quantity is slightly more robust
 #   and more sensitive to differences in the tails of the distributions than the
-#   Kolmogorov–Smirnov statistic. It is particularly well suited to represent the
+#   Kolmogorov-Smirnov statistic. It is particularly well suited to represent the
 #   activation score of gene sets on the basis of a relatively small subset of the genes
 #   attaining high expression values." (Barbie et al., 2009)
 #
@@ -457,7 +457,7 @@ figure
 # sensitive to the choice of an arbitrary threshold.
 #
 # Here we use `gseapy.prerank` under the hood, which implements the classic weighted
-# Kolmogorov–Smirnov enrichment statistic described in
+# Kolmogorov-Smirnov enrichment statistic described in
 # [Subramanian et al. (2005)](https://doi.org/10.1073/pnas.0506580102).
 #
 # See [`gseapy.prerank`](https://gseapy.readthedocs.io/en/latest/run.html#gseapy.prerank)

@@ -58,7 +58,7 @@ complete_scores.agg(["mean", "std"]).round(2)
 # ## Run the omnibus test in ACore
 #
 # Set `is_logged=False` because the ratings are on their original scale. It only effects
-# how the log fold changes are reported, but not the test statistics. Benjamini–Hochberg
+# how the log fold changes are reported, but not the test statistics. Benjamini-Hochberg
 # adjusts omnibus p-values across outcome columns. With a single
 # outcome, `padj` equals `pvalue`.
 #
@@ -129,7 +129,7 @@ sphericity[["eps", "p-spher", "p-unc", "p-GG-corr"]].style.format(
 )
 
 # %% [markdown]
-# Mauchly's test gives p ≈ 0.0058, so use the Greenhouse–Geisser corrected
+# Mauchly's test gives p ≈ 0.0058, so use the Greenhouse-Geisser corrected
 # p-value (≈ 8.3 × 10⁻¹¹). The corrected test still provides evidence that mean ratings
 # differ across the four conditions.
 

@@ -64,7 +64,7 @@ def test_compute_efdr_empty_observed():
 def test_compute_efdr_all_permuted_high():
     """When all permuted p-values are 1.0, eFDR should be 0 (no false positives)."""
     observed = [0.01, 0.05, 0.1]
-    # All permuted p-values are 1.0 – no permuted hits at any threshold
+    # All permuted p-values are 1.0 - no permuted hits at any threshold
     permuted = [np.array([1.0, 1.0, 1.0])] * 10
     rejected, efdr = compute_efdr(observed, permuted, alpha=0.05)
     np.testing.assert_array_equal(efdr, [0.0, 0.0, 0.0])
