@@ -2,21 +2,15 @@ name: Python package
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   release:
-    types: [ published ]
+    types: [published]
 
 jobs:
-  format:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: psf/black@stable
-      - uses: isort/isort-action@v1
-  lint:
-    name: Lint with ruff
+  lint-format:
+    name: Lint and format with ruff
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,15 +21,17 @@ jobs:
       - name: Install ruff
         run: |
           pip install ruff
-      - name: Lint with ruff
+      - name: Lint with ruff (includes import sorting)
         run: |
-          # stop the build if there are Python syntax errors or undefined names
           ruff check src
+      - name: Check formatting with ruff
+        run: |
+          ruff format --check .
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: [ "3.10", "3.11", "3.12", "3.13", "3.14" ]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
       fail-fast: false
     steps:
       - uses: actions/checkout@v4
@@ -78,8 +74,7 @@ jobs:
     permissions:
       id-token: write
     needs:
-      - format
-      - lint
+      - lint-format
       - test
       - build_source_dist
     runs-on: ubuntu-latest

@@ -98,21 +98,28 @@ def apply_pvalue_twostage_fdrcorrection(
 
 
 def apply_pvalue_permutation_fdrcorrection(
-    df, observed_pvalues, group, alpha=0.05, permutations=50
+    df: pd.DataFrame,
+    observed_pvalues: pd.Series,
+    group: str,
+    alpha=0.05,
+    permutations=50,
 ):
     """
-    This function applies multiple hypothesis testing correction using a permutation-based false discovery rate approach.
+    This function applies multiple hypothesis testing correction using a
+    permutation-based false discovery rate approach.
 
     :param df: pandas dataframe with samples as rows and features as columns.
-    :param oberved_pvalues: pandas Series with p-values calculated on the originally measured data.
+    :param pd.Series observed_pvalues: pandas Series with p-values calculated on the
+        originally measured data.
     :param str group: name of the column containing group identifiers.
-    :param float alpha: error rate. Values velow alpha are considered significant.
+    :param float alpha: error rate. Values below alpha are considered significant.
     :param int permutations: number of permutations to be applied.
     :return: Pandas dataframe with adjusted p-values and rejected columns.
 
     Example::
 
-        result = apply_pvalue_permutation_fdrcorrection(df, observed_pvalues, group='group', alpha=0.05, permutations=50)
+        result = apply_pvalue_permutation_fdrcorrection(df, observed_pvalues,
+        group='group', alpha=0.05, permutations=50)
     """
     i = permutations
     df_index = df.index.values
@@ -138,12 +145,12 @@ def apply_pvalue_permutation_fdrcorrection(
     rand_pvalues = np.array(rand_pvalues)
 
     qvalues = []
-    for i, row in observed_pvalues.to_frame():
+    for identifier, pvalue in observed_pvalues.items():
         qvalues.append(
             get_counts_permutation_fdr(
-                row["pvalue"], rand_pvalues, df["pvalue"], permutations, alpha
+                pvalue, rand_pvalues, observed_pvalues, permutations, alpha
             )
-            + (i,)
+            + (identifier,)
         )
 
     qvalues = pd.DataFrame(
@@ -170,15 +177,20 @@ def calculate_anova(df: pd.DataFrame, column: str, group: str = "group"):
     return (column, df1, df2, t, pvalue)
 
 
-def get_counts_permutation_fdr(value, random, observed, n, alpha):
+def get_counts_permutation_fdr(
+    value: float, random: np.ndarray, observed: pd.Series, n: int, alpha: float
+) -> tuple[float, bool]:
     """
-    Calculates local FDR values (q-values) by computing the fraction of accepted hits from the permuted data over accepted hits from the measured data normalized by the total number of permutations.
+    Calculates local FDR values (q-values) by computing the fraction of accepted hits
+    from the permuted data over accepted hits from the measured data normalized by the
+    total number of permutations.
 
     :param float value: computed p-value on measured data for a feature.
     :param numpy.ndarray random: p-values computed on the permuted data.
-    :param observed: pandas Series with p-values calculated on the originally measured data.
+    :param pd.Series observed: pandas Series with p-values calculated on the originally
+        measured data.
     :param int n: number of permutations to be applied.
-    :param float alpha: error rate. Values velow alpha are considered significant.
+    :param float alpha: error rate. Values below alpha are considered significant.
     :return: Tuple with q-value and boolean for H0 rejected.
 
     Example::
@@ -187,7 +199,7 @@ def get_counts_permutation_fdr(value, random, observed, n, alpha):
     """
     a = random[random <= value].shape[0] + 0.0000000000001  # Offset in case of a = 0.0
     b = (observed <= value).sum()
-    qvalue = a / b / float(n)
+    qvalue = min(a / b / float(n), 1.0)  # an adjusted p-value cannot exceed 1
 
     return (qvalue, qvalue <= alpha)
 
