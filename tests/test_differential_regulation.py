@@ -1,5 +1,6 @@
 import unittest
 
+import numpy as np
 import pandas as pd
 import pingouin as pg
 
@@ -56,7 +57,7 @@ class TestCalculateTtest(unittest.TestCase):
         non_par = False
 
         expected_result = pg.ttest(df[condition1], df[condition2], paired=False)
-        result = dr.calculate_ttest(
+        result = dr.tests.calculate_ttest(
             df, condition1, condition2, is_logged=is_logged, non_par=non_par
         )
 
@@ -73,7 +74,7 @@ class TestCalculateTtest(unittest.TestCase):
         non_par = True
 
         expected_result = pg.mwu(df[condition1], df[condition2])
-        result = dr.calculate_ttest(
+        result = dr.tests.calculate_ttest(
             df, condition1, condition2, is_logged=is_logged, non_par=non_par
         )
 
@@ -89,7 +90,7 @@ class TestCalculateTtest(unittest.TestCase):
             ["F", "ddof1", "ddof2", "p-unc"]
         ].values[0]
 
-        result = dr.calculate_anova(self.df, column, group=group)
+        result = dr.tests.calculate_anova(self.df, column, group=group)
 
         self.assertEqual(result[1], expected_df1)
         self.assertEqual(result[2], expected_df2)
@@ -108,7 +109,7 @@ class TestCalculateTtest(unittest.TestCase):
             expected_result["Source"] == group, ["F", "DF", "p-unc"]
         ].values[0]
 
-        result = dr.calculate_ancova(
+        result = dr.tests.calculate_ancova(
             self.df, column, group=group, covariates=covariates
         )
 
@@ -137,7 +138,7 @@ class TestCalculateTtest(unittest.TestCase):
             0, ["F", "p-unc"]
         ].values.tolist()
         expected_df1, expected_df2 = expected_result["DF"]
-        result = dr.calculate_repeated_measures_anova(
+        result = dr.tests.calculate_repeated_measures_anova(
             self.df, column, subject=subject, within=within
         )
 
@@ -165,11 +166,54 @@ class TestCalculateTtest(unittest.TestCase):
             ["identifier", "DF1", "DF2", "F", "p-unc", "Source"]
         ]
 
-        result = dr.calculate_mixed_anova(
+        result = dr.tests.calculate_mixed_anova(
             self.df, column, subject=subject, within=within, between=between
         )
 
         self.assertEqual(result.values.tolist(), expected_result.values.tolist())
+
+
+class TestRunTtestUnloggedFoldChange(unittest.TestCase):
+    """run_ttest with is_logged=False reports both FC and log2FC."""
+
+    def setUp(self):
+        self.df = pd.DataFrame(
+            {
+                "subject": [1, 2, 3, 4, 1, 2, 3, 4],
+                "group": ["A", "A", "A", "A", "B", "B", "B", "B"],
+                "protein": [1.4, 2.3, 4.5, 7.5, 6.2, 7.4, 9.6, 11.6],
+            }
+        )
+
+    def test_fc_and_log2fc_columns_present(self):
+        result = dr.run_ttest(
+            self.df,
+            condition1="A",
+            condition2="B",
+            drop_cols=None,
+            is_logged=False,
+        )
+        self.assertIn("FC", result.columns)
+        self.assertIn("log2FC", result.columns)
+        # log2FC must be derived from FC
+        self.assertAlmostEqual(
+            result["log2FC"].iloc[0], np.log2(result["FC"].iloc[0]), places=10
+        )
+
+    def test_fc_is_ratio_of_means(self):
+        result = dr.run_ttest(
+            self.df,
+            condition1="B",
+            condition2="A",
+            drop_cols=None,
+            is_logged=False,
+        )
+        expected_fc = (
+            self.df.loc[self.df["group"] == "B", "protein"].mean()
+            / self.df.loc[self.df["group"] == "A", "protein"].mean()
+        )
+        self.assertAlmostEqual(result["FC"].iloc[0], expected_fc)
+        self.assertAlmostEqual(result["log2FC"].iloc[0], np.log2(expected_fc))
 
 
 class TestDropColsOptional(unittest.TestCase):
@@ -344,6 +388,170 @@ class TestDropColsOptional(unittest.TestCase):
         self.assertIsInstance(result, pd.DataFrame)
         self.assertIn("identifier", result.columns)
 
+    def test_run_anova_nested_subjects_three_groups_with_permutations(self):
+        """Subjects nested in one group (with replicates) + permutations.
+
+        Such data is not paired, so it takes the one-way ANOVA route and the
+        permutation-based FDR must work there.
+        """
+        rng = np.random.default_rng(0)
+        # each subject belongs to a single group and is measured four times
+        df = pd.DataFrame(
+            [
+                {
+                    "subject": f"{g}{i}",
+                    "group": g,
+                    **{f"f{k}": rng.normal() for k in range(4)},
+                }
+                for g in "ABC"
+                for i in range(3)
+                for _ in range(4)
+            ]
+        )
+        result = dr.run_anova(df, subject="subject", group="group", permutations=10)
+        self.assertIn("padj", result.columns)
+        self.assertEqual(set(result["identifier"]), {f"f{k}" for k in range(4)})
+        self.assertTrue((result["Method"] == "One-way anova").all())
+        self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
+
+    def test_run_anova_truly_paired_with_permutations_falls_back(self):
+        """Subjects in every group + permutations: warn and use the BH correction."""
+        rng = np.random.default_rng(0)
+        df = pd.DataFrame(
+            [
+                {
+                    "subject": f"s{i}",
+                    "group": g,
+                    **{f"f{k}": rng.normal() for k in range(4)},
+                }
+                for g in "ABC"
+                for i in range(6)
+            ]
+        )
+        with self.assertWarns(UserWarning):
+            result = dr.run_anova(df, subject="subject", group="group", permutations=10)
+        self.assertIn("padj", result.columns)
+        self.assertTrue(result["correction"].eq("fdr_bh").all())
+
+    def test_run_ancova_nested_subjects_and_paired(self):
+        """ANCOVA: nested subjects are fine (subject is no feature), paired raises."""
+        rng = np.random.default_rng(0)
+
+        def make(paired):
+            return pd.DataFrame(
+                [
+                    {
+                        "subject": f"s{i}" if paired else f"{g}{i}",
+                        "group": g,
+                        "age": rng.integers(20, 60),
+                        **{f"f{k}": rng.normal() for k in range(4)},
+                    }
+                    for g in "ABC"
+                    for i in range(4)
+                ]
+            )
+
+        result = dr.run_ancova(
+            make(False), covariates=["age"], subject="subject", group="group"
+        )
+        self.assertTrue(result["correction"].eq("fdr_bh").all())
+        self.assertEqual(set(result["identifier"]), {f"f{k}" for k in range(4)})
+
+        with self.assertRaises(ValueError):
+            dr.run_ancova(
+                make(True), covariates=["age"], subject="subject", group="group"
+            )
+
+    def test_run_repeated_measurements_anova_unpaired_raises(self):
+        """Subjects nested in groups are not repeated measures."""
+        df = pd.DataFrame(
+            {
+                "subject": ["a", "a", "b", "b", "c", "c"],
+                "group": ["A", "A", "B", "B", "C", "C"],
+                "f0": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            }
+        )
+        with self.assertRaises(ValueError):
+            dr.run_repeated_measurements_anova(df, subject="subject", within="group")
+
+    def test_permutation_qvalue_capped_at_one(self):
+        from acore.multiple_testing import get_counts_permutation_fdr
+
+        qvalue, rejected = get_counts_permutation_fdr(
+            0.5, np.full(100, 0.1), pd.Series([0.5]), 1, 0.05
+        )
+        self.assertEqual(qvalue, 1.0)
+        self.assertFalse(rejected)
+
+    def test_run_ttest_permutations_unpaired_and_paired(self):
+        """Unpaired: permutation FDR is used. Paired: warn and fall back."""
+        rng = np.random.default_rng(1)
+
+        def make(paired):
+            return pd.DataFrame(
+                [
+                    {
+                        "subject": f"s{i}" if paired else f"{g}{i}",
+                        "group": g,
+                        **{f"f{k}": rng.normal() for k in range(5)},
+                    }
+                    for g in "AB"
+                    for i in range(6)
+                ]
+            )
+
+        result = dr.run_ttest(make(False), "A", "B", subject="subject", permutations=20)
+        self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
+        self.assertEqual(result["Method"].iloc[0], "Unpaired t-test")
+        self.assertTrue((result["padj"] <= 1).all())
+
+        with self.assertWarns(UserWarning):
+            result = dr.run_ttest(
+                make(True), "A", "B", subject="subject", permutations=20
+            )
+        self.assertTrue(result["correction"].eq("fdr_bh").all())
+        self.assertEqual(result["Method"].iloc[0], "Paired t-test")
+
+    def test_run_ttest_permutations_subsets_to_selected_conditions(self):
+        """With more than two groups, the permutation null uses only the two
+        selected conditions: same result as passing the pre-filtered frame."""
+        rng = np.random.default_rng(2)
+        df = pd.DataFrame(
+            [
+                {
+                    "subject": f"{g}{i}",
+                    "group": g,
+                    # group C is far away, so including it would change the null
+                    **{
+                        f"f{k}": rng.normal(loc=10 if g == "C" else 0) for k in range(5)
+                    },
+                }
+                for g in "ABC"
+                for i in range(6)
+            ]
+        )
+        df_ab = df[df["group"].isin(["A", "B"])]
+
+        np.random.seed(0)  # sklearn.utils.shuffle uses the global numpy state
+        result = dr.run_ttest(df, "A", "B", subject="subject", permutations=20)
+        np.random.seed(0)
+        expected = dr.run_ttest(df_ab, "A", "B", subject="subject", permutations=20)
+
+        self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
+        pd.testing.assert_frame_equal(result, expected)
+
+    def test_check_is_paired_nested_subjects(self):
+        from acore.utils import check_is_paired
+
+        nested = pd.DataFrame(
+            {"subject": ["a", "a", "b", "b"], "group": ["A", "A", "B", "B"]}
+        )
+        crossed = pd.DataFrame(
+            {"subject": ["a", "a", "b", "b"], "group": ["A", "B", "A", "B"]}
+        )
+        self.assertFalse(check_is_paired(nested, "subject", "group"))
+        self.assertTrue(check_is_paired(crossed, "subject", "group"))
+
     def test_run_repeated_measurements_anova_drop_cols_none(self):
         """run_repeated_measurements_anova should not crash when drop_cols=None."""
         result = dr.run_repeated_measurements_anova(
@@ -351,7 +559,6 @@ class TestDropColsOptional(unittest.TestCase):
             drop_cols=None,
             subject="subject",
             within="group",
-            permutations=0,
         )
         self.assertIsInstance(result, pd.DataFrame)
         self.assertIn("identifier", result.columns)
@@ -359,3 +566,20 @@ class TestDropColsOptional(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_run_two_way_anova_default_group():
+    """The default ``group`` (a tuple) must work, as must any iterable."""
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(
+        {
+            "subject": [f"s{i}" for i in range(12)],
+            "group": ["a", "b"] * 6,
+            "secondary_group": ["x"] * 6 + ["y"] * 6,
+            "P1": rng.normal(size=12),
+            "P2": rng.normal(size=12),
+        }
+    )
+    expected, _ = dr.run_two_way_anova(df)
+    actual, _ = dr.run_two_way_anova(df, group=iter(["group", "secondary_group"]))
+    pd.testing.assert_frame_equal(actual, expected)

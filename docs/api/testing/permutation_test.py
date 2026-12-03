@@ -150,7 +150,6 @@ for metric in [
     "median",
     np.median,
 ]:
-
     # the paired permutation test
     result = paired_permutation(
         cond1=df_data["inf_abundance"],

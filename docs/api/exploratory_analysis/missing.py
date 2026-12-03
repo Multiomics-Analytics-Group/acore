@@ -45,10 +45,7 @@ data.drop(columns=clinic_cols + [group]).isna().mean().describe()
 keep = ea.missing.extract_number_missing(
     data, min_valid=170, drop_cols=clinic_cols, group=None
 )
-msg = (
-    "{} features have at least {} valid values across"
-    " all samples ( {} were dropped)."
-)
+msg = "{} features have at least {} valid values across all samples ( {} were dropped)."
 print(
     msg.format(
         len(keep),

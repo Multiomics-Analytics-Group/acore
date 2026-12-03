@@ -117,7 +117,7 @@ omics_and_meta
 ancova = (
     ad.run_ancova(
         omics_and_meta.astype({group: str}),  # ! target needs to be of type str
-        # subject=subject_col, # not used
+        # subject=subject_col, # only checks that the data is not paired
         drop_cols=[],
         group=group,  # needs to be a string
         covariates=covariates,
