@@ -96,8 +96,8 @@ def missingness_summary(df_before, df_after):
     n_after = df_after.isnull().sum().sum()
 
     print(f"Total values      : {total:,}")
-    print(f"Missing before    : {n_before:,}  ({100*n_before/total:.1f}%)")
-    print(f"Missing after     : {n_after:,}  ({100*n_after/total:.1f}%)")
+    print(f"Missing before    : {n_before:,}  ({100 * n_before / total:.1f}%)")
+    print(f"Missing after     : {n_after:,}  ({100 * n_after / total:.1f}%)")
     print(
         f"Features affected : {(df_before.isnull().any()).sum()} / {df_before.shape[1]}"
     )
