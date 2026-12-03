@@ -57,8 +57,9 @@ complete_scores.agg(["mean", "std"]).round(2)
 # %% [markdown]
 # ## Run the omnibus test in ACore
 #
-# Set `is_logged=False` because the ratings are on their original scale.
-# Benjamini–Hochberg adjusts omnibus p-values across outcome columns. With a single
+# Set `is_logged=False` because the ratings are on their original scale. It only effects
+# how the log fold changes are reported, but not the test statistics. Benjamini–Hochberg
+# adjusts omnibus p-values across outcome columns. With a single
 # outcome, `padj` equals `pvalue`.
 #
 # ACore repeats the omnibus statistics on each comparison row. Keep one row per outcome

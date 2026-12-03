@@ -130,7 +130,9 @@ def run_anova(
         rates. Only supported for unpaired data, see above.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                             methods, use methods available in acore.multiple_testing
-    :param bool is_logged: whether data is log-transformed
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :param bool non_par: if True, normality and variance equality assumptions are checked
                          and non-parametric test Mann Whitney U test if not passed. Only
                          used for two groups; ignored (with a warning) for more than two
@@ -277,7 +279,9 @@ def run_ancova(
     :param str group: column with group identifiers
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
-    :param bool is_logged: whether data is log-transformed
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :param bool non_par: not supported, ignored (a warning is raised if True)
     :return: DataFrame adhering to AncovaSchema
     :rtype: DataFrame[AncovaSchema]
@@ -372,7 +376,9 @@ def run_repeated_measurements_anova(
     :param str within: column with within factor identifiers
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
-    :param bool is_logged: whether data is log-transformed
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :return: Pandas DataFrame
 
     Example::
@@ -549,7 +555,9 @@ def run_ttest(
     :param int permutations: number of permutations used to estimate false discovery
         rates. Only supported for unpaired samples: for paired samples and ``> 0`` a
         warning is raised and ``correction`` is used instead.
-    :param bool is_logged: data is log-transformed
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :param bool non_par: if True, normality and variance equality assumptions are checked
                          and non-parametric test Mann Whitney U test if not passed
 

@@ -97,7 +97,9 @@ def calculate_ttest(
                as column.
     :param str condition1: identifier of first group.
     :param str condition2: ientifier of second group.
-    :param bool is_logged: data is logged transformed
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :param bool non_par: if True, normality and variance equality assumptions are checked
                          and non-parametric test Mann Whitney U test if not passed
     :param bool paired: if True, perform a paired t-test
@@ -165,6 +167,9 @@ def calculate_thsd(df, column, group="group", alpha=0.05, is_logged=True):
     :param str column: column containing the protein identifier
     :param str group: column label containing the between factor
     :param float alpha: significance level
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :return: Pandas dataframe.
 
     Example::
@@ -210,6 +215,9 @@ def calculate_pairwise_ttest(
     :param str subject: column label containing subject identifiers
     :param str group: column label containing the between factor
     :param str correction: method used for testing and adjustment of p-values.
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :return: Pandas dataframe with means, standard deviations, test-statistics, 
              degrees of freedom and effect size columns.
 
@@ -280,6 +288,9 @@ def complement_posthoc(posthoc, identifier, is_logged):
     :param posthoc: pandas dataframe from posthoc test. Should have at least columns
                     'mean(group1)' and 'mean(group2)'.
     :param str identifier: feature identifier.
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :return: Pandas dataframe with additional columns 'identifier', 'log2FC' and 'FC'.
     """
     posthoc["identifier"] = identifier
@@ -430,7 +441,11 @@ def calculate_mixed_anova(
 def pairwise_ttest_with_covariates(
     df: pd.DataFrame, column: str, group: str, covariates: list[str], is_logged: bool
 ):
-    """Pairwise t-test with covariates using statsmodels."""
+    """Pairwise t-test with covariates using statsmodels.
+
+    ``is_logged`` only affects how fold changes (``FC``, ``log2FC``) are computed and
+    reported; p-values are always computed on the data as given.
+    """
     formula = f"Q('{column}') ~ C(Q('{group}'))"
     for c in covariates:
         formula += f" + Q('{c}')"
