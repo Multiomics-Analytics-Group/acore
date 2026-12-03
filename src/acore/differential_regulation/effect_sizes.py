@@ -20,7 +20,7 @@ def omega_squared(aov: pd.DataFrame) -> pd.DataFrame:
     :param aov: pandas dataframe with anova results from statsmodels.
     :return: Pandas dataframe with additional Omega-squared column.
     """
-    mse = aov["sum_sq"][-1] / aov["df"][-1]
+    mse = aov["sum_sq"].iloc[-1] / aov["df"].iloc[-1]
     aov["omega_sq"] = "NaN"
     aov["omega_sq"] = (aov[:-1]["sum_sq"] - (aov[:-1]["df"] * mse)) / (
         sum(aov["sum_sq"]) + mse
