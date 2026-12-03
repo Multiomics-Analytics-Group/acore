@@ -110,13 +110,14 @@ omnibus.equals(
 # %%
 result_anova.filter(like="posthoc")
 
+# %% [markdown]
 # ## Check sphericity
 #
 # The usual F test assumes equal variances for the differences between every pair of
 # condition scores. ACore reports the uncorrected ANOVA p-value in `pvalue`. Use Pingouin
-# to inspect Mauchly's sphericity test (`p-spher`) and the Greenhouse–Geisser corrected
-# p-value (`p-GG-corr`). The Greenhouse–Geisser correction addresses the ANOVA
-# assumption, while Benjamini–Hochberg adjusts for testing multiple outcomes. [Pingouin
+# to inspect Mauchly's sphericity test (`p-spher`) and the Greenhouse-Geisser corrected
+# p-value (`p-GG-corr`). The Greenhouse-Geisser correction addresses the ANOVA
+# assumption, while Benjamini-Hochberg adjusts for testing multiple outcomes. [Pingouin
 # ANOVA reference](https://pingouin-stats.org/generated/pingouin.rm_anova.html)
 
 # %%
