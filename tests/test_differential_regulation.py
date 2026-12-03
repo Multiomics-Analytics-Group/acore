@@ -538,3 +538,20 @@ class TestDropColsOptional(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_run_two_way_anova_default_group():
+    """The default ``group`` (a tuple) must work, as must any iterable."""
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(
+        {
+            "subject": [f"s{i}" for i in range(12)],
+            "group": ["a", "b"] * 6,
+            "secondary_group": ["x"] * 6 + ["y"] * 6,
+            "P1": rng.normal(size=12),
+            "P2": rng.normal(size=12),
+        }
+    )
+    expected, _ = dr.run_two_way_anova(df)
+    actual, _ = dr.run_two_way_anova(df, group=iter(["group", "secondary_group"]))
+    pd.testing.assert_frame_equal(actual, expected)

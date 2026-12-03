@@ -701,7 +701,7 @@ def run_two_way_anova(
                            to drop no columns.
     :param str subject: column name containing subject identifiers.
     :param list group: column names corresponding to independent variable groups.
-                       Defaults to ['group', 'secondary_group'] if None.
+                       Defaults to ('group', 'secondary_group').
     :return: Two DataFrames, anova results and residuals.
 
     Example::
@@ -711,7 +711,7 @@ def run_two_way_anova(
                                    group=['group', 'secondary_group']
                 )
     """
-
+    group = list(group)
     if len(group) != 2:
         raise ValueError(
             f"Expected two group columns, got {len(group)}: {group}. Please provide "
