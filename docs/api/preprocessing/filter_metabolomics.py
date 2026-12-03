@@ -107,7 +107,7 @@ samples = [label for label in data.index if label not in blanks and label not in
 
 print(
     "Checking... all group labels accounted for in our lists:"
-    f" {(len(blanks)+len(qcs)+len(samples)) == len(data.index)}"
+    f" {(len(blanks) + len(qcs) + len(samples)) == len(data.index)}"
 )
 
 samples_a = [idx for idx in data.index if idx.startswith("AAA")]
@@ -115,7 +115,7 @@ samples_p = [idx for idx in data.index if idx.startswith("P")]
 
 print(
     "Checking... all sample names accounted for in our lists: "
-    f"{(len(samples_a)+len(samples_p)) == len(samples)}"
+    f"{(len(samples_a) + len(samples_p)) == len(samples)}"
 )
 
 s_groups = pd.Series("other", index=data.index)
@@ -160,7 +160,7 @@ print(
     f"Num. of features after filtering: {data_missingness_80_classic.shape[1]}"
 )
 print(
-    f"Difference: {data.shape[1]-data_missingness_80_classic.shape[1]} features removed."
+    f"Difference: {data.shape[1] - data_missingness_80_classic.shape[1]} features removed."
 )
 
 # %% [markdown]
@@ -178,7 +178,7 @@ print(
     f"Num. of features after filtering: {data_missingness_60_classic.shape[1]}"
 )
 print(
-    f"Difference: {data.shape[1]-data_missingness_60_classic.shape[1]} features removed."
+    f"Difference: {data.shape[1] - data_missingness_60_classic.shape[1]} features removed."
 )
 
 # %% [markdown]
@@ -228,11 +228,13 @@ print(
     .T[["samples_a", "samples_p"]]
     .sort_values(by=["samples_a", "samples_p"], ascending=[False, True])
     .assign(
-        global_average=lambda df: df.multiply(
-            s_groups.value_counts().loc[["samples_a", "samples_p"]], axis="columns"
+        global_average=lambda df: (
+            df.multiply(
+                s_groups.value_counts().loc[["samples_a", "samples_p"]], axis="columns"
+            )
+            .sum(axis=1)
+            .div(s_groups.value_counts().loc[["samples_a", "samples_p"]].sum())
         )
-        .sum(axis=1)
-        .div(s_groups.value_counts().loc[["samples_a", "samples_p"]].sum())
     )
 )
 
@@ -272,7 +274,7 @@ print(
     f"Num. of features before filtering: {data.shape[1]}\n"
     f"Num. of features after filtering: {data_cv.shape[1]}"
 )
-print(f"Difference: {data.shape[1]-data_cv.shape[1]} features removed.")
+print(f"Difference: {data.shape[1] - data_cv.shape[1]} features removed.")
 
 # %% [markdown]
 # ### Filtering with the blanks control: Removing background noise and carryover
@@ -305,7 +307,7 @@ print(
     f"Num. of features before filtering: {data.shape[1]}\n"
     f"Num. of features after filtering: {data_blanks_05.shape[1]}"
 )
-print(f"Difference: {data.shape[1]-data_blanks_05.shape[1]} features removed.")
+print(f"Difference: {data.shape[1] - data_blanks_05.shape[1]} features removed.")
 
 plot_tic(
     data_blanks_05,
@@ -326,7 +328,7 @@ print(
     f"Num. of features before filtering: {data.shape[1]}\n"
     f"Num. of features after filtering: {data_blanks_01.shape[1]}"
 )
-print(f"Difference: {data.shape[1]-data_blanks_01.shape[1]} features removed.")
+print(f"Difference: {data.shape[1] - data_blanks_01.shape[1]} features removed.")
 
 plot_tic(
     data_blanks_01,
