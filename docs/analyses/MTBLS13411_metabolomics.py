@@ -22,7 +22,8 @@
 # [decomposition](../api/exploratory_analysis/decomposition.ipynb) and [differential
 # regulation](../api/diff_reg/differential_regulation_two_groups.ipynb).
 
-# %%
+# %% tags=["hide-input"]
+# %pip install acore vuecore
 
 # %%
 from pathlib import Path
