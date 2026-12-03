@@ -12,7 +12,7 @@ from [Coscia et al. (2018)](https://doi.org/10.1016/j.cell.2018.08.065) (PRIDE
 [PXD010372](https://www.ebi.ac.uk/pride/archive/projects/PXD010372)).
 
 - data: [example_data/PXD010372](../example_data/PXD010372) (processed tables in
-  [processed/](../example_data/PXD010372/processed))
+  [`processed` folder](https://github.com/Multiomics-Analytics-Group/acore/tree/main/example_data/PXD010372/processed))
 - preparation: [ovarian cancer download notebook](../example_data/ovarian_cancer.ipynb)
 
 ## Phage-resistant _E. coli_ metabolomics
