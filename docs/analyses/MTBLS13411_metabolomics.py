@@ -151,7 +151,6 @@ anova_two_groups = (
         group=strain_type,
         alpha=alpha,
     )
-    .set_index("identifier")
     .sort_values("padj")
 )
 anova_two_groups[["group1", "group2"]].drop_duplicates()
@@ -215,13 +214,12 @@ anova_three_groups.groupby("posthoc comparison")["posthoc rejected"].sum().to_fr
 # decision and the direction of the change. Hover over a point to see the metabolite.
 
 # %%
-pairwise_results = anova_three_groups.reset_index()
-results_by_identifier = pairwise_results.set_index("identifier")
+anova_three_groups = anova_three_groups.reset_index()
 figures = {}
-for group1, group2 in pairwise_results[["group1", "group2"]].drop_duplicates().values:
+for group1, group2 in anova_three_groups[["group1", "group2"]].drop_duplicates().values:
     comparison = f"{group1}~{group2}"
     figures[comparison] = vuecore.interactive.get_differential_regulation_plot(
-        data=results_by_identifier,
+        data=anova_three_groups,
         comparison=comparison,
         title="Posthoc volcano plot",
         width=700,
@@ -247,7 +245,7 @@ figures["WRP~rapZE227Stop"]
 
 # %%
 vs_wt = (
-    pairwise_results.query("group1 == 'WT' or group2 == 'WT'")
+    anova_three_groups.query("group1 == 'WT' or group2 == 'WT'")
     .assign(
         mutant=lambda df: df["group1"].where(df["group2"] == "WT", df["group2"]),
         log2FC_vs_WT=lambda df: df["log2FC"].where(df["group2"] == "WT", -df["log2FC"]),
