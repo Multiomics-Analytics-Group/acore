@@ -209,3 +209,60 @@ class TestSampleQC(unittest.TestCase):
         result = ea.qc.sample_qc(data, group="group")
         expected = ea.qc.sample_qc(self.data, group=self.groups)
         pd.testing.assert_frame_equal(result, expected)
+
+
+class TestFeatureQC(unittest.TestCase):
+    def setUp(self):
+        self.data = pd.DataFrame(
+            {
+                "f1": [10.0, 12.0, np.nan, 8.0, 10.0, 11.0, 8.0, 1.0],
+                "f2": [5.0, np.nan, np.nan, 6.0, 4.0, np.nan, 4.0, 9.0],
+                "f3": [1.0, 1.0, 2.0, 2.0, 2.0, 2.0, np.nan, np.nan],
+            },
+            index=pd.Index(["A1", "A2", "B1", "B2", "Q1", "Q2", "K1", "K2"]),
+        )
+        self.groups = pd.Series(
+            ["A", "A", "B", "B", "QC", "QC", "Blank", "Blank"], index=self.data.index
+        )
+
+    def test_feature_qc_with_series(self):
+        result = ea.qc.feature_qc(self.data, group=self.groups, missing_max=0.2)
+        study = self.data.loc[["A1", "A2", "B1", "B2"]]
+        blanks = self.data.loc[["K1", "K2"]]
+        expected = pd.DataFrame(
+            {
+                "missing_pct_A": [0.0, 50.0, 0.0],
+                "missing_pct_B": [50.0, 50.0, 0.0],
+                "worst_group_missing_pct": [50.0, 50.0, 0.0],
+                "coverage_flag": [True, True, False],
+                "qc_missing_pct": [0.0, 50.0, 0.0],
+                "qc_cv_pct": [
+                    ea.variation.calculate_coefficient_variation(
+                        self.data.loc[["Q1", "Q2"], ["f1"]]
+                    ).iloc[0],
+                    np.nan,
+                    0.0,
+                ],
+                "blanks_observed": [2, 2, 0],
+                "blank_to_study": blanks.mean().div(study.mean()).to_list(),
+                # f1: 4.5 / 10 is not above 0.5, f2: 6.5 / 5.5 is
+                "blank_flag": [False, True, False],
+            },
+            index=self.data.columns,
+        )
+        pd.testing.assert_frame_equal(result, expected)
+
+    def test_feature_qc_with_column(self):
+        data = self.data.assign(group=self.groups)
+        result = ea.qc.feature_qc(data, group="group")
+        expected = ea.qc.feature_qc(self.data, group=self.groups)
+        pd.testing.assert_frame_equal(result, expected)
+
+    def test_feature_qc_without_controls(self):
+        result = ea.qc.feature_qc(self.data, group=self.groups, qc=None, blank=None)
+        self.assertEqual(
+            ["missing_pct_A", "missing_pct_B", "missing_pct_Blank", "missing_pct_QC"],
+            [col for col in result.columns if col.startswith("missing_pct_")],
+        )
+        self.assertTrue(result["qc_cv_pct"].isna().all())
+        self.assertFalse(result["blank_flag"].any())

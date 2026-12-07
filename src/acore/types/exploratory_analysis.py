@@ -16,6 +16,24 @@ class SampleQCSchema(DataFrameModel):
     peers_compared: int = Field(ge=0)
 
 
+class FeatureQCSchema(DataFrameModel):
+    """Schema for :func:`acore.exploratory_analysis.qc.feature_qc` results.
+
+    Holds one ``missing_pct_<group>`` column per study group.
+    """
+
+    missing_pct_group: float = Field(
+        alias=r"missing_pct_.+", regex=True, ge=0, le=100, nullable=True
+    )
+    worst_group_missing_pct: float = Field(ge=0, le=100, nullable=True)
+    coverage_flag: bool
+    qc_missing_pct: float = Field(ge=0, le=100, nullable=True)
+    qc_cv_pct: float = Field(ge=0, nullable=True)
+    blanks_observed: int = Field(ge=0)
+    blank_to_study: float = Field(nullable=True)
+    blank_flag: bool
+
+
 class TwoComponentSchema(DataFrameModel):
     """
     Schema for the PCA components DataFrame.

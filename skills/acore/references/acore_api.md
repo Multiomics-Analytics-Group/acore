@@ -73,7 +73,7 @@ you want main effects and the interaction.
 
 - `decomposition`: `run_pca(data, drop_cols=None, group="group", annotation_cols=None, components=2, dropna=True)`, `run_tsne(...)`, `run_umap(...)`
 - `variation`: `calculate_coefficient_variation(df) -> pd.Series`
-- `qc`: `sample_qc(data, group="group", method="pearson", min_shared=0.8) -> pd.DataFrame` — per-sample `group`, `missing_pct`, `median_peer_r` (median within-group correlation; pairs need `min_shared` of features in common), `peers_compared`. `group` is a column label or a Series indexed like `data`; pass log-transformed intensities.
+- `qc`: `sample_qc(data, group="group", method="pearson", min_shared=0.8) -> pd.DataFrame` — per-sample `group`, `missing_pct`, `median_peer_r` (median within-group correlation; pairs need `min_shared` of features in common), `peers_compared`. `group` is a column label or a Series indexed like `data`; pass log-transformed intensities. `feature_qc(data, group="group", qc="QC", blank="Blank", missing_max=0.2, blank_threshold=0.5) -> pd.DataFrame` — per-feature `missing_pct_<group>` for each study group (groups other than `qc`/`blank`), `worst_group_missing_pct`, `coverage_flag` (any study group above `missing_max`), `qc_missing_pct`, `qc_cv_pct` (only for features observed in all QC samples), `blanks_observed`, `blank_to_study`, `blank_flag` (as `filter_metabolomics.filter_blanks`). Same `group` handling; pass linear intensities. Flags only mark features, none are dropped.
 - `missing`: `extract_number_missing(data, min_valid, drop_cols=None, group="group")`, `extract_percentage_missing(data, missing_max, drop_cols=None, group="group", how="all")`
 
 **`acore.decomposition`** — `pca.py`, `umap.py` (lower-level building blocks).

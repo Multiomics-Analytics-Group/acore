@@ -37,11 +37,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from plotly.subplots import make_subplots
-from vuecore.plots.basic.scatter import create_scatter_plot
+from vuecore.interactive import get_embedding_plot, get_sample_qc_plot
 
-from acore import filter_metabolomics
-from acore.exploratory_analysis import decomposition, missing, qc, variation
+from acore.exploratory_analysis import decomposition, qc
 from acore.normalization import normalize_data
 
 data_dir = Path("example_data/DidacMauricio_hilic")
@@ -112,49 +110,13 @@ sample_review = sample_qc.loc[idx_lowest_r.union(idx_most_missing, sort=False)]
 sample_review
 
 # %% [markdown]
-# View missingness and median correlation by injection order. Hover over a point to
-# identify the sample. Zooming along injection order updates both panels.
+# View missingness and median correlation in injection sequence. The x-axis shows
+# row positions after sorting by injection order. Hover over a point to see its
+# sample ID. Zooming along the x-axis updates both panels.
 
 # %%
 colors = {"AAA": "#3565A3", "P": "#D17624", "QC": "#25816F", "Blank": "#777777"}
-qc_points = sample_qc.reset_index()
-fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08)
-for row, (points, metric, y_title) in enumerate(
-    [
-        (qc_points, "missing_pct", "Missing features (%)"),
-        (
-            qc_points.loc[qc_points["group"].ne("Blank")],
-            "median_peer_r",
-            "Median within-group r",
-        ),
-    ],
-    start=1,
-):
-    scatter = create_scatter_plot(
-        data=points,
-        x="injection_order",
-        y=metric,
-        color="group",
-        color_discrete_map=colors,
-        hover_name="sample",
-        labels={
-            "injection_order": "Injection order",
-            metric: y_title,
-            "group": "Group",
-        },
-        opacity=0.75,
-        marker_line_width=0,
-    )
-    fig.add_traces(scatter.data, rows=row, cols=1)
-    fig.update_yaxes(title_text=y_title, row=row, col=1)
-
-fig.update_traces(showlegend=False, row=2, col=1)
-fig.update_xaxes(title_text="Injection order", row=2, col=1)
-fig.update_layout(
-    template="plotly_white",
-    height=500,
-    legend=dict(orientation="h", yanchor="bottom", y=1.02),
-)
+fig = get_sample_qc_plot(sample_qc.sort_values("injection_order"), colors)
 fig.show()
 
 # %% [markdown]
@@ -171,30 +133,27 @@ fig.show()
 complete = np.log2(intensities.loc[~blank_samples]).dropna(axis=1)
 complete = complete.loc[:, complete.nunique().gt(1)]
 scaled = normalize_data(complete, method="zscore", normalize="features")
-(scores, _, variance), _ = decomposition.run_pca(
+res, annotations = decomposition.run_pca(
     scaled.join(group), group="group", annotation_cols=["sample"], dropna=False
 )
 print(f"PCA uses {scaled.shape[1]:,} of {intensities.shape[1]:,} features.")
 
-fig, ax = plt.subplots(figsize=(8, 5))
-for label, samples in scores.groupby("group", sort=False):
-    ax.scatter(
-        samples["x"], samples["y"], color=colors[label], label=label, s=18, alpha=0.75
-    )
-scores_by_sample = scores.set_index("sample")
+# pass only the scores: the PCA loadings of thousands of features are not drawn
+fig = get_embedding_plot(
+    res,
+    annotation=annotations,
+    title="PCA of study and QC samples",
+    width=800,
+    height=600,
+)
+fig.update_traces(marker_size=7, selector={"showlegend": False})
+scores_by_sample = res[0].set_index("sample")
 for sample in lowest_r.groupby("group", sort=False).head(1).index:
     point = scores_by_sample.loc[sample]
-    ax.annotate(
-        sample,
-        (point["x"], point["y"]),
-        xytext=(5, 5),
-        textcoords="offset points",
-        fontsize=9,
+    fig.add_annotation(
+        x=point["x"], y=point["y"], text=sample, showarrow=True, arrowhead=0, ax=30
     )
-ax.set(xlabel=f"PC1 ({variance[0]:.1%})", ylabel=f"PC2 ({variance[1]:.1%})")
-ax.legend(frameon=False)
-fig.tight_layout()
-plt.show()
+fig.show()
 
 # %% [markdown]
 # `AAA9522307` has the lowest median correlation in its group (0.797,
@@ -202,13 +161,18 @@ plt.show()
 # study-sample missingness (9.94%) and has a median correlation of 0.906. The two checks
 # surface different samples. `QC_00`, the first QC injection, also has the lowest
 # correlation among QC injections and is worth checking in the run log.
+#
+# The QC sample cluster evolves into the center of AAA samples and the P samples are
+# scattered around the AAA samples. Overall the most extreme samples acoording to the
+# previous analysis are on the periphery of the first two principal components, but not
+#  extreme enough to be outliers.
 
 
 # %% [markdown]
 # ## Find features to review
 #
-# - **Missingness**. Flag features above 20% missingness in either study group.
-#   `how="any"` keeps a feature only if every group meets the cutoff.
+# - **Missingness**. Flag features above 20% missingness in either study group
+#   (`missing_max=0.20`). `worst_group_missing_pct` holds the highest group value.
 # - **Repeatability**. Compute the coefficient of variation on linear intensities for
 #   features observed in all 45 QC injections. Inspect QC coverage for the remaining
 #   features, which have no CV in this table.
@@ -216,38 +180,18 @@ plt.show()
 #   mean study-sample signal. Check how many blanks contributed to each mean. A
 #   blank-to-study ratio requires measured signal in both sets of samples.
 #
-# All features remain in `feature_qc`, including those flagged by several checks.
+# `qc.feature_qc` runs all three checks on the linear intensities. Samples labeled `QC`
+# and `Blank` are the controls; all other groups are study groups. All features remain in
+# `feature_qc`, including those flagged by several checks.
 
 # %%
-study = intensities.loc[study_samples]
-qc = intensities.loc[qc_samples]
-blanks = intensities.loc[blank_samples]
-groups = group.loc[study.index]
-passing_coverage = missing.extract_percentage_missing(
-    study.join(groups), missing_max=0.20, drop_cols=[], group="group", how="any"
-)
-passing_blanks = filter_metabolomics.filter_blanks(
+feature_qc = qc.feature_qc(
     intensities,
-    blanks=blanks.index.tolist(),
-    samples=study.index.tolist(),
-    threshold=0.5,
-).columns
-feature_qc = (
-    study.isna()
-    .groupby(groups)
-    .mean()
-    .T.mul(100)
-    .add_prefix("missing_pct_")
-    .rename_axis(columns=None)
-    .assign(
-        worst_group_missing_pct=lambda table: table.max(axis=1),
-        coverage_flag=lambda table: ~table.index.isin(passing_coverage),
-        qc_missing_pct=qc.isna().mean().mul(100),
-        qc_cv_pct=variation.calculate_coefficient_variation(qc.dropna(axis=1)),
-        blanks_observed=blanks.count(),
-        blank_to_study=blanks.mean().div(study.mean()),
-        blank_flag=lambda table: ~table.index.isin(passing_blanks),
-    )
+    group=group,
+    qc="QC",
+    blank="Blank",
+    missing_max=0.20,
+    blank_threshold=0.5,
 )
 feature_qc[["coverage_flag", "blank_flag"]].sum().rename("features flagged").to_frame()
 
@@ -271,8 +215,8 @@ feature_review.drop(columns="worst_group_missing_pct")
 fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharex=True)
 for ax, feature in zip(axes, cv_examples.index[:2]):
     ax.scatter(
-        sample_qc.loc[qc.index, "injection_order"],
-        qc[feature],
+        sample_qc.loc[qc_samples, "injection_order"],
+        intensities.loc[qc_samples, feature],
         color=colors["QC"],
         s=18,
     )
