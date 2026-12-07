@@ -19,9 +19,17 @@
 # decisions.
 #
 # This example uses the HILIC positive-mode dataset from the [drift correction
-# example](../api/preprocessing/drift_correction.ipynb). The `AAA` and `P` prefixes label the
-# two sets of study samples in these files. We use the supplied peak-filled table, which
-# still contains missing values.
+# example](../api/preprocessing/drift_correction.ipynb). We use the supplied peak-filled
+# table, which still contains missing values. The run includes 410 `AAA` and 18 `P`
+# study injections, plus two types of controls.
+#
+# - **Pooled QC.** There are 45 QC injections (`QC_00` through `QC_44`). The first
+#   eight precede the study samples, and the rest are spread through the run. The
+#   notebook uses the QC replicates to assess repeatability and inspect signal over
+#   injection order.
+# - **Blanks.** `Bi_1` and `Bi_2` open the run, and `Bf_1` and `Bf_2` close it.
+#   The notebook uses all four blanks to screen features for background signal or
+#   possible carryover.
 
 # %%
 from pathlib import Path
@@ -76,7 +84,8 @@ group.value_counts().rename("injections").to_frame()
 # with the most missing values. Use injection order to see whether unusual samples are
 # isolated or occur together in the run.
 #
-# - The final two blanks have more signal then the two initial blanks.
+# The final blanks have more detected features and higher summed feature intensities
+# than the initial blanks.
 
 # %%
 study_samples = group.isin(["AAA", "P"])
