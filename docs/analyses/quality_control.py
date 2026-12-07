@@ -205,7 +205,7 @@ feature_qc[["coverage_flag", "blank_flag"]].sum().rename("features flagged").to_
 
 # %% [markdown]
 # Let's buidl a table of some bad examples, adding a high Coefficient of
-# Variation (CV) in the QC samples. The table shows three features for each.     
+# Variation (CV) in the QC samples. The table shows three features for each.
 
 # %%
 coverage_examples = feature_qc.nlargest(3, "worst_group_missing_pct")
