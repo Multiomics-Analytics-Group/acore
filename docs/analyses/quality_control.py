@@ -193,7 +193,19 @@ feature_qc = qc.feature_qc(
     missing_max=0.20,
     blank_threshold=0.5,
 )
+feature_qc
+
+# %% [markdown]
+# You can for example calculate how many features were flagged using the specified cutoff
+# for the missingness across the study group samples, how many features were flagged for
+# a too strong signal in the blanks.
+
+# %%
 feature_qc[["coverage_flag", "blank_flag"]].sum().rename("features flagged").to_frame()
+
+# %% [markdown]
+# Let's buidl a table of some bad examples, adding a high Coefficient of
+# Variation (CV) in the QC samples. The table shows three features for each.     
 
 # %%
 coverage_examples = feature_qc.nlargest(3, "worst_group_missing_pct")
@@ -207,21 +219,23 @@ feature_review = pd.concat(
 feature_review.drop(columns="worst_group_missing_pct")
 
 # %% [markdown]
-# Look at the original QC measurements of the two features with the highest
-# CV. Plot them in injection order to distinguish a few extreme injections from a signal
-# that changes through the run. The two panels have separate y-axis scales.
+# Look at the log2 transformed QC measurements of the two features with the highest CV,
+# which was calculated on the linear intensities. Plot them in injection order to
+# distinguish a few extreme injections from a signal that changes through the run.
 
 # %%
-fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharex=True)
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharex=True, sharey=True)
 for ax, feature in zip(axes, cv_examples.index[:2]):
     ax.scatter(
         sample_qc.loc[qc_samples, "injection_order"],
-        intensities.loc[qc_samples, feature],
+        np.log2(intensities.loc[qc_samples, feature]),
         color=colors["QC"],
         s=18,
     )
+    # ax.set_yscale("log", base=2)
+
     ax.set(title=f"Feature {feature}", xlabel="Injection order")
-axes[0].set_ylabel("QC intensity (linear)")
+axes[0].set_ylabel("QC intensity (log2 value)")
 fig.suptitle("QC injections for features with highest CV")
 fig.tight_layout()
 plt.show()
