@@ -2,6 +2,9 @@
 
 import numpy as np
 import pandas as pd
+from pandera.typing.pandas import DataFrame
+
+from acore.types.exploratory_analysis import SampleQCSchema
 
 
 def sample_qc(
@@ -9,7 +12,7 @@ def sample_qc(
     group: str | pd.Series = "group",
     method: str = "pearson",
     min_shared: float = 0.8,
-) -> pd.DataFrame:
+) -> DataFrame[SampleQCSchema]:
     """Summarize missingness and within-group profile similarity per sample.
 
     For each sample, report the percentage of missing features and the median correlation
@@ -27,6 +30,7 @@ def sample_qc(
     :return: DataFrame indexed by sample with columns ``group``, ``missing_pct``,
         ``median_peer_r`` and ``peers_compared``. ``median_peer_r`` is NaN for samples
         without any valid peer.
+    :rtype: DataFrame[SampleQCSchema]
 
     Example::
 
@@ -45,7 +49,7 @@ def sample_qc(
     np.fill_diagonal(same_group, False)
     peer_r = corr.where(same_group)
 
-    return pd.DataFrame(
+    result = pd.DataFrame(
         {
             "group": groups,
             "missing_pct": data.isna().mean(axis=1).mul(100),
@@ -53,3 +57,4 @@ def sample_qc(
             "peers_compared": peer_r.count(axis=1),
         }
     )
+    return SampleQCSchema.validate(result)

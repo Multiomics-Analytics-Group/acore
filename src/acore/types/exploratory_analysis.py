@@ -1,8 +1,19 @@
+from typing import Any
+
 import pandera.pandas as pa
 import pydantic
 from pandera.pandas import DataFrameModel, Field, SeriesSchema
 
 # from pandera.typing.pandas import DataFrame, Series
+
+
+class SampleQCSchema(DataFrameModel):
+    """Schema for :func:`acore.exploratory_analysis.qc.sample_qc` results."""
+
+    group: Any = Field(nullable=True)
+    missing_pct: float = Field(ge=0, le=100, nullable=True)
+    median_peer_r: float = Field(nullable=True)
+    peers_compared: int = Field(ge=0)
 
 
 class TwoComponentSchema(DataFrameModel):
