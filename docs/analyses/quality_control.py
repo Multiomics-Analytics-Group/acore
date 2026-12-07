@@ -31,6 +31,10 @@
 #   The notebook uses all four blanks to screen features for background signal or
 #   possible carryover.
 
+
+# %% tags=["hide-output"]
+# %pip install acore vuecore 
+
 # %%
 from pathlib import Path
 
