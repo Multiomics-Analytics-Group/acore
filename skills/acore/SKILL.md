@@ -61,6 +61,7 @@ Load → normalize → impute → test → correct → enrich. Snippets are in
 | Batch correction | `batch_correction.combat_batch_correction(df, batch_col)` | §10 |
 | Coefficient of variation | `exploratory_analysis.variation.calculate_coefficient_variation(df)` | §11 |
 | Enrichment plot | `vuecore.viz.get_enrichment_plots(...)` | §12 |
+| Sample QC table | `exploratory_analysis.qc.sample_qc(np.log2(df), group=groups)` | see `acore_api.md` |
 | PCA | `exploratory_analysis.decomposition.run_pca(df, group="group")` | see `acore_api.md` |
 
 Two defaults bite on data that isn't in acore's canonical shape: `drop_cols=None` drops nothing,

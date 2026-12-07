@@ -73,6 +73,7 @@ you want main effects and the interaction.
 
 - `decomposition`: `run_pca(data, drop_cols=None, group="group", annotation_cols=None, components=2, dropna=True)`, `run_tsne(...)`, `run_umap(...)`
 - `variation`: `calculate_coefficient_variation(df) -> pd.Series`
+- `qc`: `sample_qc(data, group="group", method="pearson", min_shared=0.8) -> pd.DataFrame` — per-sample `group`, `missing_pct`, `median_peer_r` (median within-group correlation; pairs need `min_shared` of features in common), `peers_compared`. `group` is a column label or a Series indexed like `data`; pass log-transformed intensities.
 - `missing`: `extract_number_missing(data, min_valid, drop_cols=None, group="group")`, `extract_percentage_missing(data, missing_max, drop_cols=None, group="group", how="all")`
 
 **`acore.decomposition`** — `pca.py`, `umap.py` (lower-level building blocks).

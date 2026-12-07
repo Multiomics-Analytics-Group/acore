@@ -169,3 +169,43 @@ class TestDimensionalityReduction(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSampleQC(unittest.TestCase):
+    def setUp(self):
+        self.data = pd.DataFrame(
+            {
+                "f1": [1.0, 2.0, 1.0, 5.0, np.nan],
+                "f2": [2.0, 4.0, 3.0, 4.0, 1.0],
+                "f3": [3.0, 6.0, 2.0, 3.0, np.nan],
+                "f4": [4.0, 8.0, 4.0, 2.0, np.nan],
+            },
+            index=pd.Index(["S1", "S2", "S3", "S4", "S5"], name="sample"),
+        )
+        self.groups = pd.Series(["A", "A", "A", "B", "B"], index=self.data.index)
+
+    def test_sample_qc_with_series(self):
+        result = ea.qc.sample_qc(self.data, group=self.groups)
+        corr = self.data.T.corr()
+        expected = pd.DataFrame(
+            {
+                "group": self.groups.rename("group"),
+                "missing_pct": [0.0, 0.0, 0.0, 0.0, 75.0],
+                "median_peer_r": [
+                    np.median([corr.loc["S1", "S2"], corr.loc["S1", "S3"]]),
+                    np.median([corr.loc["S2", "S1"], corr.loc["S2", "S3"]]),
+                    np.median([corr.loc["S3", "S1"], corr.loc["S3", "S2"]]),
+                    np.nan,
+                    np.nan,
+                ],
+                "peers_compared": [2, 2, 2, 0, 0],
+            },
+            index=self.data.index,
+        )
+        pd.testing.assert_frame_equal(result, expected)
+
+    def test_sample_qc_with_column(self):
+        data = self.data.assign(group=self.groups)
+        result = ea.qc.sample_qc(data, group="group")
+        expected = ea.qc.sample_qc(self.data, group=self.groups)
+        pd.testing.assert_frame_equal(result, expected)

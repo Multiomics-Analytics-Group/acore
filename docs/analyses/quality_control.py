@@ -38,8 +38,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from acore import correlation_analysis, filter_metabolomics
-from acore.exploratory_analysis import decomposition, missing, variation
+from acore import filter_metabolomics
+from acore.exploratory_analysis import decomposition, missing, qc, variation
 from acore.normalization import normalize_data
 
 data_dir = Path("example_data/DidacMauricio_hilic")
@@ -63,6 +63,8 @@ feature_table = pd.read_csv(
     f"{base}/DM_FIS2018_Hilic_pos_results2023_filled.csv", index_col="Qidx"
 )
 intensities = feature_table.loc[:, injections.index].T.rename_axis("sample")
+intensities.columns.name = "feature"
+intensities.columns = "feat_" + intensities.columns.astype(str)
 group = (
     intensities.index.to_series()
     .str.extract(r"^(AAA|P|QC|Bi|Bf)", expand=False)
@@ -92,23 +94,10 @@ study_samples = group.isin(["AAA", "P"])
 qc_samples = group.eq("QC")
 blank_samples = group.eq("Blank")
 log_profiles = np.log2(intensities.loc[~blank_samples])
-min_shared = int(np.ceil(0.8 * intensities.shape[1]))
-lower = correlation_analysis.corr_lower_triangle(
-    log_profiles.T, method="pearson", min_periods=min_shared
-)
-profiles_group = group.loc[log_profiles.index]
-same_group = np.equal.outer(profiles_group.to_numpy(), profiles_group.to_numpy())
-peer_r = lower.fillna(lower.T).where(same_group)
+sample_qc = qc.sample_qc(np.log2(intensities), group=group, min_shared=0.8)
+sample_qc.insert(1, "injection_order", injections["injectionOrder"])
 
-sample_qc = pd.DataFrame(
-    {
-        "group": group,
-        "injection_order": injections["injectionOrder"],
-        "missing_pct": intensities.isna().mean(axis=1).mul(100),
-        "median_peer_r": peer_r.median(),
-        "peers_compared": peer_r.count().astype("Int64"),
-    }
-)
+
 lowest_r = sample_qc.dropna(subset="median_peer_r").sort_values("median_peer_r")
 lowest_r = lowest_r.groupby("group", sort=False).head(2)
 most_missing = sample_qc.loc[study_samples].nlargest(4, "missing_pct")
