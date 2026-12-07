@@ -37,6 +37,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from plotly.subplots import make_subplots
+from vuecore.plots.basic.scatter import create_scatter_plot
 
 from acore import filter_metabolomics
 from acore.exploratory_analysis import decomposition, missing, qc, variation
@@ -71,6 +73,11 @@ group = (
     .replace({"Bi": "Blank", "Bf": "Blank"})
     .rename("group")
 )
+# masks for groups
+study_samples = group.isin(["AAA", "P"])
+qc_samples = group.eq("QC")
+blank_samples = group.eq("Blank")
+# count injections per group
 group.value_counts().rename("injections").to_frame()
 
 # %% [markdown]
@@ -90,45 +97,65 @@ group.value_counts().rename("injections").to_frame()
 # than the initial blanks.
 
 # %%
-study_samples = group.isin(["AAA", "P"])
-qc_samples = group.eq("QC")
-blank_samples = group.eq("Blank")
-log_profiles = np.log2(intensities.loc[~blank_samples])
 sample_qc = qc.sample_qc(np.log2(intensities), group=group, min_shared=0.8)
 sample_qc.insert(1, "injection_order", injections["injectionOrder"])
 
+# %% [markdown]
+# Find the sample with losest correlation to their own group, and with most missing
+# values.
 
+# %%
 lowest_r = sample_qc.dropna(subset="median_peer_r").sort_values("median_peer_r")
-lowest_r = lowest_r.groupby("group", sort=False).head(2)
-most_missing = sample_qc.loc[study_samples].nlargest(4, "missing_pct")
-sample_review = sample_qc.loc[lowest_r.index.union(most_missing.index, sort=False)]
-sample_review.round({"missing_pct": 1, "median_peer_r": 3})
+idx_lowest_r = lowest_r.groupby("group", sort=False).head(2).index
+idx_most_missing = sample_qc.loc[study_samples].nlargest(4, "missing_pct").index
+sample_review = sample_qc.loc[idx_lowest_r.union(idx_most_missing, sort=False)]
+sample_review
+
+# %% [markdown]
+# View missingness and median correlation by injection order. Hover over a point to
+# identify the sample. Zooming along injection order updates both panels.
 
 # %%
 colors = {"AAA": "#3565A3", "P": "#D17624", "QC": "#25816F", "Blank": "#777777"}
-fig, (ax_missing, ax_corr) = plt.subplots(2, 1, figsize=(9, 5), sharex=True)
-for label, samples in sample_qc.groupby("group", sort=False):
-    ax_missing.scatter(
-        samples["injection_order"],
-        samples["missing_pct"],
-        s=14,
-        alpha=0.75,
-        color=colors[label],
-        label=label,
+qc_points = sample_qc.reset_index()
+fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08)
+for row, (points, metric, y_title) in enumerate(
+    [
+        (qc_points, "missing_pct", "Missing features (%)"),
+        (
+            qc_points.loc[qc_points["group"].ne("Blank")],
+            "median_peer_r",
+            "Median within-group r",
+        ),
+    ],
+    start=1,
+):
+    scatter = create_scatter_plot(
+        data=points,
+        x="injection_order",
+        y=metric,
+        color="group",
+        color_discrete_map=colors,
+        hover_name="sample",
+        labels={
+            "injection_order": "Injection order",
+            metric: y_title,
+            "group": "Group",
+        },
+        opacity=0.75,
+        marker_line_width=0,
     )
-    if label != "Blank":
-        ax_corr.scatter(
-            samples["injection_order"],
-            samples["median_peer_r"],
-            s=14,
-            alpha=0.75,
-            color=colors[label],
-        )
-ax_missing.set(ylabel="Missing features (%)")
-ax_missing.legend(ncol=4, frameon=False)
-ax_corr.set(xlabel="Injection order", ylabel="Median within-group r")
-fig.tight_layout()
-plt.show()
+    fig.add_traces(scatter.data, rows=row, cols=1)
+    fig.update_yaxes(title_text=y_title, row=row, col=1)
+
+fig.update_traces(showlegend=False, row=2, col=1)
+fig.update_xaxes(title_text="Injection order", row=2, col=1)
+fig.update_layout(
+    template="plotly_white",
+    height=500,
+    legend=dict(orientation="h", yanchor="bottom", y=1.02),
+)
+fig.show()
 
 # %% [markdown]
 # ## Check the sample structure with PCA
@@ -141,7 +168,7 @@ plt.show()
 # metadata before deciding how to handle it.
 
 # %%
-complete = log_profiles.dropna(axis=1)
+complete = np.log2(intensities.loc[~blank_samples]).dropna(axis=1)
 complete = complete.loc[:, complete.nunique().gt(1)]
 scaled = normalize_data(complete, method="zscore", normalize="features")
 (scores, _, variance), _ = decomposition.run_pca(
@@ -233,7 +260,7 @@ feature_review = pd.concat(
     keys=["Missingness", "QC variability", "Blank signal"],
     names=["Review reason", "Qidx"],
 )
-feature_review.drop(columns="worst_group_missing_pct").round(2)
+feature_review.drop(columns="worst_group_missing_pct")
 
 # %% [markdown]
 # Look at the original QC measurements of the two features with the highest
