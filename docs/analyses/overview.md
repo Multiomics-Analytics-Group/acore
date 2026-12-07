@@ -5,6 +5,11 @@ results. The individual functions are documented in the [API guide](../api/index
 the datasets were obtained and prepared is described under [example
 data](../example_data/overview.md).
 
+## Metabolomics quality control
+
+The [quality control analysis](quality_control.ipynb) uses missingness, correlation,
+PCA, pooled QC injections, and blanks to identify samples and features for review.
+
 ## Ovarian Cancer Enrichment Analysis
 
 [Enrichment analysis](ovarian_cancer_enrichment.ipynb) of the ovarian cancer proteome
@@ -25,8 +30,3 @@ phage-resistant enterotoxigenic _Escherichia coli_ (MetaboLights
   combined in
   [MTBLS13411_omics_and_meta.csv](../example_data/MTBLS13411/MTBLS13411_omics_and_meta.csv)
 - description and loading snippet: [MTBLS13411](../example_data/MTBLS13411.md)
-
-## Metabolomics quality control
-
-The [quality control analysis](quality_control.ipynb) uses missingness, correlation,
-PCA, pooled QC injections, and blanks to identify samples and features for review.
