@@ -21,6 +21,12 @@ pytest.importorskip("networkx")
 pytest.importorskip("community")
 
 from acore.network_analysis import snfpy
+from acore.types.network_analysis import (
+    SNFClustersSchema,
+    SNFFeatureScoresSchema,
+    SNFFusedNetworkSchema,
+    SNFResult,
+)
 
 N_PER_GROUP = 10
 K = 5
@@ -273,3 +279,57 @@ def test_wrappers_are_exported_from_network_analysis():
 
     for name in ["get_snf_affinities", "get_snf_clusters", "run_snf"]:
         assert getattr(network_analysis, name) is getattr(snfpy, name)
+
+
+def test_run_snf_returns_validated_named_result(two_views):
+    df_dict, groups, *_ = two_views
+    result = snfpy.run_snf(df_dict, index="sample", num_clusters=3, k_affinity=K)
+
+    assert isinstance(result, SNFResult)
+    feature_scores, fused_network, clusters, silhouette = result  # still a tuple
+    assert result.feature_scores is feature_scores
+    assert result.clusters is clusters
+    assert result.silhouette == silhouette
+
+    # fused network is labelled with the common samples, in the order of the clusters
+    assert fused_network.index.tolist() == groups.index.tolist()
+    assert fused_network.columns.tolist() == groups.index.tolist()
+    assert clusters.index.equals(fused_network.index)
+
+    SNFFeatureScoresSchema.validate(feature_scores)
+    SNFFusedNetworkSchema.validate(fused_network)
+    SNFClustersSchema.validate(clusters)
+
+
+@pytest.mark.parametrize(
+    "schema, df",
+    [
+        (SNFFeatureScoresSchema, pd.DataFrame({"MIscore": [1.2], "dataset": ["a"]})),
+        (SNFFeatureScoresSchema, pd.DataFrame({"MIscore": [0.5]})),
+        (SNFClustersSchema, pd.DataFrame({"cluster": [0, 1]})),
+        (SNFClustersSchema, pd.DataFrame({"cluster": [1.5, 2.0]})),
+        (  # not symmetric
+            SNFFusedNetworkSchema,
+            pd.DataFrame(
+                [[1.0, 0.2], [0.3, 1.0]], index=["a", "b"], columns=["a", "b"]
+            ),
+        ),
+        (  # labels differ between index and columns
+            SNFFusedNetworkSchema,
+            pd.DataFrame(
+                [[1.0, 0.2], [0.2, 1.0]], index=["a", "b"], columns=["b", "a"]
+            ),
+        ),
+        (  # negative affinity
+            SNFFusedNetworkSchema,
+            pd.DataFrame(
+                [[1.0, -0.2], [-0.2, 1.0]], index=["a", "b"], columns=["a", "b"]
+            ),
+        ),
+    ],
+)
+def test_snf_schemas_reject_invalid_results(schema, df):
+    import pandera.errors
+
+    with pytest.raises(pandera.errors.SchemaError):
+        schema.validate(df)

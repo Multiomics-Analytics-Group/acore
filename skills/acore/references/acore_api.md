@@ -88,7 +88,11 @@ you want main effects and the interaction.
 - **`acore.kaplan_meier_analysis`** (survival, lifelines): `run_km`, `get_km_results`,
   `get_hazard_ratio_results`.
 - **`acore.network_analysis`**: `get_network_communities`, `get_louvain_partitions`,
-  `get_snf_affinities`, `get_snf_clusters`, `run_snf`.
+  `get_snf_affinities`, `get_snf_clusters`, `run_snf`. `run_snf` returns an `SNFResult`
+  named tuple `(feature_scores, fused_network, clusters, silhouette)`; the fused network
+  is a samples x samples DataFrame. SNF building blocks ported from snfpy (`make_affinity`,
+  `snf`, `get_n_clusters`, `silhouette_score`, `rank_feature_by_nmi`) are in
+  `acore.network_analysis.snfpy`.
 - **`acore.wgcna_analysis`** (PyWGCNA): weighted gene co-expression networks.
 - **`acore.tda_analysis`** (kmapper): `run_mapper(...)`.
 - **`acore.power_analysis`**: `power_analysis(...)`.
@@ -100,5 +104,6 @@ you want main effects and the interaction.
 ## Validated output schemas — `acore.types`
 
 `differential_analysis` (e.g. `AnovaSchema`, `AnovaSchemaMultiGroup`), `enrichment_analysis`,
-`exploratory_analysis`. Use these to know the exact result columns (`padj`, `log2FC`, `rejected`,
+`exploratory_analysis`, `network_analysis` (`SNFFeatureScoresSchema`, `SNFClustersSchema`,
+`SNFFusedNetworkSchema`, `SNFResult`). Use these to know the exact result columns (`padj`, `log2FC`, `rejected`,
 `terms`, etc.).

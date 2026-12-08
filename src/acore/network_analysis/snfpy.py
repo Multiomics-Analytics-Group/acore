@@ -38,6 +38,13 @@ from sklearn import cluster
 from sklearn.metrics import v_measure_score
 from sklearn.utils.validation import check_symmetric
 
+from acore.types.network_analysis import (
+    SNFClustersSchema,
+    SNFFeatureScoresSchema,
+    SNFFusedNetworkSchema,
+    SNFResult,
+)
+
 _DistanceMetric = str | Callable[[np.ndarray, np.ndarray], float]
 _IndexKey = Hashable | pd.Index | pd.Series | np.ndarray
 
@@ -382,7 +389,7 @@ def run_snf(
     mu_affinity: float = 0.5,
     *,
     random_state: int | RandomState | None = None,
-):
+) -> SNFResult:
     """
     Runs Similarity Network Fusion: integration of multiple omics datasets to identify
     similar samples (clusters) (ref: https://www.ncbi.nlm.nih.gov/pubmed/24464287),
@@ -402,10 +409,17 @@ def run_snf(
     :param mu_affinity: normalization factor to scale similarity kernel when constructing
         affinity matrix
     :param random_state: Seed or NumPy RandomState for the spectral clusterings.
-    :return tuple: 1) feature_df: SNF features and mutual information score (MIscore), 2)
-           fused_aff: adjacent similarity matrix, 3)fused_labels: cluster labels
-           (column ``cluster``, starting at 1) indexed by sample, 4) silhouette:
-           silhouette score
+    :return: :class:`~acore.types.network_analysis.SNFResult`, a named tuple of
+
+        1. ``feature_scores``: one row per feature with the normalized mutual information
+           with the SNF clusters (``MIscore``) and its ``dataset``, sorted by ``MIscore``
+           (:class:`~acore.types.network_analysis.SNFFeatureScoresSchema`),
+        2. ``fused_network``: fused samples x samples affinity network with the sample
+           identifiers as index and columns
+           (:class:`~acore.types.network_analysis.SNFFusedNetworkSchema`),
+        3. ``clusters``: cluster label of each sample (column ``cluster``, starting at 1)
+           (:class:`~acore.types.network_analysis.SNFClustersSchema`),
+        4. ``silhouette``: silhouette score of the clusters.
     """
     dataset_labels = list(df_dict)
     datasets = [df.set_index(index) for df in df_dict.values()]
@@ -416,7 +430,7 @@ def run_snf(
 
     data_tuples = [(d.loc[common_samples].values, distance_metric) for d in datasets]
 
-    fused_aff, fused_labels, num_clusters, silhouette_score = get_snf_clusters(
+    fused_aff, fused_labels, num_clusters, silhouette = get_snf_clusters(
         data_tuples,
         num_clusters,
         metric=distance_metric,
@@ -425,7 +439,9 @@ def run_snf(
         random_state=random_state,
     )
 
-    fused_labels = pd.DataFrame(fused_labels, index=common_samples, columns=["cluster"])
+    fused_labels = pd.DataFrame(
+        {"cluster": np.asarray(fused_labels, dtype=int)}, index=common_samples
+    )
 
     snf_features = rank_feature_by_nmi(
         data_tuples,
@@ -446,4 +462,13 @@ def run_snf(
     )
     feature_df = feature_df.sort_values(by="MIscore", ascending=False)
 
-    return feature_df, fused_aff, fused_labels, silhouette_score
+    fused_network = pd.DataFrame(
+        fused_aff, index=common_samples, columns=common_samples
+    )
+
+    return SNFResult(
+        feature_scores=SNFFeatureScoresSchema.validate(feature_df),
+        fused_network=SNFFusedNetworkSchema.validate(fused_network),
+        clusters=SNFClustersSchema.validate(fused_labels),
+        silhouette=silhouette,
+    )
