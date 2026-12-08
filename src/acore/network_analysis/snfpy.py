@@ -17,12 +17,12 @@ them against snfpy. Differences: :func:`make_affinity` takes one array at a time
 - silhouette_score scores the clustering on the fused network.
 - rank_feature_by_nmi gives the per-feature scores.
 
-Differences from snf from PyPI (0.2.2):
+Differences from snfpy from PyPI (0.2.2):
 
 - make_affinity takes one array at a time instead of several.
 - get_n_clusters uses the eigenvalue solver for symmetric matrices and returns plain
-  integers. The chosen numbers are the same as in PyPI snf.
-- snf in this module raises a clear error for missing values. snf from PyPI also rejects
+  integers. The chosen numbers are the same as in PyPI snfpy.
+- snf in this module raises a clear error for missing values. snfpy from PyPI also rejects
   them, through scikit-learn's input check.
 - rank_feature_by_nmi accepts a random_state.
 """

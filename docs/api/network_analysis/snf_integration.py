@@ -1,7 +1,7 @@
 # ---
 # jupyter:
 #   jupytext:
-#     cell_metadata_filter: -all
+#     cell_metadata_filter: tags,-all
 #     text_representation:
 #       extension: .py
 #       format_name: percent
@@ -31,7 +31,7 @@
 # From the repository root, install the package with its optional network
 # dependencies and Matplotlib using `pip install -e ".[all]" matplotlib`.
 
-# %%
+# %% tags=["hide-output"]
 # %pip install "acore[all]" matplotlib
 
 # %%
@@ -177,9 +177,14 @@ fig.tight_layout()
 # samples present in every layer, in the order of the first one), fuses the networks,
 # clusters the patients and ranks every feature. Set `num_clusters=3` to compare the
 # clusters with the three patient groups.
+#
+# The result is an [`SNFResult`](acore.types.network_analysis.SNFResult) named tuple with
+# the validated outputs `feature_scores`, `fused_network`, `clusters` and `silhouette`
+# (it can also be unpacked like a tuple). The fused network is a DataFrame labelled with
+# the sample identifiers.
 
 # %%
-feature_scores, fused, snf_clusters, silhouette = run_snf(
+result = run_snf(
     {name: layer.rename_axis("sample").reset_index() for name, layer in layers.items()},
     index="sample",
     num_clusters=3,
@@ -187,7 +192,7 @@ feature_scores, fused, snf_clusters, silhouette = run_snf(
     mu_affinity=MU,
     random_state=42,
 )
-snf_clusters.head()
+result.fused_network.iloc[:5, :5]
 
 # %% [markdown]
 # Compare the clusters with the patient groups. Adjusted Rand index (ARI) and normalized
@@ -195,7 +200,7 @@ snf_clusters.head()
 # partitions.
 
 # %%
-clusters = snf_clusters["cluster"].loc[samples]
+clusters = result.clusters["cluster"].loc[samples]
 print(f"ARI: {adjusted_rand_score(groups, clusters):.3f}")
 print(f"NMI: {normalized_mutual_info_score(groups, clusters):.3f}")
 pd.crosstab(groups, clusters).loc[["Con", "CSKP", "CRKP"]]
@@ -232,7 +237,7 @@ fig.tight_layout()
 
 # %%
 genes = proteins_raw.set_index("protein_group")["genes"]
-top_features = feature_scores.groupby("dataset").head(5).copy()
+top_features = result.feature_scores.groupby("dataset").head(5).copy()
 top_features["gene"] = top_features.index.map(genes)
 top_features
 
