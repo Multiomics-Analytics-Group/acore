@@ -88,7 +88,7 @@ you want main effects and the interaction.
 - **`acore.kaplan_meier_analysis`** (survival, lifelines): `run_km`, `get_km_results`,
   `get_hazard_ratio_results`.
 - **`acore.network_analysis`**: `get_network_communities`, `get_louvain_partitions`,
-  `get_snf_clusters`, `run_snf`.
+  `get_snf_affinities`, `get_snf_clusters`, `run_snf`.
 - **`acore.wgcna_analysis`** (PyWGCNA): weighted gene co-expression networks.
 - **`acore.tda_analysis`** (kmapper): `run_mapper(...)`.
 - **`acore.power_analysis`**: `power_analysis(...)`.
