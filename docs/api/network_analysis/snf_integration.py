@@ -1,0 +1,254 @@
+# ---
+# jupyter:
+#   jupytext:
+#     cell_metadata_filter: -all
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.3
+#   kernelspec:
+#     display_name: Python 3 (ipykernel)
+#     language: python
+#     name: python3
+# ---
+
+# %% [markdown]
+# # Similarity Network Fusion
+#
+# Similarity Network Fusion (SNF,
+# [Wang _et al._, Nat Methods 2014](https://www.nature.com/articles/nmeth.2810))
+# integrates several omics layers measured on the same samples. Instead of combining
+# features, it builds a sample x sample similarity network for each layer, fuses the
+# networks, and clusters the samples on the fused network.
+#
+# We integrate the serum proteome and metabolome of 45 sepsis patients
+# ([PXD075261 / MTBLS14016](../../example_data/PXD075261_MTBLS14016.md)) with
+# [`acore.network_analysis`](acore.network_analysis). The patients belong to three
+# groups: culture-negative sepsis (`Con`) and sepsis with carbapenem-susceptible
+# (`CSKP`) or carbapenem-resistant (`CRKP`) _Klebsiella pneumoniae_.
+#
+# From the repository root, install the package with its optional network
+# dependencies and Matplotlib using `pip install -e ".[all]" matplotlib`.
+
+# %%
+# %pip install "acore[all]" matplotlib
+
+# %%
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
+
+from acore.network_analysis import get_snf_affinities, get_snf_clusters, run_snf, snfpy
+
+# %% [markdown]
+# ## Load the two omics layers
+#
+# Both matrices have features in rows and samples in columns, including pooled quality
+# control (QC) samples. Keep the patients present in the metadata and in both layers.
+
+# %%
+data_dir = "example_data/PXD075261_MTBLS14016"
+local_dir = next(
+    (
+        p / data_dir
+        for p in [Path.cwd(), *Path.cwd().parents]
+        if (p / data_dir).is_dir()
+    ),
+    None,
+)
+base_url = "https://raw.githubusercontent.com/Multiomics-Analytics-Group/acore/main"
+base = local_dir or f"{base_url}/{data_dir}"
+
+proteins_raw = pd.read_csv(f"{base}/protein_groups_matrix.tsv", sep="\t")
+metabolites_raw = pd.read_csv(f"{base}/metabolite_matrix.tsv", sep="\t")
+metadata = pd.read_csv(f"{base}/sample_metadata.tsv", sep="\t", index_col="sample_id")
+
+samples = [
+    s
+    for s in metadata.index
+    if s in proteins_raw.columns and s in metabolites_raw.columns
+]
+groups = metadata.loc[samples, "group"]
+print(f"{len(samples)} patients in both layers")
+groups.value_counts()
+
+# %% [markdown]
+# ## Prepare each layer
+#
+# Apply the same steps to both layers: log2-transform the intensities, keep features
+# measured in at least 65 % of the patients, and replace the remaining missing values
+# with the feature's minimum (missing values are mostly below the detection limit).
+# The result is a samples x features table per layer.
+#
+# SNF z-scores each feature before computing distances, so the two layers do not need to
+# be on the same scale.
+
+
+# %%
+def prepare_layer(wide: pd.DataFrame, feature_col: str) -> pd.DataFrame:
+    """Return a log2, filtered and imputed samples x features table."""
+    layer = np.log2(wide.set_index(feature_col)[samples].T)
+    layer = layer.loc[:, layer.isna().mean() <= 0.35]
+    return layer.fillna(layer.min())
+
+
+layers = {
+    "proteomics": prepare_layer(proteins_raw, "protein_group"),
+    "metabolomics": prepare_layer(metabolites_raw, "metabolite"),
+}
+pd.DataFrame(
+    {name: layer.shape for name, layer in layers.items()}, index=["samples", "features"]
+)
+
+# %% [markdown]
+# ## One similarity network per layer
+#
+# [`get_snf_affinities`](acore.network_analysis.snfpy.get_snf_affinities) builds the
+# patient x patient affinity (similarity) matrix of each layer. It takes
+# `(data, distance metric)` pairs with the samples in the same order.
+#
+# Two parameters control the networks: `k`, the number of nearest neighbours used to
+# scale similarities (well below the number of samples), and `mu`, the width of the
+# similarity kernel (typically 0.3-0.8). With 45 patients we use `k=15`.
+
+# %%
+K, MU = 15, 0.5
+data_tuples = [(layer.values, "euclidean") for layer in layers.values()]
+
+affinities = get_snf_affinities(data_tuples, k=K, mu=MU)
+[a.shape for a in affinities]
+
+# %% [markdown]
+# ## Fuse the networks and cluster the patients
+#
+# [`get_snf_clusters`](acore.network_analysis.snfpy.get_snf_clusters) fuses the networks
+# and runs spectral clustering on the fused network. Without `num_clusters`, it picks
+# the number of clusters with the eigengap heuristic. It returns the fused network, the
+# cluster labels (starting at 1), the number of clusters and the silhouette score
+# computed from the fused affinities.
+
+# %%
+fused, labels, n_clusters, silhouette = get_snf_clusters(
+    data_tuples, k=K, mu=MU, random_state=42
+)
+print(f"Estimated number of clusters: {n_clusters}")
+print(f"Silhouette score: {silhouette:.3f}")
+
+# %% [markdown]
+# Plot the per-layer and the fused networks with the patients ordered by group. A bright
+# block on the diagonal means patients within a group are similar to each other. The
+# diagonal (self-similarity) is hidden because it is much larger than the rest.
+
+# %%
+order = np.argsort(groups.map({"Con": 0, "CSKP": 1, "CRKP": 2}).values, kind="stable")
+boundaries = np.cumsum(groups.iloc[order].value_counts(sort=False).values)[:-1]
+
+fig, axes = plt.subplots(1, 3, figsize=(13, 4))
+for ax, matrix, title in zip(
+    axes, [*affinities, fused], ["Proteomics", "Metabolomics", "Fused"]
+):
+    ordered = matrix[np.ix_(order, order)].copy()
+    np.fill_diagonal(ordered, np.nan)
+    image = ax.imshow(
+        ordered,
+        cmap="magma",
+        vmin=np.nanpercentile(ordered, 5),
+        vmax=np.nanpercentile(ordered, 98),
+    )
+    for b in boundaries:
+        ax.axhline(b - 0.5, color="white", lw=1)
+        ax.axvline(b - 0.5, color="white", lw=1)
+    ticks = (np.r_[0, boundaries] + np.r_[boundaries, len(order)]) / 2 - 0.5
+    ax.set_xticks(ticks, ["Con", "CSKP", "CRKP"])
+    ax.set_yticks(ticks, ["Con", "CSKP", "CRKP"])
+    ax.set_title(title)
+    fig.colorbar(image, ax=ax, fraction=0.046)
+fig.tight_layout()
+
+# %% [markdown]
+# ## Run SNF from DataFrames
+#
+# [`run_snf`](acore.network_analysis.snfpy.run_snf) combines the steps above for
+# DataFrames: it aligns the samples of all layers on an identifier column (keeping the
+# samples present in every layer, in the order of the first one), fuses the networks,
+# clusters the patients and ranks every feature. Set `num_clusters=3` to compare the
+# clusters with the three patient groups.
+
+# %%
+feature_scores, fused, snf_clusters, silhouette = run_snf(
+    {name: layer.rename_axis("sample").reset_index() for name, layer in layers.items()},
+    index="sample",
+    num_clusters=3,
+    k_affinity=K,
+    mu_affinity=MU,
+    random_state=42,
+)
+snf_clusters.head()
+
+# %% [markdown]
+# Compare the clusters with the patient groups. Adjusted Rand index (ARI) and normalized
+# mutual information (NMI) are 0 for no agreement beyond chance and 1 for identical
+# partitions.
+
+# %%
+clusters = snf_clusters["cluster"].loc[samples]
+print(f"ARI: {adjusted_rand_score(groups, clusters):.3f}")
+print(f"NMI: {normalized_mutual_info_score(groups, clusters):.3f}")
+pd.crosstab(groups, clusters).loc[["Con", "CSKP", "CRKP"]]
+
+# %% [markdown]
+# Cluster 2 contains 24 of the 30 infected patients (13 `CRKP`, 11 `CSKP`) and a single
+# `Con` patient, while clusters 1 and 3 contain 14 of the 15 `Con` patients. SNF
+# separates infected from culture-negative patients, but not resistant from susceptible
+# infections.
+#
+# The inflammation markers C-reactive protein and procalcitonin are highest in
+# cluster 2, so the dominant shared signal of the two layers is how strong the
+# inflammatory response is:
+
+# %%
+markers = ["c_reactive_protein", "procalcitonin"]
+fig, axes = plt.subplots(1, 2, figsize=(8, 3.5))
+for ax, marker in zip(axes, markers):
+    values = metadata.loc[samples, marker]
+    ax.boxplot(
+        [values[clusters == c].dropna() for c in sorted(clusters.unique())],
+        tick_labels=sorted(clusters.unique()),
+    )
+    ax.set(yscale="log", xlabel="SNF cluster", title=marker)
+fig.tight_layout()
+
+# %% [markdown]
+# ## Which features drive the clusters?
+#
+# `run_snf` also scores every feature: it clusters the patients on that feature alone and
+# computes the normalized mutual information (`MIscore`, 0-1) with the SNF clusters. A
+# high score means the feature on its own separates the patients much like the fused
+# network. Show the top features per layer, with gene names for the proteins.
+
+# %%
+genes = proteins_raw.set_index("protein_group")["genes"]
+top_features = feature_scores.groupby("dataset").head(5).copy()
+top_features["gene"] = top_features.index.map(genes)
+top_features
+
+# %% [markdown]
+# ## Building blocks
+#
+# The SNF functions in [`acore.network_analysis.snfpy`](acore.network_analysis.snfpy)
+# are ported from [snfpy](https://github.com/rmarkello/snfpy), the reference Python
+# implementation, and keep its names and defaults: `make_affinity`, `affinity_matrix`,
+# `snf`, `get_n_clusters`, `silhouette_score` and `rank_feature_by_nmi`. Use them for
+# finer control, e.g. a different number of fusion iterations `t`.
+
+# %%
+affinities = [
+    snfpy.make_affinity(layer, metric="euclidean", K=K, mu=MU)
+    for layer in layers.values()
+]
+fused_t10 = snfpy.snf(affinities, K=K, t=10)
+print("Best and second best number of clusters:", snfpy.get_n_clusters(fused_t10))

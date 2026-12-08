@@ -22,6 +22,16 @@ GitHub directly.
 - PRIDE project [PXD010372](https://www.ebi.ac.uk/pride/archive/projects/PXD010372) - for reference
 - some custom preprocessing done
 
+## PXD075261 / MTBLS14016 - Sepsis serum proteome and metabolome
+
+- serum proteomics ([PXD075261](https://www.iprox.cn//page/SCV017.html?query=PXD075261))
+  and metabolomics ([MTBLS14016](https://www.ebi.ac.uk/metabolights/MTBLS14016)) of the
+  same 45 sepsis patients, [article](https://doi.org/10.3389/fimmu.2026.1818068)
+- curated tables copied from the
+  [DSP multi-omics workshop](https://github.com/biosustain/dsp_multiomics_workshop), see
+  `PXD075261_MTBLS14016/README.md`
+- used in API example: Similarity Network Fusion (`docs/api/network_analysis/snf_integration.py`)
+
 ## PXD016278 - Alzheimer Data
 
 Proteome Profiling in Cerebrospinal Fluid Reveals Novel Biomarkers of Alzheimer's Disease

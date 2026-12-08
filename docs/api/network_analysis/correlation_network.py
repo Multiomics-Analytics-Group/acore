@@ -17,7 +17,7 @@
 # # Network analysis
 #
 # Build a protein co-abundance network from the
-# [PXD010372 ovarian cancer proteome](../example_data/ovarian_cancer.ipynb)
+# [PXD010372 ovarian cancer proteome](../../example_data/ovarian_cancer.ipynb)
 # and use [`acore.network_analysis`](acore.network_analysis) to find communities.
 #
 # From the repository root, install the package with its optional network
@@ -47,7 +47,7 @@ from acore.network_analysis import get_louvain_partitions, get_network_communiti
 data_file = "example_data/PXD010372/processed/omics.csv"
 data_path = Path(data_file)
 if not data_path.is_file():
-    data_path = Path("../..") / data_file
+    data_path = Path("../../..") / data_file
 
 base_url = "https://raw.githubusercontent.com/Multiomics-Analytics-Group/acore/main"
 omics = pd.read_csv(
