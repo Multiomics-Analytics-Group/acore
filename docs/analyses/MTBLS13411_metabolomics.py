@@ -143,16 +143,13 @@ figure
 
 # %%
 two_groups = omics_and_meta.dropna(subset=[strain_type]).drop(columns=[strain])
-anova_two_groups = (
-    ad.run_anova(
-        two_groups,
-        subject=None,
-        drop_cols=[],
-        group=strain_type,
-        alpha=alpha,
-    )
-    .sort_values("padj")
-)
+anova_two_groups = ad.run_anova(
+    two_groups,
+    subject=None,
+    drop_cols=[],
+    group=strain_type,
+    alpha=alpha,
+).sort_values("padj")
 anova_two_groups[["group1", "group2"]].drop_duplicates()
 
 # %% [markdown]
