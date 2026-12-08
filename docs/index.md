@@ -27,6 +27,7 @@ api/preprocessing/index.md
 api/imputation/index.md
 api/diff_reg/index.md
 api/enrichment_analysis.ipynb
+api/network_analysis.ipynb
 api/testing/index.md
 ```
 
