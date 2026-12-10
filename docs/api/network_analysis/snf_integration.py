@@ -48,7 +48,7 @@ import acore.network_analysis
 # Both matrices have features in rows and samples in columns, including pooled quality
 # control (QC) samples. Keep the patients present in the metadata and in both layers.
 
-# %%
+# %% tags=["hide-input"]
 data_dir = "example_data/PXD075261_MTBLS14016"
 local_dir = next(
     (
@@ -94,7 +94,7 @@ groups.value_counts()
 # be on the same scale.
 
 
-# %%
+# %% tags=["hide-input"]
 def prepare_layer(wide: pd.DataFrame, feature_col: str) -> pd.DataFrame:
     """Return a log2, filtered and imputed samples x features table."""
     layer = np.log2(wide.set_index(feature_col)[samples].T)
@@ -166,7 +166,7 @@ pd.crosstab(groups, clusters).loc[["Con", "CSKP", "CRKP"]]
 # 0.5. Only the relative differences within a matrix are meaningful, which is why the
 # colour scale is clipped to the 5th-98th percentile.
 
-# %%
+# %% tags=["hide-input"]
 order = np.argsort(groups.map({"Con": 0, "CSKP": 1, "CRKP": 2}).values, kind="stable")
 boundaries = np.cumsum(groups.iloc[order].value_counts(sort=False).values)[:-1]
 
@@ -233,7 +233,7 @@ pd.crosstab(groups, clusters).loc[["Con", "CSKP", "CRKP"]]
 # cluster 1, so the dominant shared signal of the two layers is how strong the
 # inflammatory response is:
 
-# %%
+# %% tags=["hide-input"]
 markers = ["c_reactive_protein", "procalcitonin"]
 fig, axes = plt.subplots(1, 2, figsize=(8, 3.5))
 for ax, marker in zip(axes, markers):
@@ -287,7 +287,7 @@ print(
 # neighbourhood, so they depend on the layer and the self-similarity is neither 1 nor
 # equal across samples.
 
-# %%
+# %% tags=["hide-input"]
 fig, axes = plt.subplots(1, 3, figsize=(13, 4))
 for ax, matrix, title in zip(
     axes, [*affinities, fused_t10], ["Proteomics", "Metabolomics", "Fused (t=10)"]
