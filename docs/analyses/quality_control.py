@@ -120,7 +120,7 @@ sample_review
 
 # %%
 colors = {"AAA": "#3565A3", "P": "#D17624", "QC": "#25816F", "Blank": "#777777"}
-fig = get_sample_qc_plot(sample_qc.sort_values("injection_order"), colors)
+fig = get_sample_qc_plot(sample_qc.sort_values("injection_order"), colors=colors)
 fig.show()
 
 # %% [markdown]
