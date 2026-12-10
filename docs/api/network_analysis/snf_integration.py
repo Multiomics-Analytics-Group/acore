@@ -27,10 +27,9 @@
 # [`acore.network_analysis`](acore.network_analysis). The patients belong to three
 # groups: culture-negative sepsis (`Con`) and sepsis with carbapenem-susceptible
 # (`CSKP`) or carbapenem-resistant (`CRKP`) _Klebsiella pneumoniae_.
-#
-# From the repository root, install the package with its optional network
-# dependencies and Matplotlib using `pip install -e ".[all]" matplotlib`.
 
+# %% tags=["hide-output"]
+# %pip install "acore[all]" matplotlib
 
 # %%
 from pathlib import Path
@@ -40,6 +39,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
 
+import acore.imputation_analysis
 import acore.network_analysis
 
 # %% [markdown]
@@ -79,8 +79,16 @@ groups.value_counts()
 #
 # Apply the same steps to both layers: log2-transform the intensities, keep features
 # measured in at least 65 % of the patients, and replace the remaining missing values
-# with the feature's minimum (missing values are mostly below the detection limit).
-# The result is a samples x features table per layer.
+# with half of the feature's minimum using
+# `acore.imputation_analysis.imputation_half_minimum` (missing values are mostly below
+# the detection limit). The result is a samples x features table per layer.
+#
+# ```{tip}
+# The imputation changes the clusters. Try `median_impute` or another strategy from
+# `acore.imputation_analysis` in `prepare_layer` and compare the clusters and the ARI
+# below. Spoiler: Here the median separates infected from culture-negative patients
+# worse than half the minimum (ARI 0.15 vs 0.42 with two clusters).
+# ```
 #
 # SNF z-scores each feature before computing distances, so the two layers do not need to
 # be on the same scale.
@@ -91,7 +99,7 @@ def prepare_layer(wide: pd.DataFrame, feature_col: str) -> pd.DataFrame:
     """Return a log2, filtered and imputed samples x features table."""
     layer = np.log2(wide.set_index(feature_col)[samples].T)
     layer = layer.loc[:, layer.isna().mean() <= 0.35]
-    return layer.fillna(layer.min())
+    return acore.imputation_analysis.imputation_half_minimum(layer)
 
 
 layers = {
@@ -121,6 +129,18 @@ affinities = acore.network_analysis.get_snf_affinities(data_tuples, k=K, mu=MU)
 [a.shape for a in affinities]
 
 # %% [markdown]
+# Each affinity matrix is a plain array with the patients in the order of the layer's
+# rows. Label it with the patient identifiers to inspect it, here the first five
+# patients of the proteomics layer.
+
+# %%
+first_layer = next(iter(layers.values()))
+proteomics_affinity = pd.DataFrame(
+    affinities[0], index=first_layer.index, columns=first_layer.index
+)
+proteomics_affinity.iloc[:5, :5]
+
+# %% [markdown]
 # ## Fuse the networks and cluster the patients
 #
 # [`get_snf_clusters`](acore.network_analysis.snfpy.get_snf_clusters) fuses the networks
@@ -140,6 +160,14 @@ print(f"Silhouette score: {silhouette:.3f}")
 # Plot the per-layer and the fused networks with the patients ordered by group. A bright
 # block on the diagonal means patients within a group are similar to each other. The
 # diagonal (self-similarity) is hidden because it is much larger than the rest.
+#
+# The similarities have no fixed 0-1 scale. The per-layer affinities are Gaussian
+# kernel densities scaled by each sample's local neighbourhood, so their values depend
+# on the layer and the self-similarity is neither 1 nor equal across samples. The fused
+# network is row-normalized, so its off-diagonal values are small (about 1 / number of
+# samples) and its diagonal is around 0.5. Only the relative differences within a
+# matrix are meaningful, which is why the colour scale is clipped to the 5th-98th
+# percentile of each matrix.
 
 # %%
 order = np.argsort(groups.map({"Con": 0, "CSKP": 1, "CRKP": 2}).values, kind="stable")
@@ -173,8 +201,8 @@ fig.tight_layout()
 # [`run_snf`](acore.network_analysis.snfpy.run_snf) combines the steps above for
 # DataFrames: it aligns the samples of all layers on an identifier column (keeping the
 # samples present in every layer, in the order of the first one), fuses the networks,
-# clusters the patients and ranks every feature. Set `num_clusters=3` to compare the
-# clusters with the three patient groups.
+# clusters the patients and ranks every feature. Set `num_clusters=2` to compare the
+# clusters with infected and culture-negative patients.
 #
 # The result is an [`SNFResult`](acore.types.network_analysis.SNFResult) named tuple with
 # the validated outputs `feature_scores`, `fused_network`, `clusters` and `silhouette`
@@ -185,7 +213,7 @@ fig.tight_layout()
 result = acore.network_analysis.run_snf(
     {name: layer.rename_axis("sample").reset_index() for name, layer in layers.items()},
     index="sample",
-    num_clusters=3,
+    num_clusters=2,
     k_affinity=K,
     mu_affinity=MU,
     random_state=42,
@@ -204,13 +232,13 @@ print(f"NMI: {normalized_mutual_info_score(groups, clusters):.3f}")
 pd.crosstab(groups, clusters).loc[["Con", "CSKP", "CRKP"]]
 
 # %% [markdown]
-# Cluster 2 contains 24 of the 30 infected patients (13 `CRKP`, 11 `CSKP`) and a single
-# `Con` patient, while clusters 1 and 3 contain 14 of the 15 `Con` patients. SNF
+# Cluster 1 contains 28 of the 30 infected patients (14 `CRKP`, 14 `CSKP`) and a single
+# `Con` patient, while cluster 2 contains 14 of the 15 `Con` patients. SNF
 # separates infected from culture-negative patients, but not resistant from susceptible
 # infections.
 #
 # The inflammation markers C-reactive protein and procalcitonin are highest in
-# cluster 2, so the dominant shared signal of the two layers is how strong the
+# cluster 1, so the dominant shared signal of the two layers is how strong the
 # inflammatory response is:
 
 # %%
