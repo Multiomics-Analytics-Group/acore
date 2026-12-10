@@ -31,8 +31,6 @@
 # From the repository root, install the package with its optional network
 # dependencies and Matplotlib using `pip install -e ".[all]" matplotlib`.
 
-# %% tags=["hide-output"]
-# %pip install "acore[all]" matplotlib
 
 # %%
 from pathlib import Path
@@ -42,7 +40,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
 
-from acore.network_analysis import get_snf_affinities, get_snf_clusters, run_snf, snfpy
+import acore.network_analysis
 
 # %% [markdown]
 # ## Load the two omics layers
@@ -119,7 +117,7 @@ pd.DataFrame(
 K, MU = 15, 0.5
 data_tuples = [(layer.values, "euclidean") for layer in layers.values()]
 
-affinities = get_snf_affinities(data_tuples, k=K, mu=MU)
+affinities = acore.network_analysis.get_snf_affinities(data_tuples, k=K, mu=MU)
 [a.shape for a in affinities]
 
 # %% [markdown]
@@ -132,7 +130,7 @@ affinities = get_snf_affinities(data_tuples, k=K, mu=MU)
 # computed from the fused affinities.
 
 # %%
-fused, labels, n_clusters, silhouette = get_snf_clusters(
+fused, labels, n_clusters, silhouette = acore.network_analysis.get_snf_clusters(
     data_tuples, k=K, mu=MU, random_state=42
 )
 print(f"Estimated number of clusters: {n_clusters}")
@@ -184,7 +182,7 @@ fig.tight_layout()
 # the sample identifiers.
 
 # %%
-result = run_snf(
+result = acore.network_analysis.run_snf(
     {name: layer.rename_axis("sample").reset_index() for name, layer in layers.items()},
     index="sample",
     num_clusters=3,
@@ -252,8 +250,11 @@ top_features
 
 # %%
 affinities = [
-    snfpy.make_affinity(layer, metric="euclidean", K=K, mu=MU)
+    acore.network_analysis.snfpy.make_affinity(layer, metric="euclidean", K=K, mu=MU)
     for layer in layers.values()
 ]
-fused_t10 = snfpy.snf(affinities, K=K, t=10)
-print("Best and second best number of clusters:", snfpy.get_n_clusters(fused_t10))
+fused_t10 = acore.network_analysis.snfpy.snf(affinities, K=K, t=10)
+print(
+    "Best and second best number of clusters:",
+    acore.network_analysis.snfpy.get_n_clusters(fused_t10),
+)
