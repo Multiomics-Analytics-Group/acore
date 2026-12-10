@@ -111,73 +111,69 @@ pd.DataFrame(
 )
 
 # %% [markdown]
-# ## One similarity network per layer
+# ## Run SNF
 #
-# [`get_snf_affinities`](acore.network_analysis.snfpy.get_snf_affinities) builds the
-# patient x patient affinity (similarity) matrix of each layer. It takes
-# `(data, distance metric)` pairs with the samples in the same order.
+# [`run_snf`](acore.network_analysis.snfpy.run_snf) is the main entry point. It takes one
+# DataFrame per layer and aligns the samples of all layers on an identifier column
+# (keeping the samples present in every layer, in the order of the first one). It then
+# builds a similarity network per layer, fuses the networks, clusters the patients and
+# ranks every feature.
 #
-# Two parameters control the networks: `k`, the number of nearest neighbours used to
-# scale similarities (well below the number of samples), and `mu`, the width of the
-# similarity kernel (typically 0.3-0.8). With 45 patients we use `k=15`.
+# Two parameters control the networks: `k_affinity`, the number of nearest neighbours
+# used to scale similarities (well below the number of samples), and `mu_affinity`, the
+# width of the similarity kernel (typically 0.3-0.8). With 45 patients we use
+# `k_affinity=15`.
+#
+# Without `num_clusters`, the number of clusters is selected automatically with the
+# eigengap heuristic (recommended as a first look). The result is an
+# [`SNFResult`](acore.types.network_analysis.SNFResult) named tuple with the validated
+# outputs `feature_scores`, `fused_network`, `clusters` and `silhouette` (it can also be
+# unpacked like a tuple). The fused network is a DataFrame labelled with the sample
+# identifiers and the clusters start at 1.
 
 # %%
 K, MU = 15, 0.5
-data_tuples = [(layer.values, "euclidean") for layer in layers.values()]
+layer_tables = {
+    name: layer.rename_axis("sample").reset_index() for name, layer in layers.items()
+}
 
-affinities = acore.network_analysis.get_snf_affinities(data_tuples, k=K, mu=MU)
-[a.shape for a in affinities]
+result_auto = acore.network_analysis.run_snf(
+    layer_tables, index="sample", k_affinity=K, mu_affinity=MU, random_state=42
+)
+print(f"Estimated number of clusters: {result_auto.clusters['cluster'].nunique()}")
+print(f"Silhouette score: {result_auto.silhouette:.3f}")
+result_auto.fused_network.iloc[:5, :5]
 
 # %% [markdown]
-# Each affinity matrix is a plain array with the patients in the order of the layer's
-# rows. Label it with the patient identifiers to inspect it, here the first five
-# patients of the proteomics layer.
+# Compare the clusters with the patient groups. Adjusted Rand index (ARI) and normalized
+# mutual information (NMI) are 0 for no agreement beyond chance and 1 for identical
+# partitions.
 
 # %%
-first_layer = next(iter(layers.values()))
-proteomics_affinity = pd.DataFrame(
-    affinities[0], index=first_layer.index, columns=first_layer.index
-)
-proteomics_affinity.iloc[:5, :5]
+print("Results with automatic number of clusters")
+clusters = result_auto.clusters["cluster"].loc[samples]
+print(f"ARI: {adjusted_rand_score(groups, clusters):.3f}")
+print(f"NMI: {normalized_mutual_info_score(groups, clusters):.3f}")
+pd.crosstab(groups, clusters).loc[["Con", "CSKP", "CRKP"]]
 
 # %% [markdown]
-# ## Fuse the networks and cluster the patients
+# Plot the fused network with the patients ordered by group. A bright block on the
+# diagonal means patients within a group are similar to each other. The diagonal
+# (self-similarity) is hidden because it is much larger than the rest.
 #
-# [`get_snf_clusters`](acore.network_analysis.snfpy.get_snf_clusters) fuses the networks
-# and runs spectral clustering on the fused network. Without `num_clusters`, it picks
-# the number of clusters with the eigengap heuristic. It returns the fused network, the
-# cluster labels (starting at 1), the number of clusters and the silhouette score
-# computed from the fused affinities.
-
-# %%
-fused, labels, n_clusters, silhouette = acore.network_analysis.get_snf_clusters(
-    data_tuples, k=K, mu=MU, random_state=42
-)
-print(f"Estimated number of clusters: {n_clusters}")
-print(f"Silhouette score: {silhouette:.3f}")
-
-# %% [markdown]
-# Plot the per-layer and the fused networks with the patients ordered by group. A bright
-# block on the diagonal means patients within a group are similar to each other. The
-# diagonal (self-similarity) is hidden because it is much larger than the rest.
-#
-# The similarities have no fixed 0-1 scale. The per-layer affinities are Gaussian
-# kernel densities scaled by each sample's local neighbourhood, so their values depend
-# on the layer and the self-similarity is neither 1 nor equal across samples. The fused
-# network is row-normalized, so its off-diagonal values are small (about 1 / number of
-# samples) and its diagonal is around 0.5. Only the relative differences within a
-# matrix are meaningful, which is why the colour scale is clipped to the 5th-98th
-# percentile of each matrix.
+# The similarities have no fixed 0-1 scale. The fused network is row-normalized, so its
+# off-diagonal values are small (about 1 / number of samples) and its diagonal is around
+# 0.5. Only the relative differences within a matrix are meaningful, which is why the
+# colour scale is clipped to the 5th-98th percentile.
 
 # %%
 order = np.argsort(groups.map({"Con": 0, "CSKP": 1, "CRKP": 2}).values, kind="stable")
 boundaries = np.cumsum(groups.iloc[order].value_counts(sort=False).values)[:-1]
 
-fig, axes = plt.subplots(1, 3, figsize=(13, 4))
-for ax, matrix, title in zip(
-    axes, [*affinities, fused], ["Proteomics", "Metabolomics", "Fused"]
-):
-    ordered = matrix[np.ix_(order, order)].copy()
+
+def plot_network(ax, matrix, title):
+    """Heatmap of a samples x samples network, patients ordered by group."""
+    ordered = np.asarray(matrix)[np.ix_(order, order)].copy()
     np.fill_diagonal(ordered, np.nan)
     image = ax.imshow(
         ordered,
@@ -192,33 +188,29 @@ for ax, matrix, title in zip(
     ax.set_xticks(ticks, ["Con", "CSKP", "CRKP"])
     ax.set_yticks(ticks, ["Con", "CSKP", "CRKP"])
     ax.set_title(title)
-    fig.colorbar(image, ax=ax, fraction=0.046)
+    ax.figure.colorbar(image, ax=ax, fraction=0.046)
+
+
+fig, ax = plt.subplots(figsize=(5, 4))
+plot_network(ax, result_auto.fused_network.loc[samples, samples], "Fused")
 fig.tight_layout()
 
 # %% [markdown]
-# ## Run SNF from DataFrames
+# ## Fix the number of clusters
 #
-# [`run_snf`](acore.network_analysis.snfpy.run_snf) combines the steps above for
-# DataFrames: it aligns the samples of all layers on an identifier column (keeping the
-# samples present in every layer, in the order of the first one), fuses the networks,
-# clusters the patients and ranks every feature. Set `num_clusters=2` to compare the
-# clusters with infected and culture-negative patients.
-#
-# The result is an [`SNFResult`](acore.types.network_analysis.SNFResult) named tuple with
-# the validated outputs `feature_scores`, `fused_network`, `clusters` and `silhouette`
-# (it can also be unpacked like a tuple). The fused network is a DataFrame labelled with
-# the sample identifiers.
+# Set `num_clusters=2` to compare the clusters with infected and culture-negative
+# patients.
 
 # %%
 result = acore.network_analysis.run_snf(
-    {name: layer.rename_axis("sample").reset_index() for name, layer in layers.items()},
+    layer_tables,
     index="sample",
     num_clusters=2,
     k_affinity=K,
     mu_affinity=MU,
     random_state=42,
 )
-result.fused_network.iloc[:5, :5]
+print(f"Silhouette score: {result.silhouette:.3f}")
 
 # %% [markdown]
 # Compare the clusters with the patient groups. Adjusted Rand index (ARI) and normalized
@@ -273,8 +265,10 @@ top_features
 # The SNF functions in [`acore.network_analysis.snfpy`](acore.network_analysis.snfpy)
 # are ported from [snfpy](https://github.com/rmarkello/snfpy), the reference Python
 # implementation, and keep its names and defaults: `make_affinity`, `affinity_matrix`,
-# `snf`, `get_n_clusters`, `silhouette_score` and `rank_feature_by_nmi`. Use them for
-# finer control, e.g. a different number of fusion iterations `t`.
+# `snf`, `get_n_clusters`, `silhouette_score` and `rank_feature_by_nmi`.
+# `get_snf_affinities` and `get_snf_clusters` wrap them for arrays. Use them for finer
+# control, e.g. a different number of fusion iterations `t`, or to get the per-layer
+# affinity matrices, which `run_snf` does not return.
 
 # %%
 affinities = [
@@ -286,3 +280,19 @@ print(
     "Best and second best number of clusters:",
     acore.network_analysis.snfpy.get_n_clusters(fused_t10),
 )
+
+# %% [markdown]
+# The per-layer affinities are plain arrays with the patients in the order of the
+# layer's rows. Their values are Gaussian kernel densities scaled by each sample's local
+# neighbourhood, so they depend on the layer and the self-similarity is neither 1 nor
+# equal across samples.
+
+# %%
+fig, axes = plt.subplots(1, 3, figsize=(13, 4))
+for ax, matrix, title in zip(
+    axes, [*affinities, fused_t10], ["Proteomics", "Metabolomics", "Fused (t=10)"]
+):
+    plot_network(ax, matrix, title)
+fig.tight_layout()
+
+# %%
