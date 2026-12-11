@@ -723,8 +723,8 @@ def run_deseq2(
 
     A numpy/scipy port of the default pyDESeq2 pipeline (``DeseqDataSet.deseq2()``
     followed by ``DeseqStats.summary()``) for one categorical factor (``~group``); see
-    :mod:`acore.differential_regulation.deseq2` for the steps. 
-    
+    :mod:`acore.differential_regulation.deseq2` for the steps.
+
     Note: Unlike :func:`run_ttest`, all groups in ``df`` are used to estimate size
     factors and dispersions, only the reported contrast is ``condition1`` vs.
     ``condition2``. Drop other groups from ``df`` first to fit on the two conditions

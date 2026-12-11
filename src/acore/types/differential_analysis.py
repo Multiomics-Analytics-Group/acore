@@ -1,3 +1,4 @@
+import numpy as np
 from pandera.pandas import DataFrameModel, Field
 
 
@@ -109,6 +110,9 @@ class Deseq2Schema(DataFrameModel):
     padj: float = Field(ge=0, le=1, nullable=True)
     rejected: bool = Field(nullable=False)
     FC: float = Field(ge=0, nullable=True)
-    neg_log10_p_value: float = Field(alias="-log10 pvalue", nullable=True)
+    # finite: a pvalue of 0 (underflow) is capped at about 307.65
+    neg_log10_p_value: float = Field(
+        alias="-log10 pvalue", ge=0, le=-np.log10(np.finfo(float).tiny), nullable=True
+    )
     correction: str = Field()
     Method: str = Field()
