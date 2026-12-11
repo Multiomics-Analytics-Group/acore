@@ -1,4 +1,4 @@
-## Enrichment analysis
+# Enrichment analysis
 
 ```{toctree}
 :maxdepth: 1

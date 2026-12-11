@@ -30,7 +30,7 @@ def filter_by_missingness(
         If "classic", all samples are considered for each feature. Samples are taken from the
         "samples" parameter and should not include controls or QCs.
         If "modified", conditions are separated when calculating the percentage of
-        missingness. A feature is retained if at least ``percent``% of its values are
+        missingness. A feature is retained if at least ``percent`` percent of its values are
         present in ANY one condition. This allows condition-specific features (e.g.
         present in treatment but missing in control) to be retained.
     :param samples: list of row index labels (from data.index) identifying the biological

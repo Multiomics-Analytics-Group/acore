@@ -166,7 +166,7 @@ for metric in [
 # Based on the permutation tests by test statistic and mean difference, the probability of
 # the observed metrics (t=4.770 and mean diff=0.535) occurring at random would be 0.001.
 #
-# ### The result
+# ## The result
 # Thus, we would reject the null hypothesis and accept the alternative.
 #
 # ---

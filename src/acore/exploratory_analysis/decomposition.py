@@ -71,10 +71,10 @@ def run_pca(
                                  level names; missing ones are ignored with a warning.
     :param int components: number of components to keep.
     :param bool dropna: if True removes all columns with any missing values.
-    :return: tuple:
-             1) three pandas dataframes: components, loadings and variance; 2)
-             2) readable names of the embedding columns ("x", "y" and "z" if
-                   more than two components), e.g. for axis titles.
+    :return: Tuple of (1) three pandas dataframes: components, loadings and variance, and
+        (2) readable names of the embedding columns ("x", "y" and "z" if
+        more than two components), e.g. for axis titles.
+
     Example::
 
         result = run_pca(data, drop_cols=['sample', 'subject'], group='group',
@@ -160,7 +160,7 @@ def run_tsne(
     :param data: pandas dataframe with samples as rows and protein identifiers as columns
                  (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: column labels to be dropped from the dataframe.
-    Default is [] if None.
+                           Default is [] if None.
     :param str group: column label containing group identifiers.
     :param int components: dimension of the embedded space.
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
@@ -180,10 +180,9 @@ def run_tsne(
                        slower (quadratic) but reproducible across platforms.
     :param int random_state: seed for reproducible results (used with
                              init='random' and the optimization).
-    :return: Two dictionaries:
-                1) pandas dataframe with embedding vectors,
-                2) readable names of the embedding columns ("x", "y" and "z" if
-                   more than two components), e.g. for axis titles.
+    :return: Tuple of (1) dictionary with the pandas dataframe of embedding vectors and
+        (2) readable names of the embedding columns ("x", "y" and "z" if
+        more than two components), e.g. for axis titles.
 
     Example::
 
@@ -270,10 +269,9 @@ def run_umap(
     :param bool dropna: if True removes all columns with any missing values.
     :param int components: dimension of the embedded space. The columns are named
                            "x", "y", "z", "3", "4", ... as for PCA and t-SNE.
-    :return: Two dictionaries:
-                1) pandas dataframe with embedding of the training data in low-dimensional space,
-                2) readable names of the embedding columns ("x", "y" and "z" if
-                   more than two components), e.g. for axis titles.
+    :return: Tuple of (1) dictionary with the pandas dataframe of the embedding of the
+        training data in low-dimensional space and (2) readable names of the embedding
+        columns ("x", "y" and "z" if more than two components), e.g. for axis titles.
 
     Example::
 

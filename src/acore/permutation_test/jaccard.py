@@ -39,23 +39,23 @@ def jaccard_similarity(set1: set, set2: set) -> float:
 
 def avg_jaccard(group: Iterable) -> tuple:
     """
-     Compute the average pairwise Jaccard similarity within a group of graphs.
+    Compute the average pairwise Jaccard similarity within a group of graphs.
 
-     Parameters
-     ----------
-     group : Iterable
-         An iterator of iterable objects, such as a list of sets.
+    Parameters
+    ----------
+    group : Iterable
+        An iterator of iterable objects, such as a list of sets.
 
     Returns
-     -------
-     tuple
-         A tuple containing the average Jaccard similarity and its standard deviation.
+    -------
+    tuple
+        A tuple containing the average Jaccard similarity and its standard deviation.
 
-     Example
-     -------
-     >>> group = [{1, 2, 3}, {2, 3, 4}, {3, 4, 5}]
-     >>> avg_jaccard(group)
-     (0.3333333333333333, 0.0)
+    Examples
+    --------
+    >>> group = [{1, 2, 3}, {2, 3, 4}, {3, 4, 5}]
+    >>> avg_jaccard(group)
+    (0.3333333333333333, 0.0)
     """
 
     ## PRECONDITIONS

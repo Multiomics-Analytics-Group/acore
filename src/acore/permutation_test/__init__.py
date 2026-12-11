@@ -20,7 +20,7 @@ many times (e.g., 10,000 times) — reassigning which values belong to which gro
 values that could arise purely by chance. Compare the observed statistic to this
 permuted/null distribution. The p-value is the proportion of permuted statistics that are
 as extreme or more extreme than the observed one using all the data and/or correct labels.
- If the observed effect is unusually
+If the observed effect is unusually
 large compared to the shuffled versions, that's evidence it's not just random noise.
 
 paired_permutation: For paired samples. Since pairing must be preserved, it doesn't
@@ -30,6 +30,7 @@ value is "cond1" vs "cond2" is arbitrary.
 
 chi2_permutation: For categorical data. It shuffles group membership (via _permute) and
 recomputes the chi-squared statistic on the resulting contingency table each time.
+
 indep_permutation: For independent samples. It pools and reshuffles values between group1
 and group2 (via _permute) since under the null there's no real distinction between the
 groups. In all three, the p-value is computed as the fraction of permuted statistics whose

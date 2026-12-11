@@ -19,7 +19,7 @@ pip install .[docs]
 
 ```bash
 # we are only interested in the reference files
-sphinx-apidoc --force --implicit-namespaces --module-first -o reference ../
+sphinx-apidoc --force --implicit-namespaces --module-first --separate -o reference ../src/acore
 ```
 
 The API reference in `docs/markdown_ref` can be generated automatically by the CI
@@ -42,7 +42,7 @@ Options:
 ```bash
 # pwd: docs
 # apidoc
-sphinx-apidoc --force --implicit-namespaces --module-first -o reference ../src/acore
+sphinx-apidoc --force --implicit-namespaces --module-first --separate -o reference ../src/acore
 # download other resources
 python fetch_files.py
 # parse main repository README

@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Correlation analysis
 #
-# Using a metabolomics dataset ([MTBLS13411](../../../example_data/MTBLS13411.md)) as an
+# Using a metabolomics dataset ([MTBLS13411](../../example_data/MTBLS13411.md)) as an
 # example, we show how to compute and filter correlations between features.
 
 # %%

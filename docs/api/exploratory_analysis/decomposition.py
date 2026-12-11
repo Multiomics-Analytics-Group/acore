@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Decomposition
 #
-# Using a metabolomics dataset ([MTBLS13411](../../../example_data/MTBLS13411.md)) as an
+# Using a metabolomics dataset ([MTBLS13411](../../example_data/MTBLS13411.md)) as an
 # example, we show how to use the decomposition methods
 # for the four groups present in the data. The groups are derived based on the sample
 # names, but you could also merge them from available metadata.

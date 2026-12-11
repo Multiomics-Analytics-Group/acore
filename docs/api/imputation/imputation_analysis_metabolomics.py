@@ -138,10 +138,10 @@ def plot_intensity_distribution(data):
 
 
 # %% [markdown]
-# ### Data Loading
+# ## Data Loading
 #
 # Load in your data and inspect the resulting dataframe. The example data set can be found
-# in [`example_data/DidacMauricio_hilic`](../example_data/DidacMauricio_hilic).
+# in [`example_data/DidacMauricio_hilic`](../../../example_data/DidacMauricio_hilic).
 #
 # The data set has been filtered already, using the
 # [`acore.filter_metabolomics`](acore.filter_metabolomics) module. That means that
@@ -208,7 +208,7 @@ plot_intensity_distribution(data)
 # Now that we have an overview, we can try two different methods of imputation.
 
 # %% [markdown]
-# ### Imputing with zeros
+# ## Imputing with zeros
 #
 # In this method, which is commonly used in metabolomics and often automatically done by
 # preprocessing software like `MetaboIgniter`, all missing values get filled in with zeros.
@@ -256,7 +256,7 @@ plot_intensity_distribution(data_imputed_zeros)
 # We have imputed all of our missing values with zeros.
 
 # %% [markdown]
-# ### Imputation with half minimum
+# ## Imputation with half minimum
 #
 # This method is also widely used across the metabolomics community. Here, missing values
 # are imputed with half of the minimum value that has been recorded across the data set.
