@@ -87,8 +87,8 @@ groups.value_counts()
 # ```{tip}
 # The imputation changes the clusters. Try `median_impute` or another strategy from
 # `acore.imputation_analysis` in `prepare_layer` and compare the clusters and the ARI
-# below. Spoiler: Here the median separates infected from culture-negative patients
-# worse than half the minimum (ARI 0.15 vs 0.42 with two clusters).
+# introduced below. Spoiler: Here the median separates infected from culture-negative
+# patients worse than half the minimum (ARI 0.15 vs 0.42 with two clusters).
 # ```
 #
 # SNF z-scores each feature before computing distances. Proteins and metabolites are
@@ -151,9 +151,11 @@ print(f"Silhouette score: {result_auto.silhouette:.3f}")
 result_auto.fused_network.iloc[:5, :5]
 
 # %% [markdown]
-# Compare the clusters with the patient groups. Adjusted Rand index (ARI) and normalized
-# mutual information (NMI) are 0 for no agreement beyond chance and 1 for identical
-# partitions.
+# Compare the clusters with the patient groups. Adjusted Rand index (ARI)
+# and normalized mutual information (NMI) are 0 for no agreement beyond chance and 1 for
+# identical partitions. Compare the unsupervised clusters with the patient clinical
+# groups. For this purpose, we use Adjusted Rand index (ARI) and normalized mutual
+# information (NMI), where 0 means no agreement beyond chance and 1 identical partitions.
 
 # %%
 print("Results with automatic number of clusters")
