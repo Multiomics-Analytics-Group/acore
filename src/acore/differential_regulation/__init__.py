@@ -675,7 +675,7 @@ def run_ttest(
         )
         scores["correction"] = correction
         scores["padj"] = padj
-        scores["rejected"] = rejected.astype(bool)
+        scores["rejected"] = pd.Series(rejected).fillna(False).to_numpy(dtype=bool)
         corrected = True
 
     scores["group1"] = (
@@ -694,6 +694,7 @@ def run_ttest(
         scores["pvalue"].where(scores["pvalue"] != 0, alpha)
     )
     scores["Method"] = method
+    scores.index = scores.index.map(str)
     scores.index.name = "identifier"
     scores = scores.reset_index()
 
