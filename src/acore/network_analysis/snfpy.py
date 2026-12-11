@@ -44,6 +44,7 @@ from acore.types.network_analysis import (
     SNFFusedNetworkSchema,
     SNFResult,
 )
+from acore.utils import columns_to_drop, metadata_column, resolve_metadata
 
 _DistanceMetric = str | Callable[[np.ndarray, np.ndarray], float]
 _IndexKey = Hashable | pd.Index | pd.Series | np.ndarray
@@ -382,13 +383,14 @@ def get_snf_clusters(
 
 def run_snf(
     df_dict: Mapping[str, pd.DataFrame],
-    index: _IndexKey | list[_IndexKey],
+    index: _IndexKey | list[_IndexKey] | None = None,
     num_clusters: int | None = None,
     distance_metric: _DistanceMetric = "euclidean",
     k_affinity: int = 5,
     mu_affinity: float = 0.5,
     *,
     random_state: int | RandomState | None = None,
+    drop_cols: Iterable[str] | Mapping[str, Iterable[str]] | None = None,
 ) -> SNFResult:
     """
     Runs Similarity Network Fusion: integration of multiple omics datasets to identify
@@ -400,7 +402,10 @@ def run_snf(
     :param df_dict: dictionary of datasets to be used (i.e {'rnaseq': rnaseq_data,
         'proteomics': proteomics_data})
     :param index: Sample identifiers for ``pandas.DataFrame.set_index``. Use column
-        labels or arrays of sample IDs that fit each dataset.
+        labels, Series indexed by the rows of each dataset, or arrays of sample IDs.
+        Use None to keep the existing indices.
+    :param drop_cols: metadata columns to exclude from every dataset, or a mapping
+        from dataset name to its excluded columns.
     :param num_clusters: number of clusters to be identified, if None, the algorithm
         finds the best number based on SNF algorithm (recommended)
     :param distance_metric: distance metric used to calculate the sample similarity
@@ -422,7 +427,29 @@ def run_snf(
         4. ``silhouette``: silhouette score of the clusters.
     """
     dataset_labels = list(df_dict)
-    datasets = [df.set_index(index) for df in df_dict.values()]
+    datasets = []
+    shared_cols = None
+    if isinstance(drop_cols, str):
+        shared_cols = [drop_cols]
+    elif drop_cols is not None and not isinstance(drop_cols, Mapping):
+        shared_cols = list(drop_cols)
+    for label, df in df_dict.items():
+        excluded = (
+            drop_cols.get(label) if isinstance(drop_cols, Mapping) else shared_cols
+        )
+        excluded = columns_to_drop(df, excluded, "drop_cols")
+        if index is not None:
+            keys = index if isinstance(index, list) else [index]
+            index_keys = []
+            for key in keys:
+                if isinstance(key, pd.Series):
+                    key = resolve_metadata(df, key, "index")
+                    column = metadata_column(df, key)
+                    if column is not None:
+                        key = column
+                index_keys.append(key)
+            df = df.set_index(index_keys)
+        datasets.append(df.drop(columns=[col for col in excluded if col in df.columns]))
 
     common_samples = datasets[0].index
     for df in datasets[1:]:
