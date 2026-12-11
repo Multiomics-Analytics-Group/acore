@@ -1,0 +1,169 @@
+"""Compare the scipy DESeq2 Wald test (acore.differential_regulation.deseq2) with pyDESeq2."""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from acore.differential_regulation.deseq2 import run_deseq2_wald
+
+pydeseq2_dds = pytest.importorskip("pydeseq2.dds")
+pydeseq2_ds = pytest.importorskip("pydeseq2.ds")
+
+DATA_DIR = (
+    Path(__file__).resolve().parents[1] / "docs" / "example_data" / "nf-core_rnaseq"
+)
+COLUMNS = ["baseMean", "log2FoldChange", "lfcSE", "stat", "pvalue", "padj"]
+RTOL = 1e-6
+
+
+def run_pydeseq2(counts, groups, condition1, condition2, shrink=False, **dds_kwargs):
+    group = groups
+    if shrink:
+        # make condition2 the reference level (first category) of the design
+        order = [condition2] + sorted(set(groups) - {condition2})
+        group = pd.Categorical(groups, categories=order)
+    metadata = pd.DataFrame({"group": group}, index=counts.index)
+    dds = pydeseq2_dds.DeseqDataSet(
+        counts=counts,
+        metadata=metadata,
+        design="~group",
+        quiet=True,
+        n_cpus=1,
+        **dds_kwargs,
+    )
+    dds.deseq2()
+    stats = pydeseq2_ds.DeseqStats(
+        dds, contrast=["group", condition1, condition2], quiet=True, n_cpus=1
+    )
+    stats.summary()
+    if shrink:
+        stats.lfc_shrink(coeff=f"group[T.{condition1}]")
+    return dds, stats.results_df
+
+
+def run_ours(counts, groups, condition1, condition2, **kwargs):
+    df = counts.assign(group=groups)
+    res = run_deseq2_wald(df, condition1, condition2, **kwargs)
+    return res.set_index("identifier").rename(columns={"log2FC": "log2FoldChange"})
+
+
+def assert_same_results(ours, theirs, rtol=RTOL):
+    assert list(ours.index) == list(theirs.index)
+    for col in COLUMNS:
+        a, b = ours[col].to_numpy(float), theirs[col].to_numpy(float)
+        np.testing.assert_array_equal(
+            np.isnan(a), np.isnan(b), err_msg=f"NaNs in {col}"
+        )
+        keep = ~np.isnan(a)
+        np.testing.assert_allclose(a[keep], b[keep], rtol=rtol, atol=1e-12, err_msg=col)
+    sig_ours = set(ours.index[ours["padj"] < 0.05])
+    sig_theirs = set(theirs.index[theirs["padj"] < 0.05])
+    assert sig_ours == sig_theirs
+
+
+@pytest.fixture(scope="module")
+def course_data():
+    counts_raw = pd.read_csv(DATA_DIR / "salmon.merged.gene_counts.tsv", sep="\t")
+    meta = pd.read_csv(DATA_DIR / "metadata.tsv", sep="\t")
+    samples = meta["sample"].astype(str).tolist()
+    counts = (
+        counts_raw.set_index("gene_id")[samples]
+        .apply(pd.to_numeric, errors="coerce")
+        .fillna(0)
+        .round()
+        .astype(int)
+        .T
+    )
+    groups = meta.set_index("sample").loc[counts.index, "group"].astype(str)
+    return counts, groups
+
+
+def test_course_data_matches_pydeseq2(course_data):
+    counts, groups = course_data
+    _, theirs = run_pydeseq2(counts, groups, "treatment", "control")
+    ours = run_ours(counts, groups, "treatment", "control")
+    assert_same_results(ours, theirs)
+
+
+@pytest.fixture(scope="module")
+def synthetic_data():
+    """3 groups x 8 replicates (enables Cook's refit), outliers and all-zero genes."""
+    rng = np.random.default_rng(0)
+    n_genes, n_rep = 300, 8
+    groups = pd.Series(np.repeat(["A", "B", "C"], n_rep))
+    base = rng.lognormal(mean=4, sigma=2, size=n_genes)
+    lfc = np.zeros((3, n_genes))
+    lfc[1, :40] = rng.normal(0, 2, 40)
+    lfc[2, 20:60] = rng.normal(0, 2, 40)
+    disp = 0.05 + 2 / base
+    sf = rng.lognormal(0, 0.3, size=3 * n_rep)
+    mu = sf[:, None] * base[None, :] * np.exp(np.repeat(lfc, n_rep, axis=0))
+    counts = rng.negative_binomial(1 / disp, 1 / (1 + mu * disp))
+    counts[:, -1] = 0  # all-zero gene
+    counts[3, 100:110] *= 50  # outliers in a group with >= 7 replicates
+    counts[:, -2] = 0
+    counts[5, -2] = 500  # single-sample gene: becomes all-zero after replacement
+    index = [f"s{i}" for i in range(counts.shape[0])]
+    columns = [f"g{i}" for i in range(n_genes)]
+    groups.index = index
+    return pd.DataFrame(counts, index=index, columns=columns), groups
+
+
+@pytest.mark.parametrize("refit_cooks", [True, False])
+@pytest.mark.parametrize("condition1, condition2", [("B", "A"), ("C", "B")])
+def test_synthetic_data_matches_pydeseq2(
+    synthetic_data, refit_cooks, condition1, condition2
+):
+    counts, groups = synthetic_data
+    dds, theirs = run_pydeseq2(
+        counts, groups, condition1, condition2, refit_cooks=refit_cooks
+    )
+    if refit_cooks:
+        assert dds.var["replaced"].sum() > 0, "synthetic data should trigger a refit"
+    ours = run_ours(counts, groups, condition1, condition2, refit_cooks=refit_cooks)
+    assert_same_results(ours, theirs)
+
+
+def test_swapped_reference_matches_pydeseq2(course_data):
+    """Reverse contrast: pyDESeq2 keeps 'control' as reference and negates the contrast."""
+    counts, groups = course_data
+    _, theirs = run_pydeseq2(counts, groups, "control", "treatment")
+    ours = run_ours(counts, groups, "control", "treatment")
+    assert_same_results(ours, theirs)
+
+
+def test_course_data_shrinkage_matches_pydeseq2(course_data):
+    counts, groups = course_data
+    _, theirs = run_pydeseq2(counts, groups, "treatment", "control", shrink=True)
+    ours = run_ours(counts, groups, "treatment", "control", shrink_lfc=True)
+    assert_same_results(ours, theirs)
+    unshrunk = run_ours(counts, groups, "treatment", "control")
+    # shrinkage changes effect sizes only, never the test
+    pd.testing.assert_series_equal(ours["padj"], unshrunk["padj"])
+    # apeGLM is a MAP refit, not a per-gene factor: most (not all) LFCs move towards 0
+    shrunk, mle = ours["log2FoldChange"].abs(), unshrunk["log2FoldChange"].abs()
+    assert (shrunk <= mle + 1e-6).mean() > 0.9
+    assert shrunk.sum() < 0.8 * mle.sum()
+
+
+@pytest.mark.parametrize("condition1, condition2", [("B", "A"), ("A", "C")])
+def test_synthetic_shrinkage_matches_pydeseq2(synthetic_data, condition1, condition2):
+    counts, groups = synthetic_data
+    _, theirs = run_pydeseq2(counts, groups, condition1, condition2, shrink=True)
+    ours = run_ours(counts, groups, condition1, condition2, shrink_lfc=True)
+    assert_same_results(ours, theirs)
+
+
+def test_shrinkage_requires_condition2_as_reference(course_data):
+    counts, groups = course_data
+    with pytest.raises(ValueError, match="reference"):
+        run_ours(
+            counts,
+            groups,
+            "treatment",
+            "control",
+            shrink_lfc=True,
+            reference="treatment",
+        )

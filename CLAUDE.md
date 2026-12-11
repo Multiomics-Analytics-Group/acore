@@ -50,7 +50,7 @@ tested by `.github/workflows/api_notebooks.yml`.
   ranked enrichment). The current branch work is on over-representation odds ratios
   (`odds_ratio`, `odds_ratio_lower`; lower bound is for ranking/plotting only).
 - Dependency pins carry ToDo notes in `pyproject.toml` (`pandas<3`, `pingouin<0.6`,
-  `scipy>=1.10` for the Fisher odds-ratio confidence interval); check them before
+  `scipy>=1.11`: Fisher odds-ratio confidence interval, `false_discovery_control` in DESeq2); check them before
   bumping.
 - `skills/acore/` contains an agent skill (SKILL.md + references) describing the acore
   API; keep it consistent when public API changes. `docs/skills.md` documents it.
