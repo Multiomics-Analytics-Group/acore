@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import acore.differential_regulation as dr
 from acore.differential_regulation.deseq2 import run_deseq2_wald
+from acore.types.differential_analysis import Deseq2Schema
 
 pydeseq2_dds = pytest.importorskip("pydeseq2.dds")
 pydeseq2_ds = pytest.importorskip("pydeseq2.ds")
@@ -167,3 +169,122 @@ def test_shrinkage_requires_condition2_as_reference(course_data):
             shrink_lfc=True,
             reference="treatment",
         )
+
+
+# public API: acore.differential_regulation.run_deseq2
+
+
+@pytest.fixture(scope="module")
+def course_df(course_data):
+    """Course counts in the acore layout: samples as rows plus metadata columns."""
+    counts, groups = course_data
+    return counts.assign(group=groups, sample=counts.index, subject=range(len(groups)))
+
+
+def test_run_deseq2_matches_pydeseq2(course_data, course_df):
+    # Given the course counts with sample and subject columns
+    counts, groups = course_data
+    _, theirs = run_pydeseq2(counts, groups, "treatment", "control")
+
+    # When run_deseq2 compares treatment with control
+    result = dr.run_deseq2(
+        course_df, "treatment", "control", drop_cols=["sample", "subject"]
+    )
+
+    # Then the statistics are pyDESeq2's and the result follows the schema
+    ours = result.set_index("identifier").rename(columns={"log2FC": "log2FoldChange"})
+    assert_same_results(ours, theirs)
+    Deseq2Schema.validate(result)
+    assert (result["group1"] == "treatment").all()
+    assert (result["group2"] == "control").all()
+    assert result["Method"].eq("DESeq2 Wald test").all()
+    np.testing.assert_array_equal(
+        result["rejected"], (result["padj"] < 0.05).fillna(False)
+    )
+
+
+def test_run_deseq2_shrinkage_matches_pydeseq2(course_data, course_df):
+    counts, groups = course_data
+    _, theirs = run_pydeseq2(counts, groups, "treatment", "control", shrink=True)
+
+    result = dr.run_deseq2(
+        course_df,
+        "treatment",
+        "control",
+        drop_cols=["sample", "subject"],
+        shrink_lfc=True,
+    )
+
+    ours = result.set_index("identifier").rename(columns={"log2FC": "log2FoldChange"})
+    assert_same_results(ours, theirs)
+    assert result["Method"].str.contains("apeGLM").all()
+
+
+def test_run_deseq2_infers_two_conditions_in_sort_order(course_df):
+    # Given a group column with exactly two groups
+    # When no conditions are passed
+    inferred = dr.run_deseq2(course_df, drop_cols=["sample", "subject"])
+
+    # Then the conditions are the groups in sort order: control vs. treatment
+    explicit = dr.run_deseq2(
+        course_df, "control", "treatment", drop_cols=["sample", "subject"]
+    )
+    pd.testing.assert_frame_equal(inferred, explicit)
+
+
+def test_run_deseq2_uses_a_custom_group_column(course_df):
+    df = course_df.rename(columns={"group": "condition"})
+
+    result = dr.run_deseq2(
+        df, "treatment", "control", group="condition", drop_cols=["sample", "subject"]
+    )
+
+    expected = dr.run_deseq2(
+        course_df, "treatment", "control", drop_cols=["sample", "subject"]
+    )
+    pd.testing.assert_frame_equal(result, expected)
+
+
+def test_run_deseq2_needs_both_conditions(course_df):
+    with pytest.raises(ValueError, match="both condition1 and condition2"):
+        dr.run_deseq2(course_df, "treatment", drop_cols=["sample", "subject"])
+
+
+def test_run_deseq2_needs_conditions_for_more_than_two_groups(synthetic_data):
+    counts, groups = synthetic_data
+    with pytest.raises(ValueError, match="Found 3 groups"):
+        dr.run_deseq2(counts.assign(group=groups))
+
+
+def test_run_deseq2_names_a_missing_group_column(course_df):
+    with pytest.raises(ValueError, match="condition"):
+        dr.run_deseq2(course_df, group="condition", drop_cols=["sample", "subject"])
+
+
+def test_run_deseq2_rejects_non_count_columns(course_df):
+    # Given a non-numeric column that was not dropped
+    with pytest.raises(ValueError, match="raw counts.*sample"):
+        dr.run_deseq2(course_df, drop_cols=["subject"])
+
+
+def test_run_deseq2_rejects_estimated_counts(course_df):
+    # Given unrounded estimated counts, as salmon reports them
+    df = course_df.drop(columns=["sample", "subject"])
+    gene = df.columns[0]
+    df[gene] = df[gene] + 0.5
+
+    with pytest.raises(ValueError, match="round estimated counts"):
+        dr.run_deseq2(df)
+
+
+def test_run_deseq2_compares_two_of_three_groups(synthetic_data):
+    # Given three groups, all of them used for the dispersion fit
+    counts, groups = synthetic_data
+    df = counts.assign(group=groups)
+
+    result = dr.run_deseq2(df, "C", "B")
+
+    # Then the result is the reference port's for that contrast
+    expected = run_deseq2_wald(df, "C", "B")
+    pd.testing.assert_frame_equal(result, expected, check_dtype=False)
+    Deseq2Schema.validate(result)

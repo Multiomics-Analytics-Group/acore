@@ -50,8 +50,12 @@ tested by `.github/workflows/api_notebooks.yml`.
   ranked enrichment). The current branch work is on over-representation odds ratios
   (`odds_ratio`, `odds_ratio_lower`; lower bound is for ranking/plotting only).
 - Dependency pins carry ToDo notes in `pyproject.toml` (`pandas<3`, `pingouin<0.6`,
-  `scipy>=1.11`: Fisher odds-ratio confidence interval, `false_discovery_control` in DESeq2); check them before
-  bumping.
+  `scipy>=1.11`: Fisher odds-ratio confidence interval, `false_discovery_control` in
+  DESeq2); check them before bumping.
+- `differential_regulation/deseq2.py` is a numpy/scipy port of pyDESeq2's Wald test
+  (`~group` designs only); `run_deseq2` in `differential_regulation/__init__.py` is its
+  public entry point. `tests/test_deseq2_wald.py` checks it against `pydeseq2` (a `dev`
+  dependency only) on `docs/example_data/nf-core_rnaseq/`.
 - `skills/acore/` contains an agent skill (SKILL.md + references) describing the acore
   API; keep it consistent when public API changes. `docs/skills.md` documents it.
 - `docs/` is Sphinx (myst-nb); `docs/reference` is API reference, `docs/api` and
