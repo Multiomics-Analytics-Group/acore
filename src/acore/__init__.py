@@ -7,6 +7,7 @@ from . import (
     correlation_analysis,
     decomposition,
     differential_regulation,
+    drift_correction,
     enrichment_analysis,
     exploratory_analysis,
     filter_metabolomics,
@@ -14,6 +15,7 @@ from . import (
     io,
     multiple_testing,
     normalization,
+    permutation_test,
     types,
     utils,
 )
@@ -23,6 +25,7 @@ __all__ = [
     "correlation_analysis",
     "decomposition",
     "differential_regulation",
+    "drift_correction",
     "dsp_pandas",
     "enrichment_analysis",
     "exploratory_analysis",
@@ -31,6 +34,7 @@ __all__ = [
     "io",
     "multiple_testing",
     "normalization",
+    "permutation_test",
     "types",
     "utils",
 ]
