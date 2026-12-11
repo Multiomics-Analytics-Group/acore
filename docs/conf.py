@@ -100,6 +100,7 @@ intersphinx_mapping = {
     "pandera": ("https://pandera.readthedocs.io/en/stable/", None),
     "pydantic": ("https://docs.pydantic.dev/latest", None),
     "pingouin": ("https://pingouin-stats.org/", None),
+    "scipy": ("https://docs.scipy.org/doc/scipy/", None),
     "scikit-learn": ("https://scikit-learn.org/stable/", None),
     # "matplotlib": ("https://matplotlib.org/stable/", None),
 }
@@ -166,6 +167,8 @@ llms_txt_code_files = [
 # -- General configuration ---------------------------------------------------
 
 myst_enable_extensions = ["dollarmath", "amsmath", "colon_fence"]
+# anchors for headings up to H3, so that links like `(#section-title)` resolve
+myst_heading_anchors = 3
 
 # Plolty support through require javascript library
 # https://myst-nb.readthedocs.io/en/latest/render/interactive.html#plotly
@@ -258,7 +261,67 @@ if os.environ.get("READTHEDOCS") == "True":
             output_path="downloaded/PXD040621_analysis.ipynb",
         )
 
-    def setup(app):
+    def _setup_readthedocs(app):
         app.connect("builder-inited", run_split_readme)
         app.connect("builder-inited", run_apidoc)
         app.connect("builder-inited", download_notebooks)
+
+else:
+
+    def _setup_readthedocs(app):
+        pass
+
+
+# -- Relative links to files outside the docs ----------------------------------
+# Links to the example data (README files, data, scripts) are relative so that they
+# work when browsing on GitHub. Sphinx cannot resolve them as they are not documents,
+# so they are linked to GitHub instead.
+
+GITHUB_REPO = "https://github.com/Multiomics-Analytics-Group/acore"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def link_to_github(app, doctree):
+    """Point relative links to repository files that are not documents to GitHub."""
+    from docutils import nodes
+    from sphinx import addnodes
+
+    for node in list(doctree.findall(addnodes.pending_xref)):
+        if node.get("reftype") != "myst":
+            continue
+        target = node.get("reftarget", "")
+        if not target or "://" in target:
+            continue
+        if node.get("refdomain") == "doc":
+            # Sphinx has stripped the suffix; already a document if found
+            if target in app.env.found_docs:
+                continue
+            candidates = [Path(target), Path(target + ".md")]
+        else:
+            candidates = [Path(target.split("#")[0])]
+        refdoc_dir = (Path(app.srcdir) / node.get("refdoc", "")).parent
+        # the example data README is included in docs/example_data/overview.md, so its
+        # links are relative to the README (and not the including document)
+        for base in (refdoc_dir, REPO_ROOT / "example_data"):
+            for candidate in candidates:
+                resolved = (base / candidate).resolve()
+                if resolved.exists() and resolved.is_relative_to(REPO_ROOT):
+                    kind = "tree" if resolved.is_dir() else "blob"
+                    rel = resolved.relative_to(REPO_ROOT).as_posix()
+                    ref = nodes.reference(
+                        "",
+                        "",
+                        internal=False,
+                        refuri=f"{GITHUB_REPO}/{kind}/main/{rel}",
+                    )
+                    ref.extend(child.deepcopy() for child in node.children)
+                    node.replace_self(ref)
+                    break
+            else:
+                continue
+            break
+
+
+def setup(app):
+    _setup_readthedocs(app)
+    app.connect("doctree-read", link_to_github)
