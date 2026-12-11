@@ -4,7 +4,7 @@
 # Using a metabolomics dataset ([MTBLS13411](../../example_data/MTBLS13411.md)) as an
 # example, we show how to use the decomposition methods
 # for the four groups present in the data. The groups are derived based on the sample
-# names, but you could also merge them from available metadata.
+# names. The examples pass them both as a column and as a separate sample-indexed Series.
 #
 # - Principal Component Analysis (PCA)
 # - Uniform Manifold Approximation and Projection (UMAP)
@@ -82,20 +82,21 @@ data.columns = data.columns.str.split("(").str[-1].str.replace(")", "")
 data
 
 # %% [markdown]
-# We add the group here based on the sample names. Alternatively you could merge it from
-# the avilable metadata.
+# Build a Series of group labels indexed by sample ID. A column from a separate
+# metadata table with the same sample index works the same way.
 
 # %%
-data["group"] = data.index.str.split("-").str[0]
-data["group"].value_counts()
+groups = pd.Series(data.index.str.split("-").str[0], index=data.index, name="group")
+groups.value_counts()
 
 # %% [markdown]
 # ## Principal Component Analysis (PCA)
-# Show first two principal components of the data.
+# Show the first two principal components with the group read from the input table.
+# Use `drop_cols` for any other columns that describe samples, such as age or batch.
 
 # %%
 results_dfs, annotation = ea.decomposition.run_pca(
-    data, drop_cols=[], annotation_cols=[], group="group", components=2, dropna=True
+    data.assign(group=groups), group="group", components=2
 )
 pcs, loadings, var_explained = results_dfs
 
@@ -152,9 +153,7 @@ fig, ax = make_plot(pcs, annotation=annotation)
 # `VarianceRatio` checks that the explained variances are fractions between 0 and 1.
 
 # %%
-results_dfs_3, annotation_3 = ea.decomposition.run_pca(
-    data, drop_cols=[], annotation_cols=[], group="group", components=3, dropna=True
-)
+results_dfs_3, annotation_3 = ea.decomposition.run_pca(data, group=groups, components=3)
 pcs_3, loadings_3, var_explained_3 = results_dfs_3
 VarianceRatio(pd.Series(var_explained_3, index=["PC1", "PC2", "PC3"]))
 pprint(annotation_3)
@@ -177,8 +176,7 @@ ThreeLoadingsSchema(loadings_3).rename(columns=map_names).head(10)
 # %%
 result, annotation = ea.decomposition.run_umap(
     data,
-    drop_cols=["sample", "subject"],
-    group="group",
+    group=groups,
     n_neighbors=10,
     min_dist=0.3,
     metric="cosine",
@@ -210,8 +208,7 @@ TwoComponentSchema(result["umap"]).rename(columns=map_names)
 # %%
 result, annotation = ea.decomposition.run_tsne(
     data,
-    drop_cols=["sample", "subject"],
-    group="group",
+    group=groups,
     perplexity=10,
     method="exact",
     random_state=42,

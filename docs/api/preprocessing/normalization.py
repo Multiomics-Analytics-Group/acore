@@ -43,7 +43,7 @@ import acore.normalization
 def plot_umap(X_scaled, y, meta_column=None, random_state=42) -> plt.Axes:
     """Fit and plot UMAP embedding with two components with colors defined by meta_column."""
     embedding = acore.decomposition.umap.run_umap(
-        X_scaled, y, random_state=random_state
+        X_scaled, group=y, random_state=random_state
     )
     if meta_column is None:
         meta_column = y.name
@@ -171,7 +171,9 @@ omics
 
 # %%
 # %%time
-X = acore.normalization.normalize_data(omics, "median")
+X = acore.normalization.normalize_data(
+    omics_and_meta, "median", drop_cols=[*factor_and_covars, *drop_cols]
+)
 X
 
 # %% tags=["hide-input"]
@@ -192,7 +194,9 @@ omics - X
 
 # %%
 # %%time
-X = acore.normalization.normalize_data(omics, "zscore")
+X = acore.normalization.normalize_data(
+    omics_and_meta, "zscore", drop_cols=[*factor_and_covars, *drop_cols]
+)
 X
 
 # %% tags=["hide-input"]
@@ -213,7 +217,9 @@ omics_imp_scaled - X
 
 # %%
 # %%time
-X = acore.normalization.normalize_data(omics, "median_polish")
+X = acore.normalization.normalize_data(
+    omics_and_meta, "median_polish", drop_cols=[*factor_and_covars, *drop_cols]
+)
 X
 
 # %% tags=["hide-input"]
@@ -234,7 +240,9 @@ omics_imp_scaled - X
 
 # %%
 # %%time
-X = acore.normalization.normalize_data(omics, "quantile")
+X = acore.normalization.normalize_data(
+    omics_and_meta, "quantile", drop_cols=[*factor_and_covars, *drop_cols]
+)
 X
 
 # %% tags=["hide-input"]
@@ -252,7 +260,9 @@ omics - X
 
 # %%
 # %%time
-X = acore.normalization.normalize_data(omics, "linear")
+X = acore.normalization.normalize_data(
+    omics_and_meta, "linear", drop_cols=[*factor_and_covars, *drop_cols]
+)
 X
 
 # %% tags=["hide-input"]

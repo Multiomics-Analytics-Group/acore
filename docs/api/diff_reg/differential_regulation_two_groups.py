@@ -78,7 +78,7 @@ factor_and_covars: list[str] = [group, *covariates]
 # %% [markdown]
 # ## ANOVA analysis for two groups
 # Use combined dataset for ANOVA analysis.
-# Drop unnecessary columns, if there are any specified in `drop_cols`.
+# Keep metadata with the measurements and pass the exclusions as `drop_cols`.
 #
 # Inside a clone of the acore repository the data is read from the repository (faster,
 # works offline), otherwise (e.g. on Google Colab) it is downloaded from GitHub.
@@ -97,7 +97,6 @@ omics_and_meta = (
     pd.read_csv(f"{base_path}/{fname}", index_col=subject_col)
     .convert_dtypes()
     .dropna(subset=factor_and_covars)
-    .drop(columns=drop_cols)
 )
 omics_and_meta
 
@@ -124,7 +123,7 @@ anova = (
     ad.run_anova(
         omics_and_meta,
         subject=None,
-        drop_cols=covariates,
+        drop_cols=[*covariates, *drop_cols],
         group=group,
     )
     .set_index("identifier")
@@ -183,15 +182,16 @@ anova.drop(columns=viewed_cols)
 # - use `non_par=True` for a Mann-Whitney U test instead of a t-test
 
 # %%
-condition1, condition2 = omics_and_meta[group].unique()[:2]
+group_labels = omics_and_meta[group]
+condition1, condition2 = group_labels.unique()[:2]
 ttest = (
     ad.run_ttest(
         omics_and_meta,
         condition1=condition1,
         condition2=condition2,
         subject=None,
-        drop_cols=covariates,
-        group=group,
+        drop_cols=[*covariates, *drop_cols],
+        group=group_labels,
     )
     .set_index("identifier")
     .sort_values(by="padj")

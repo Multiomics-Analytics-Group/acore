@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from acore.utils import check_columns_in_data
+from acore.utils import columns_to_drop, metadata_column, resolve_metadata
 
 # PyPI pycombat as described in the docstring was never used:
 # https://pypi.org/project/pycombat/
@@ -14,15 +14,17 @@ __all__ = ["combat_batch_correction"]
 
 def combat_batch_correction(
     data: pd.DataFrame,
-    batch_col: str,
-    # index_cols: list[str],
+    batch_col: str | pd.Series,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     This function corrects processed data for batch effects. For more information visit:
     https://github.com/epigenelabs/inmoose
 
     :param data: pandas.DataFrame with samples as rows and protein identifiers as columns.
-    :param batch_col: column with the batch identifiers
+    :param batch_col: batch column or Series indexed by samples.
+    :param drop_cols: metadata columns to exclude from correction and output.
     :return: pandas.DataFrame with samples as rows and protein identifiers as columns.
 
     Example::
@@ -30,30 +32,29 @@ def combat_batch_correction(
         result = combat_batch_correction(
                     data,
                     batch_col="batch",
-                    index_cols=["subject", "sample", "group"],
+                    drop_cols=["subject", "sample", "group"],
                 )
 
     """
-    check_columns_in_data(data, batch_col=batch_col)
+    batches = resolve_metadata(data, batch_col, "batch_col")
     from inmoose.pycombat import pycombat_norm  # slow import, so only when needed
 
-    # :param index_cols: list of columns that don't need to be corrected (i.e group)
-    df_corrected = pd.DataFrame()
-    # index_cols = [c for c in index_cols if c != batch_col]
-    # data = data.set_index(index_cols)  # ? should this not be provided directly as data
-    df = data.drop(batch_col, axis=1)
+    excluded = columns_to_drop(data, drop_cols, "drop_cols")
+    batch_column = metadata_column(data, batches)
+    if batch_column is not None:
+        excluded.append(batch_column)
+    df = data.drop(columns=excluded)
     df_numeric = df.select_dtypes("number")
-    num_batches = len(data[batch_col].unique())
+    num_batches = batches.nunique(dropna=False)
     if df_numeric.empty:
         raise ValueError("No numeric columns found in data.")
     if not num_batches > 1:
         raise ValueError("Only one batch found in data.")
     info_cols = df.columns.difference(df_numeric.columns)
     df_corrected = pd.DataFrame(
-        pycombat_norm(df_numeric.T, data[batch_col]).T,
+        pycombat_norm(df_numeric.T, batches).T,
         index=df.index,
     )
     df_corrected = df_corrected.join(df[info_cols])
-    # df_corrected = df_corrected  # .reset_index()  # ? would also not reset index here
 
     return df_corrected

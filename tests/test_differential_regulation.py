@@ -5,6 +5,7 @@ import pandas as pd
 import pingouin as pg
 
 import acore.differential_regulation as dr
+from acore.types.differential_analysis import TtestSchema
 
 
 class TestCalculateTtest(unittest.TestCase):
@@ -214,6 +215,22 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
         )
         self.assertAlmostEqual(result["FC"].iloc[0], expected_fc)
         self.assertAlmostEqual(result["log2FC"].iloc[0], np.log2(expected_fc))
+
+    def test_output_validates_and_handles_missing_test_result(self):
+        df = self.df.copy()
+        df[123] = 1
+
+        result = dr.run_ttest(
+            df,
+            condition1="A",
+            condition2="B",
+            drop_cols=["subject"],
+            subject=None,
+        )
+
+        TtestSchema.validate(result)
+        constant_row = result.loc[result["identifier"] == "123"].iloc[0]
+        self.assertFalse(constant_row["rejected"])
 
 
 class TestDropColsOptional(unittest.TestCase):
