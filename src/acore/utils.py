@@ -66,19 +66,77 @@ def check_columns_in_data(data: pd.DataFrame, **parameters: Any) -> None:
         )
 
 
+def use_sample_ids_as_index(
+    data: pd.DataFrame, sample_id_col: Hashable | None
+) -> pd.DataFrame:
+    """
+    Return the table with the sample IDs as its row index.
+
+    A table read from a file, such as a CSV, has its sample IDs in a column, while
+    the analysis functions look samples up by the row index and treat every other
+    column as a feature. Naming that column moves it into the index.
+
+    :param data: DataFrame with samples as rows.
+    :param sample_id_col: name of the column that holds the sample IDs, or None when
+                          the sample IDs already are the index.
+    :return: ``data`` itself if ``sample_id_col`` is None, otherwise a copy indexed
+             by that column.
+    :raises ValueError: if ``sample_id_col`` is not a column of ``data``.
+    """
+    if sample_id_col is None:
+        return data
+    check_columns_in_data(data, sample_id_col=sample_id_col)
+    return data.set_index(sample_id_col)
+
+
+def restore_sample_id_column(
+    result: pd.DataFrame, data: pd.DataFrame, sample_id_col: Hashable | None
+) -> pd.DataFrame:
+    """
+    Give a table filtered by :func:`use_sample_ids_as_index` the layout of ``data``.
+
+    The sample ID column goes back to where it was in ``data``, among the columns
+    that are kept, and the rows get the index of ``data`` again.
+
+    :param result: table indexed by the sample IDs, with the rows of ``data`` in
+                   the same order and a subset of its other columns.
+    :param data: the table as it was passed in.
+    :param sample_id_col: name of the sample ID column, or None when the sample IDs
+                          were the index all along.
+    :return: ``result`` itself if ``sample_id_col`` is None, otherwise ``result``
+             with the sample ID column restored.
+    """
+    if sample_id_col is None:
+        return result
+    restored = result.reset_index()
+    kept_columns = set(restored.columns)
+    restored = restored[[column for column in data.columns if column in kept_columns]]
+    restored.index = data.index
+    return restored
+
+
 def columns_to_drop(
-    data: pd.DataFrame, columns: Iterable | None, parameter: str
+    data: pd.DataFrame,
+    columns: Iterable | None,
+    parameter: str,
+    required: dict[str, str | list[str] | None] | None = None,
 ) -> list[Hashable]:
     """
     Return the columns to drop that are in the data, warning about the others.
 
     A column that is already missing leaves the data as the caller wants it, so
-    for an argument that only lists columns to drop it is not an error.
+    for an argument that only lists columns to drop it is not an error. A column
+    the function needs, such as its subject column, is not dropped: listing it
+    as "not a measurement" would only make the call fail later on its absence.
 
     :param data: DataFrame the columns are dropped from.
     :param columns: column labels passed to drop, or None.
     :param parameter: argument name, used in the warning.
-    :return: list of the labels that are columns of ``data``, in the order given.
+    :param required: argument name and the column, or list of columns, the function
+                     uses for it, for the columns that must stay. They are kept and
+                     warned about.
+    :return: list of the labels that are columns of ``data``, in the order given,
+             without the required columns.
 
     Example::
 
@@ -98,7 +156,23 @@ def columns_to_drop(
             UserWarning,
             stacklevel=3,
         )
-    return [column for column in columns if column in data.columns]
+    present_columns = [column for column in columns if column in data.columns]
+
+    required_by_column = {}
+    for argument, needed in (required or {}).items():
+        if needed is None:
+            continue
+        for column in [needed] if isinstance(needed, str) else needed:
+            required_by_column[column] = argument
+    for column in present_columns:
+        if column in required_by_column:
+            warnings.warn(
+                f"{parameter} lists {column!r}, which is the column of "
+                f"'{required_by_column[column]}'; it is kept, as it is needed.",
+                UserWarning,
+                stacklevel=3,
+            )
+    return [column for column in present_columns if column not in required_by_column]
 
 
 # TODO move to dsp_pandas

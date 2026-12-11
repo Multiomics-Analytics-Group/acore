@@ -15,23 +15,38 @@ __all__ = ["combat_batch_correction"]
 def combat_batch_correction(
     data: pd.DataFrame,
     batch_col: str,
+    keep_batch_col: bool = False,
     # index_cols: list[str],
 ) -> pd.DataFrame:
     """
+    Corrects data for batch effects; the data must have no missing values.
+
     This function corrects processed data for batch effects. For more information visit:
     https://github.com/epigenelabs/inmoose
 
     :param data: pandas.DataFrame with samples as rows and protein identifiers as columns.
+                 Columns that are not numbers, such as 'sample' and 'group', are kept
+                 unchanged in the result.
+                 It must have no missing values (NaN): otherwise the call fails with
+                 ``The count matrix contains NaN values``. Run an imputation first, for
+                 example ``imputation_KNN``, and pass its result here, not the original
+                 table.
     :param batch_col: column with the batch identifiers
-    :return: pandas.DataFrame with samples as rows and protein identifiers as columns.
+    :param keep_batch_col: keep the ``batch_col`` column in the result. Pass ``True``
+                           to colour or group a later step, such as a PCA of the
+                           corrected data, by the batch it came from.
+    :return: pandas.DataFrame with samples as rows and protein identifiers as columns. The
+             ``batch_col`` column is removed from the result unless ``keep_batch_col``
+             is ``True``, so by default a later step cannot group by it; the other
+             non-numeric columns are still there.
 
     Example::
 
-        result = combat_batch_correction(
-                    data,
-                    batch_col="batch",
-                    index_cols=["subject", "sample", "group"],
-                )
+        result = combat_batch_correction(data, batch_col="batch")
+
+        # a table with missing values: impute first, then correct the imputed table
+        imputed = imputation_KNN(data, drop_cols=["sample"], group="group")
+        result = combat_batch_correction(imputed, batch_col="site")
 
     """
     check_columns_in_data(data, batch_col=batch_col)
@@ -54,6 +69,8 @@ def combat_batch_correction(
         index=df.index,
     )
     df_corrected = df_corrected.join(df[info_cols])
+    if keep_batch_col:
+        df_corrected[batch_col] = data[batch_col]
     # df_corrected = df_corrected  # .reset_index()  # ? would also not reset index here
 
     return df_corrected

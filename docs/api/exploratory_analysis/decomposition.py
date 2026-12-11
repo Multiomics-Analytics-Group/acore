@@ -191,8 +191,8 @@ map_names = annotation.model_dump(exclude_none=True)
 annotation
 
 # %%
-fig, ax = make_plot(result["umap"], annotation=annotation)
-TwoComponentSchema(result["umap"]).rename(columns=map_names)
+fig, ax = make_plot(result, annotation=annotation)
+TwoComponentSchema(result).rename(columns=map_names)
 
 # %% [markdown]
 # Make sure to check the parameters and tutorials annotations in the API docs at
@@ -224,8 +224,8 @@ map_names = annotation.model_dump(exclude_none=True)
 annotation
 
 # %%
-fig, ax = make_plot(result["tsne"], annotation=annotation)
-TwoComponentSchema(result["tsne"]).rename(columns=map_names)
+fig, ax = make_plot(result, annotation=annotation)
+TwoComponentSchema(result).rename(columns=map_names)
 
 # %% [markdown]
 # Done.
