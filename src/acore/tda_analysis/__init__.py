@@ -6,19 +6,27 @@ except ImportError as e:
         "Install it with: pip install 'acore[all]'"
         f"\n\nError: {e}"
     ) from e
+from typing import Any, NamedTuple
+
 import numpy as np
+import pandas as pd
 from sklearn import cluster, ensemble
 
 
+class MapperResult(NamedTuple):
+    simplicial_complex: dict[str, Any]
+    metadata: dict[str, dict[int, Any]]
+
+
 def run_mapper(
-    data,
-    lenses=None,
-    n_cubes=15,
-    overlap=0.5,
-    n_clusters=3,
-    linkage="complete",
-    affinity="correlation",
-):
+    data: pd.DataFrame,
+    lenses: list[str] | None = None,
+    n_cubes: int = 15,
+    overlap: float = 0.5,
+    n_clusters: int = 3,
+    linkage: str = "complete",
+    affinity: str = "correlation",
+) -> MapperResult:
     """
 
     :param data:
@@ -28,7 +36,9 @@ def run_mapper(
     :param n_clusters:
     :param linkage:
     :param affinity:
-    :return:
+    :return: Named tuple with the fields ``simplicial_complex``, the KeplerMapper
+        graph (nodes, links and meta data), and ``metadata``, a dictionary with
+        ``"labels"`` mapping the row position of each sample to its index label.
 
     """
 
@@ -57,4 +67,6 @@ def run_mapper(
         ),
     )
 
-    return simplicial_complex, {"labels": labels}
+    return MapperResult(
+        simplicial_complex=simplicial_complex, metadata={"labels": labels}
+    )
