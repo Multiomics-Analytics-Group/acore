@@ -149,6 +149,8 @@ def run_anova(
                 )
     """
     drop_cols = drop_cols or []
+    acore.utils.check_columns_in_data(df, group=group, subject=subject)
+    drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
     res = pd.DataFrame()
     paired = _is_paired(df, subject, group)
 
@@ -296,6 +298,7 @@ def run_ancova(
                             group='group'
                 )
     """
+    acore.utils.check_columns_in_data(df, group=group, covariates=covariates)
     if non_par:
         warnings.warn(
             "non_par is not supported for ANCOVA and is ignored.",
@@ -308,6 +311,7 @@ def run_ancova(
             "by run_ancova. Use run_repeated_measurements_anova or run_mixed_anova."
         )
     drop_cols = drop_cols or []
+    drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
     df = df.drop(
         list(dict.fromkeys(drop_cols + ([subject] if subject else []))),
         axis=1,
@@ -388,12 +392,14 @@ def run_repeated_measurements_anova(
                                                  subject='subject', within='group'
                 )
     """
+    acore.utils.check_columns_in_data(df, subject=subject, within=within)
     if not _is_paired(df, subject, within):
         raise ValueError(
             "run_repeated_measurements_anova needs paired data, i.e. every subject "
             f"measured in more than one group of '{within}'. Use run_anova instead."
         )
     drop_cols = drop_cols or []
+    drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
     df = df.drop(drop_cols, axis=1).dropna(axis=1)
     aov_results = []
     pairwise_results = []
@@ -478,6 +484,9 @@ def run_mixed_anova(
                                  within='group', between='group2',
                 )
     """
+    acore.utils.check_columns_in_data(
+        df, subject=subject, within=within, between=between
+    )
     if not _is_paired(df, subject, within):
         raise ValueError(
             "run_mixed_anova needs data paired on the within factor, i.e. every "
@@ -485,6 +494,7 @@ def run_mixed_anova(
             "run_two_way_anova instead."
         )
     drop_cols = drop_cols or []
+    drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
     df = df.drop(drop_cols, axis=1).dropna(axis=1)
     aov_results = []
     index = [within, subject, between]
@@ -578,6 +588,8 @@ def run_ttest(
                 )
     """
 
+    acore.utils.check_columns_in_data(df, group=group, subject=subject)
+
     if (condition1 is None) != (condition2 is None):
         raise ValueError(
             "Provide both condition1 and condition2, or neither to infer them from "
@@ -606,6 +618,7 @@ def run_ttest(
         )
         permutations = 0
     drop_cols = drop_cols or []
+    drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
     columns = [
         "T-Statistics",
         "pvalue",
