@@ -80,8 +80,9 @@ groups.value_counts()
 # Apply the same steps to both layers: log2-transform the intensities, keep features
 # measured in at least 65 % of the patients, and replace the remaining missing values
 # with half of the feature's minimum using
-# `acore.imputation_analysis.imputation_half_minimum` (missing values are mostly below
-# the detection limit). The result is a samples x features table per layer.
+# `acore.imputation_analysis.imputation_half_minimum` (assuming that missing values are
+# mostly below the detection limit coming from mass spectrometry instruments, see tip).
+# The result is a samples x features table per layer.
 #
 # ```{tip}
 # The imputation changes the clusters. Try `median_impute` or another strategy from
@@ -90,8 +91,13 @@ groups.value_counts()
 # worse than half the minimum (ARI 0.15 vs 0.42 with two clusters).
 # ```
 #
-# SNF z-scores each feature before computing distances, so the two layers do not need to
-# be on the same scale.
+# SNF z-scores each feature before computing distances. Proteins and metabolites are
+# measured in entirely different units on different instruments. Z-scoring make these
+# comparable: it centers every single feature's average at exactly 0 and scales its
+# variation to a standard range of 1. This prevents the dynamic range of one instrument
+# from drowning out the other, ensuring that a 2-fold change in a metabolite is treated
+# with the same mathematical respect as a 2-fold change in a protein. The two layers
+# therefore do not need to be on the same scale initally.
 
 
 # %% tags=["hide-input"]
