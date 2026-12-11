@@ -24,6 +24,7 @@ from acore.enrichment_analysis.statistical_tests.kolmogorov_smirnov import (
 )
 from acore.multiple_testing import apply_pvalue_correction
 from acore.types.enrichment_analysis import EnrichmentAnalysisSchema
+from acore.utils import bind_metadata, columns_to_drop
 
 logger = logging.getLogger(__name__)
 
@@ -371,7 +372,7 @@ def run_enrichment(
     background_pop: int,
     min_detected_in_set: int = 2,
     annotation_col: str = "annotation",
-    group_col: str = "group",
+    group_col: str | pd.Series = "group",
     identifier_col: str = "identifier",
     method: str = "fisher",
     correction: str = "fdr_bh",
@@ -394,8 +395,8 @@ def run_enrichment(
         ``background_pop - foreground_pop`` features.
     :param int min_detected_in_set: minimum number of features in the foreground
     :param str annotation_col: name of the column containing annotation terms.
-    :param str group_col: name of column containing the group identifiers,
-                          e.g. specifying belonging to 'foreground' or 'background'.
+    :param group_col: column or Series indexed by the rows of data, labelling the
+        foreground and background.
     :param str identifier_col: name of column containing dependent variables identifiers.
     :param str method: method used to compute enrichment
                        (only 'fisher' is supported currently).
@@ -460,6 +461,8 @@ generated/statsmodels.stats.multitest.multipletests.html
             "Left at zero so it is set explicitly to e.g. 10000."
         )
 
+    data, columns = bind_metadata(data, group_col=group_col)
+    group_col = columns["group_col"]
     terms = []
     ids = []
     pvalues = []
@@ -556,7 +559,7 @@ generated/statsmodels.stats.multitest.multipletests.html
 def run_ssgsea(
     data: pd.DataFrame,
     annotation: str,
-    set_index: list[str] | None = None,
+    set_index: str | pd.Series | list[str | pd.Series] | None = None,
     annotation_col: str = "annotation",
     identifier_col: str = "identifier",
     outdir: str = "tmp",
@@ -564,6 +567,8 @@ def run_ssgsea(
     max_size: int = 500,
     scale: bool = False,
     permutations: int = 0,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     Project each sample within a data set onto a space of gene set enrichment scores using
@@ -575,9 +580,10 @@ def run_ssgsea(
                               (i.e. subject x proteins)
     :param str annotation: pandas.DataFrame with the annotation to be used in the
                             enrichment (i.e. CKG pathway annotation file)
-    :param list[str] set_index: column/s to be used as index. Enrichment will be
+    :param set_index: sample identifier columns or sample-indexed Series. Enrichment will be
         calculated for these values (i.e ["subject"] will return subjects x pathways
         matrix of enrichment scores)
+    :param drop_cols: metadata columns to exclude from enrichment.
     :param str annotation_col: name of the column containing annotation terms.
     :param str identifier_col: name of column containing dependent variables identifiers.
     :param str out_dir: directory path where results will be stored
@@ -624,27 +630,25 @@ def run_ssgsea(
             permutations=0
         )
     """
-    df = data.copy()
+    excluded = columns_to_drop(data, drop_cols, "drop_cols")
     if not os.path.exists(outdir):
         os.makedirs(outdir)
 
-    # Comine columns to create a unique name for each set (?)
-    name = []
     if set_index is None:
         index = data.index.to_frame()
-        set_index = index.columns.tolist()
     else:
-        index = data[set_index]
-        df = df.drop(set_index, axis=1)
+        keys = set_index if isinstance(set_index, list) else [set_index]
+        data, metadata = bind_metadata(
+            data, **{f"sample_{i}": key for i, key in enumerate(keys)}
+        )
+        keys = list(metadata.values())
+        index = data[keys]
+        excluded.extend(keys)
 
-    for _, row in index.iterrows():
-        name.append(
-            "_".join(row[set_index].tolist())
-        )  # this assumes strings as identifiers
-
-    df["Name"] = name
+    name = index.astype(str).agg("_".join, axis=1).tolist()
+    df = data.drop(columns=excluded).set_axis(name)
     index.index = name
-    df = df.set_index("Name").transpose()
+    df = df.rename_axis("Name").T
 
     if annotation_col not in annotation:
         raise ValueError(
