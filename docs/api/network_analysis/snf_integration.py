@@ -1,7 +1,7 @@
 # ---
 # jupyter:
 #   jupytext:
-#     cell_metadata_filter: tags,-all
+#     cell_metadata_filter: tags,title,-all
 #     text_representation:
 #       extension: .py
 #       format_name: percent
@@ -237,9 +237,9 @@ pd.crosstab(groups, clusters).loc[["Con", "CSKP", "CRKP"]]
 # separates infected from culture-negative patients, but not resistant from susceptible
 # infections.
 #
-# The inflammation markers C-reactive protein and procalcitonin are highest in
-# cluster 1, so the dominant shared signal of the two layers is how strong the
-# inflammatory response is:
+# The inflammation markers C-reactive protein and procalcitonin are higher in cluster 1,
+# so the dominant shared signal of the two layers is how strong the inflammatory response
+# is.
 
 # %% tags=["hide-input"]
 markers = ["c_reactive_protein", "procalcitonin"]
@@ -258,8 +258,8 @@ fig.tight_layout()
 #
 # `run_snf` also scores every feature: it clusters the patients on that feature alone and
 # computes the normalized mutual information (`MIscore`, 0-1) with the SNF clusters. A
-# high score means the feature on its own separates the patients much like the fused
-# network. Show the top features per layer, with gene names for the proteins.
+# high score means the feature on its own separates the patients as the fused network
+# does. Show the top features per layer, with gene names for the proteins.
 
 # %%
 genes = proteins_raw.set_index("protein_group")["genes"]
@@ -274,7 +274,7 @@ top_features
 # are ported from [snfpy](https://github.com/rmarkello/snfpy), the reference Python
 # implementation, and keep its names and defaults: `make_affinity`, `affinity_matrix`,
 # `snf`, `get_n_clusters`, `silhouette_score` and `rank_feature_by_nmi`.
-# `get_snf_affinities` and `get_snf_clusters` wrap them for arrays. Use them for finer
+# `get_snf_affinities` and `get_snf_clusters`. Use these functions for finer
 # control, e.g. a different number of fusion iterations `t`, or to get the per-layer
 # affinity matrices, which `run_snf` does not return.
 
@@ -289,11 +289,10 @@ print(
     acore.network_analysis.snfpy.get_n_clusters(fused_t10),
 )
 
-# %% [markdown]
-# The per-layer affinities are plain arrays with the patients in the order of the
-# layer's rows. Their values are Gaussian kernel densities scaled by each sample's local
-# neighbourhood, so they depend on the layer and the self-similarity is neither 1 nor
-# equal across samples.
+# %% The per-layer affinities are plain arrays with the patients in the order [markdown]
+# of the layer's rows. Their values are Gaussian kernel densities scaled by each sample's
+# local neighbourhood, so they depend on the layer and the self-similarity is neither 1
+# nor equal across samples, therefore we have different scales for each panel.
 
 # %% tags=["hide-input"]
 fig, axes = plt.subplots(1, 3, figsize=(13, 4))
@@ -303,4 +302,14 @@ for ax, matrix, title in zip(
     plot_network(ax, matrix, title)
 fig.tight_layout()
 
-# %%
+# %% [markdown]
+# How to read this. Each panel is a sample-by-sample matrix, i.e. here a
+# patient-by-patient matrix. A bright cell means two patients are similar. Patients are
+# ordered Con | CSKP | CRKP, and the white lines split each matrix into nine blocks. The
+# three blocks on the diagonal compare patients within a group; the others compare
+# patients between groups.
+#
+# - If a group's diagonal block is brighter than the blocks beside it, patients in that
+# group resemble each other more than they resemble the other groups.
+# - If two groups' blocks merge into one bright square, the data do not tell those groups
+# apart.
