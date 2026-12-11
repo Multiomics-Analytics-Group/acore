@@ -123,6 +123,8 @@ autodoc_default_options = {
     "show-inheritance": True,
     "undoc-members": True,
     "inherited-members": "BaseModel",
+    # pandera schemas inherit a `Config` class that is duplicated on every schema
+    "exclude-members": "Config",
 }
 
 ## Generate autodoc stubs with summaries from code
