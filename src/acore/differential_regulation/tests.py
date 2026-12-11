@@ -85,13 +85,10 @@ def calculate_ttest(
 ) -> tuple[float, float, float, float, float, float, float, str]:
     """
     Calculates the t-test for the means of independent samples belonging to two different
-    groups using pingouin.ttest_ or if non-parametric Mann-Whitney U test 
-    using pingouin.mwu_.
-    
-    .. _scipy.stats.ttest_ind: \
-    https://pingouin-stats.org/generated/pingouin.ttest.html.
-    .. _pingouin.mwu: \
-    https://pingouin-stats.org/generated/pingouin.mwu.html.
+    groups using `pingouin.ttest
+    <https://pingouin-stats.org/generated/pingouin.ttest.html>`_ or if non-parametric
+    Mann-Whitney U test using `pingouin.mwu
+    <https://pingouin-stats.org/generated/pingouin.mwu.html>`_.
 
     :param df: pandas dataframe with groups and subjects as rows and protein identifier
                as column.
@@ -493,9 +490,18 @@ def calculate_pvalue_from_tstats(tstat, dfn):
     """
     Calculate two-tailed p-values from T- or F-statistics.
 
-    tstat: T/F distribution
-    dfn: degrees of freedrom *n* (values) per protein (keys),
-         i.e. number of obervations - number of groups (dict)
+    Parameters
+    ----------
+    tstat : array-like
+        T/F distribution.
+    dfn : dict
+        Degrees of freedom *n* (values) per protein (keys), i.e. number of
+        observations - number of groups.
+
+    Returns
+    -------
+    array-like
+        Two-tailed p-values.
     """
     pval = scipy.stats.t.sf(np.abs(tstat), dfn) * 2
 
