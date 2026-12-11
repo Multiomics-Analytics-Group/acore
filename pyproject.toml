@@ -54,7 +54,7 @@ docs = [
   "sphinx-copybutton",
   "sphinx-llms-txt",
   # Multi-Omics-Analysis group package for visualisation of results in the documentation
-  "vuecore>=0.3.0",
+  "vuecore>=0.3.2",
 ]
 dev = [
   "flake8",
