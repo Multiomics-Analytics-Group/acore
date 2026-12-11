@@ -66,6 +66,29 @@ def check_columns_in_data(data: pd.DataFrame, **parameters: Any) -> None:
         )
 
 
+def use_sample_ids_as_index(
+    data: pd.DataFrame, sample_id_col: Hashable | None
+) -> pd.DataFrame:
+    """
+    Return the table with the sample IDs as its row index.
+
+    A table read from a file, such as a CSV, has its sample IDs in a column, while
+    the analysis functions look samples up by the row index and treat every other
+    column as a feature. Naming that column moves it into the index.
+
+    :param data: DataFrame with samples as rows.
+    :param sample_id_col: name of the column that holds the sample IDs, or None when
+                          the sample IDs already are the index.
+    :return: ``data`` itself if ``sample_id_col`` is None, otherwise a copy indexed
+             by that column.
+    :raises ValueError: if ``sample_id_col`` is not a column of ``data``.
+    """
+    if sample_id_col is None:
+        return data
+    check_columns_in_data(data, sample_id_col=sample_id_col)
+    return data.set_index(sample_id_col)
+
+
 def columns_to_drop(
     data: pd.DataFrame,
     columns: Iterable | None,

@@ -2,7 +2,12 @@ import numpy as np
 import pandas as pd
 import scipy.stats
 
-from acore.utils import columns_to_drop, metadata_column, resolve_metadata
+from acore.utils import (
+    columns_to_drop,
+    metadata_column,
+    resolve_metadata,
+    use_sample_ids_as_index,
+)
 
 
 def get_histogram_series(s: pd.Series, bins: np.ndarray) -> pd.Series:
@@ -123,6 +128,7 @@ def get_coefficient_variation(
     data: pd.DataFrame,
     drop_columns: list[str] | None = None,
     group: str | pd.Series | None = None,
+    sample_id_col: str | None = None,
     *,
     drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
@@ -137,6 +143,10 @@ def get_coefficient_variation(
     :param drop_cols: metadata columns to exclude, in addition to drop_columns.
     :param group: group column or Series indexed by samples. If None (default), the
                   coefficients of variation are computed across all samples.
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is never treated as a
+                              feature. Default None: the sample IDs are the index.
     :return: Pandas dataframe with columns 'name' (protein identifier), 'mean_log2',
              'mean' and 'coef_of_var', plus the group column if ``group`` is given.
 
@@ -145,6 +155,10 @@ def get_coefficient_variation(
         result = get_coefficient_variation(data, drop_columns=['sample', 'subject'], group='group')
         result = get_coefficient_variation(data, drop_columns=['sample', 'subject'])
     """
+    data = use_sample_ids_as_index(data, sample_id_col)
+    # the sample ID column is now the index, so there is nothing to drop for it
+    drop_columns = [column for column in drop_columns or [] if column != sample_id_col]
+    drop_cols = [column for column in drop_cols or [] if column != sample_id_col]
     columns = columns_to_drop(data, drop_columns, "drop_columns")
     columns.extend(columns_to_drop(data, drop_cols, "drop_cols"))
     result_columns = ["name", "mean_log2", "mean", "coef_of_var"]

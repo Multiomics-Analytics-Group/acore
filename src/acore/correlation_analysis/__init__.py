@@ -376,7 +376,11 @@ def calculate_pvalue_correlation(r: np.ndarray, n_obs: int) -> np.ndarray:
 
 
 def run_efficient_correlation(
-    data: pd.DataFrame, method: str = "pearson", *, drop_cols: list[str] | None = None
+    data: pd.DataFrame,
+    method: str = "pearson",
+    sample_id_col: str | None = None,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Calculates pairwise correlations and returns lower triangle of the matrix with
@@ -387,12 +391,17 @@ def run_efficient_correlation(
     :param str method: method to use for correlation calculation ('pearson', 'spearman').
     :param drop_cols: metadata columns to exclude from correlation, such as a column
                       holding the sample IDs of a table read from a file.
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is not correlated.
+                              Default None: the sample IDs are the index.
     :return: Two numpy arrays: correlation and p-values.
 
     Example::
 
         result = run_efficient_correlation(data, method='pearson')
     """
+    data = utils.use_sample_ids_as_index(data, sample_id_col)
     matrix = data
     if drop_cols is not None:
         matrix = data.drop(columns=utils.columns_to_drop(data, drop_cols, "drop_cols"))

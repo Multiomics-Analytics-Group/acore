@@ -1,9 +1,18 @@
 import pandas as pd
 
-from acore.utils import columns_to_drop, metadata_column, resolve_metadata
+from acore.utils import (
+    columns_to_drop,
+    metadata_column,
+    resolve_metadata,
+    use_sample_ids_as_index,
+)
 
 
-def _missingness_input(data, group, drop_cols):
+def _missingness_input(data, group, drop_cols, sample_id_col):
+    data = use_sample_ids_as_index(data, sample_id_col)
+    # the sample ID column is now the index, so there is nothing to drop for it
+    if drop_cols is not None:
+        drop_cols = [column for column in drop_cols if column != sample_id_col]
     labels = resolve_metadata(data, group, "group") if group is not None else None
     cols = columns_to_drop(
         data, ["sample"] if drop_cols is None else drop_cols, "drop_cols"
@@ -19,6 +28,7 @@ def extract_number_missing(
     min_valid: int,
     drop_cols: list[str] | None = None,
     group: str | pd.Series | None = "group",
+    sample_id_col: str | None = None,
 ) -> list[str]:
     """
     Counts how many valid values exist in each column and filters column labels with more
@@ -35,13 +45,17 @@ def extract_number_missing(
     :param list drop_cols: column labels to be dropped, such as the column holding the
                            sample IDs of a table read from a file. Default is
                            ['sample'] if None.
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is never counted as a
+                              feature. Default None: the sample IDs are the index.
     :return: List of column labels above the threshold.
 
     Example::
 
         result = extract_number_missing(data, min_valid=3, drop_cols=['sample'], group='group')
     """
-    features, labels = _missingness_input(data, group, drop_cols)
+    features, labels = _missingness_input(data, group, drop_cols, sample_id_col)
     if labels is None:
         groups = features.loc[:, features.notna().sum() >= min_valid]
     else:
@@ -58,6 +72,7 @@ def extract_percentage_missing(
     drop_cols: list[str] | None = None,
     group: str | pd.Series | None = "group",
     how: str = "all",
+    sample_id_col: str | None = None,
 ) -> list[str]:
     """
     Extracts ratio of missing/valid values in each column and filters column labels with
@@ -72,13 +87,17 @@ def extract_percentage_missing(
                       otherwise is calculated per unique group identifier.
     :param str how: define if labels with a higher percentage of missing values than the threshold
                     in any group ('any') or in all groups ('all') should be filtered
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is never counted as a
+                              feature. Default None: the sample IDs are the index.
     :return: List of column labels below the threshold.
 
     Example::
         result = extract_percentage_missing(data, missing_max=0.3,
                                             drop_cols=['sample'], group='group')
     """
-    features, labels = _missingness_input(data, group, drop_cols)
+    features, labels = _missingness_input(data, group, drop_cols, sample_id_col)
     if labels is None:
         groups = features.loc[:, features.isna().mean() <= missing_max].columns
     else:
