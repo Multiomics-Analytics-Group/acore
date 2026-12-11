@@ -37,6 +37,7 @@ __all__ = [
     "run_fisher",
     "run_gsea",
     "run_kolmogorov_smirnov",
+    "run_ssgsea",
     "run_site_regulation_enrichment",
     "run_up_down_regulation_enrichment",
 ]
