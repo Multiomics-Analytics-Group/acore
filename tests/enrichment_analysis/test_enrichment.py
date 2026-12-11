@@ -1053,3 +1053,29 @@ def test_run_enrichment_greater_keeps_foreground_cutoff():
 def test_run_enrichment_does_not_accept_other_alternatives(alternative):
     with pytest.raises(TypeError, match="alternative"):
         ea.run_enrichment(pd.DataFrame(), "fg", "bg", 2, 3, alternative=alternative)
+
+
+# run_fisher takes tables larger than 2x2, which scipy tests only two-sided
+def test_run_fisher_tests_a_table_larger_than_two_by_two():
+    # Given two groups counted in three categories
+    group1 = [1, 2, 3]
+    group2 = [4, 5, 0]
+
+    # When Fisher's exact test is run with the default alternative
+    statistic, pvalue = ea.run_fisher(group1, group2)
+
+    # Then the statistic is the probability of the observed table, and the p-value,
+    # which scipy estimates by random sampling, is close to the exact 21/143
+    assert statistic == pytest.approx(0.020979, abs=1e-6)
+    assert pvalue == pytest.approx(0.146853, abs=0.03)
+
+
+def test_run_fisher_refuses_a_one_sided_test_of_a_larger_table():
+    # Given a 2x3 table
+    group1 = [1, 2, 3]
+    group2 = [4, 5, 0]
+
+    # When a one-sided test is asked for
+    # Then the error says that only a 2x2 table can be tested one-sided
+    with pytest.raises(ValueError, match=r"alternative='less'.*2x2"):
+        ea.run_fisher(group1, group2, alternative="less")
