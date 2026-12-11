@@ -574,7 +574,7 @@ generated/statsmodels.stats.multitest.multipletests.html
 
 def run_ssgsea(
     data: pd.DataFrame,
-    annotation: str,
+    annotation: pd.DataFrame,
     set_index: list[str] | None = None,
     annotation_col: str = "annotation",
     identifier_col: str = "identifier",
@@ -592,8 +592,11 @@ def run_ssgsea(
 
     :param pd.DataFrame data: pandas.DataFrame with the quantified features
                               (i.e. subject x proteins)
-    :param str annotation: pandas.DataFrame with the annotation to be used in the
-                            enrichment (i.e. CKG pathway annotation file)
+    :param pd.DataFrame annotation: table with the annotation to be used in the
+                                    enrichment (i.e. CKG pathway annotation file), in
+                                    long format: one row per feature and term, with the
+                                    term in ``annotation_col`` and the feature in
+                                    ``identifier_col``.
     :param list[str] set_index: column/s to be used as index. Enrichment will be
         calculated for these values (i.e ["subject"] will return subjects x pathways
         matrix of enrichment scores)

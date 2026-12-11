@@ -19,6 +19,15 @@ from . import common
 logger = logging.getLogger(__name__)
 
 
+def _list_columns(columns: Iterable[str] | str | None) -> list[str]:
+    """Return column labels as a list, so they can be read more than once."""
+    if columns is None:
+        return []
+    if isinstance(columns, str):
+        return [columns]
+    return list(columns)
+
+
 def median_impute(
     X: pd.DataFrame,
     drop_cols: Iterable[str] | None = None,
@@ -100,7 +109,8 @@ def imputation_KNN(
                       single column for now. If present, it is returned as the first
                       column.
     :param list drop_cols: column labels to be dropped. Final dataframe should only
-                           have gene/protein/etc identifiers as columns.
+                           have gene/protein/etc identifiers as columns. Any iterable
+                           of labels, such as a list or a generator, is read once.
     :param float cutoff: minimum fraction of valid values required to impute
                          a each column.
     :param bool alone: if True removes all columns with any missing values after initial
@@ -116,8 +126,8 @@ def imputation_KNN(
     """
     df = data.copy()
 
-    if drop_cols is None:
-        drop_cols = []
+    # drop_cols is read once per column below, which would exhaust an iterator
+    drop_cols = _list_columns(drop_cols)
 
     # Prefer explicit numeric selection over deprecated/private pandas helpers
     df_numeric = df.select_dtypes(include="number").copy()
@@ -194,7 +204,9 @@ def imputation_mixed_norm_KNN(
                  columns (with additional columns 'group', 'sample' and 'subject').
     :param str group: column label containing group identifiers. If present, it is
                       returned as the first column.
-    :param list drop_cols: list of column labels to be set as dataframe index.
+    :param list drop_cols: list of column labels to be set as dataframe index. Any
+                           iterable of labels, such as a list or a generator, is read
+                           once.
     :param float shift: specifies the amount by which the distribution used for the
                         random numbers is shifted downwards. This is in units of the
                         standard deviation of the valid data.
@@ -213,8 +225,8 @@ def imputation_mixed_norm_KNN(
                     shift = 1.8, nstd = 0.3, group='group', cutoff=0.6
         )
     """
-    if isinstance(drop_cols, tuple):
-        drop_cols = list(drop_cols)
+    # drop_cols is passed to both imputation steps, which would exhaust an iterator
+    drop_cols = _list_columns(drop_cols)
 
     knn_df = imputation_KNN(
         data,
