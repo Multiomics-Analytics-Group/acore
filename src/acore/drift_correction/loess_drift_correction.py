@@ -39,7 +39,7 @@ def filter_features_by_qc(
     :raises ValueError:
         If `threshold` is not between 0 and 1.
 
-    **Example**
+    **Example**::
 
         import pandas as pd
         import numpy as np
@@ -84,6 +84,7 @@ def qc_rlsc_loess(
     smoothing span (alpha).
 
     This function:
+
     1. Tests multiple LOESS spans (alpha values).
     2. Fits LOESS to QC points for each candidate span.
     3. Performs LOOCV to compute prediction error for each span.
@@ -207,6 +208,7 @@ def run_loess_drift_correction(
     LOESS regression and spline interpolation.
 
     For each feature:
+
     1. Extract QC intensities and corresponding injection order.
     2. Optionally filter features based on QC completeness.
     3. Compute QC relative standard deviation (RSD).
