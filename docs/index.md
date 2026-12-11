@@ -1,7 +1,6 @@
 # Acore Documentation
 
 ```{include} ./sections_readme/home_page.md
-:caption: VueGen
 :relative-docs: docs
 :relative-images:
 :start-line: 0

@@ -1,4 +1,4 @@
-## Imputation
+# Imputation
 
 ```{toctree}
 :maxdepth: 1

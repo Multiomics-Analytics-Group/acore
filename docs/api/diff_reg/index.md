@@ -1,4 +1,4 @@
-## Differential regulation
+# Differential regulation
 
 ```{toctree}
 :maxdepth: 1
