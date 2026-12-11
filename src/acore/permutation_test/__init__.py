@@ -55,6 +55,8 @@ from acore.types.permutation_test import PermutationResult
 
 from .internal_functions import _check_degeneracy, _contingency_table, _permute
 
+__all__ = ["chi2_permutation", "indep_permutation", "paired_permutation"]
+
 warnings.simplefilter("always", UserWarning)
 
 STATS_PAIRED: list[str] = [ttest_rel.__name__, wilcoxon.__name__]
