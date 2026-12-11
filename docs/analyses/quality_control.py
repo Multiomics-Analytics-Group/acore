@@ -33,7 +33,7 @@
 
 
 # %% tags=["hide-output"]
-# %pip install acore "vuecore @ git+https://github.com/Multiomics-Analytics-Group/vuecore.git@add_qc_plots"
+# %pip install acore vuecore
 
 # %%
 from pathlib import Path
@@ -120,7 +120,7 @@ sample_review
 
 # %%
 colors = {"AAA": "#3565A3", "P": "#D17624", "QC": "#25816F", "Blank": "#777777"}
-fig = get_sample_qc_plot(sample_qc.sort_values("injection_order"), colors)
+fig = get_sample_qc_plot(sample_qc.sort_values("injection_order"), colors=colors)
 fig.show()
 
 # %% [markdown]

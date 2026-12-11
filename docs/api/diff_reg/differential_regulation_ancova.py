@@ -197,7 +197,7 @@ scatter_plot_adv
 
 # %%
 get_differential_regulation_plot(
-    data=ancova,
+    data=ancova.reset_index(),  # vuecore expects an 'identifier' column
 )
 
 # %%
