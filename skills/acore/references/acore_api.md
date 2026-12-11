@@ -8,11 +8,11 @@ capability from its submodule; `import acore` alone exposes nothing but `__versi
 
 **`acore.normalization`**
 
-- `normalize_data(data, method="median", normalize=None)` — method ∈ {`median`, `median_polish`,
+- `normalize_data(data, method="median", normalize=None, drop_cols=None)` — method ∈ {`median`, `median_polish`,
   `median_zero`, `quantile`, `linear`, `zscore`}. `normalize` is an axis (`"samples"` rows or
   `"features"` columns), not a column subset; it normalizes every numeric column, so pass only the
   feature columns.
-- `normalize_data_per_group(data, group, method="median", normalize=None)`
+- `normalize_data_per_group(data, group, method="median", normalize=None, drop_cols=None)`
 - strategies (`acore.normalization.strategies`): `median_normalization`, `median_zero_normalization`,
   `zscore_normalization`, `median_polish_normalization`, `quantile_normalization`, `linear_normalization`.
 
@@ -24,7 +24,7 @@ capability from its submodule; `import acore` alone exposes nothing but `__versi
 
 **`acore.batch_correction`**
 
-- `combat_batch_correction(data, batch_col)` — ComBat via inmoose.
+- `combat_batch_correction(data, batch_col, drop_cols=None)` — ComBat via inmoose.
 
 ## Differential regulation / expression — `acore.differential_regulation`
 
@@ -80,9 +80,9 @@ you want main effects and the interaction.
 
 ## Correlation — `acore.correlation_analysis`
 
-- `run_correlation(df, alpha=0.05, subject=None, group="group", method="pearson", correction="fdr_bh", numeric_only=True, dropna=True)`
-- `run_multi_correlation(...)`, `run_rm_correlation(df, alpha=0.05, subject="subject", correction="fdr_bh")`,
-  `run_efficient_correlation(data, method="pearson")`, `calculate_correlations(x, y, method="pearson")`
+- `run_correlation(df, alpha=0.05, subject=None, group="group", method="pearson", correction="fdr_bh", numeric_only=True, dropna=True, drop_cols=None)`
+- `run_multi_correlation(...)`, `run_rm_correlation(df, alpha=0.05, subject="subject", correction="fdr_bh", drop_cols=None)`,
+  `run_efficient_correlation(data, method="pearson", drop_cols=None)`, `calculate_correlations(x, y, method="pearson")`
 
 ## Other domains
 
