@@ -7,6 +7,38 @@ from acore.utils import check_columns_in_data, columns_to_drop
 
 
 def get_histogram_series(s: pd.Series, bins: np.ndarray) -> pd.Series:
+    """
+    Count the values of a Series in each bin of a histogram.
+
+    The counts come from :func:`numpy.histogram`, so the last bin includes its right
+    edge and the other bins do not. Use it to tabulate the histograms of several
+    features with the same bins, e.g. by concatenating the Series of each column.
+
+    Parameters
+    ----------
+    s : pandas.Series
+        Values of one feature. Missing values are not counted in any bin.
+    bins : numpy.ndarray
+        Bin edges, in increasing order; ``n`` edges give ``n - 1`` bins. An int is
+        also accepted and gives that many equal-width bins over the range of ``s``;
+        it fails with ``ValueError`` if ``s`` has missing values.
+
+    Returns
+    -------
+    pandas.Series
+        Number of values in each bin, with a three-level MultiIndex. Note that the
+        level names are shifted against their values: the level ``bin_number`` holds
+        the left bin edges, ``bin_start`` the right bin edges and ``bin_end`` the bin
+        number, counted from 0.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pandas as pd
+    >>> s = pd.Series([1.0, 2.0, 2.5, 4.0])
+    >>> get_histogram_series(s, bins=np.array([0.0, 2.0, 4.0])).tolist()
+    [1, 3]
+    """
     hist_data, bin_edges = np.histogram(s, bins=bins)
     ret = pd.Series(
         hist_data,
