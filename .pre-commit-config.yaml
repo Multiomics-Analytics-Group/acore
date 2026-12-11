@@ -1,4 +1,4 @@
-# Mirrors the checks in .github/workflows/cicd.yml (ruff lint + format).
+# Mirrors the checks in .github/workflows/cicd.yml (ruff lint + format, notebook outputs).
 # Setup once per clone: pip install pre-commit && pre-commit install
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -8,3 +8,12 @@ repos:
         files: ^src/
         args: [--fix]
       - id: ruff-format
+  # Strip notebook outputs; the docs build (myst-nb, nb_execution_mode="auto") re-executes
+  # them. Keep outputs of notebooks excluded from docs execution (nb_execution_excludepatterns
+  # in docs/conf.py), as their committed outputs are what the docs show.
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
+    hooks:
+      - id: nbstripout
+        args: [--keep-id] # do not renumber cell ids (avoids churn with jupytext/editors)
+        exclude: ^docs/example_data/(Download_PRIDE_data|ovarian_cancer)\.ipynb$

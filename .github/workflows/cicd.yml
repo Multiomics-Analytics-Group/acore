@@ -27,6 +27,20 @@ jobs:
       - name: Check formatting with ruff
         run: |
           ruff format --check .
+  notebooks-stripped:
+    name: Check notebook outputs are stripped
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pre-commit
+        run: |
+          pip install pre-commit
+      - name: Strip notebook outputs (exclusions in .pre-commit-config.yaml)
+        run: |
+          pre-commit run nbstripout --all-files --show-diff-on-failure
   test:
     runs-on: ubuntu-latest
     strategy:
