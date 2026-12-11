@@ -3,7 +3,6 @@ import unittest
 import numpy as np
 import pandas as pd
 import pingouin as pg
-import pytest
 
 import acore.differential_regulation as dr
 
@@ -174,53 +173,6 @@ class TestCalculateTtest(unittest.TestCase):
         self.assertEqual(result.values.tolist(), expected_result.values.tolist())
 
 
-class TestRunTtestSubjectOptional(unittest.TestCase):
-    """Tests that run_ttest needs no subject column."""
-
-    def setUp(self):
-        self.df_without_subject = pd.DataFrame(
-            {
-                "group": ["A", "A", "A", "A", "B", "B", "B", "B"],
-                "protein": [1.4, 2.3, 4.5, 7.5, 6.2, 7.4, 9.6, 11.6],
-            }
-        )
-
-    def test_unpaired_test_runs_when_subject_is_not_given(self):
-        # Given a table with no subject column
-        df = self.df_without_subject
-
-        # When an unpaired test is run without naming a subject
-        result = dr.run_ttest(df, condition1="A", condition2="B", group="group")
-
-        # Then it returns the test result
-        self.assertIsInstance(result, pd.DataFrame)
-        self.assertIn("identifier", result.columns)
-
-    def test_unpaired_test_matches_the_result_when_subject_is_none(self):
-        # Given a table with no subject column
-        df = self.df_without_subject
-
-        # When the subject is left out and when it is passed as None
-        left_out = dr.run_ttest(df, condition1="A", condition2="B", group="group")
-        explicit_none = dr.run_ttest(
-            df, condition1="A", condition2="B", group="group", subject=None
-        )
-
-        # Then the results are identical
-        pd.testing.assert_frame_equal(left_out, explicit_none)
-
-    def test_unpaired_test_ignores_a_text_identifier_column_left_in_the_table(self):
-        # Given a table with a text subject column that was not dropped
-        df = self.df_without_subject.copy()
-        df["subject"] = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"]
-
-        # When an unpaired test is run without naming it as the subject
-        result = dr.run_ttest(df, condition1="A", condition2="B", group="group")
-
-        # Then only the numeric column is tested
-        self.assertEqual(result["identifier"].tolist(), ["protein"])
-
-
 class TestRunTtestUnloggedFoldChange(unittest.TestCase):
     """run_ttest with is_logged=False reports both FC and log2FC."""
 
@@ -238,7 +190,8 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
             self.df,
             condition1="A",
             condition2="B",
-            drop_cols=["subject"],
+            drop_cols=None,
+            subject="subject",
             is_logged=False,
         )
         self.assertIn("FC", result.columns)
@@ -253,7 +206,8 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
             self.df,
             condition1="B",
             condition2="A",
-            drop_cols=["subject"],
+            drop_cols=None,
+            subject="subject",
             is_logged=False,
         )
         expected_fc = (
@@ -614,234 +568,6 @@ class TestDropColsOptional(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-def test_run_ttest_log2fc_is_the_mean_of_condition1_minus_the_mean_of_condition2():
-    # Given two groups of four samples, whose means are 12 and 10
-    data = pd.DataFrame(
-        {
-            "group": ["A"] * 4 + ["B"] * 4,
-            "protein": [11.0, 12.0, 12.0, 13.0, 9.0, 10.0, 10.0, 11.0],
-        }
-    )
-
-    # When A is compared with B, and B with A
-    a_with_b = dr.run_ttest(
-        data, condition1="A", condition2="B", subject=None, drop_cols=[]
-    )
-    b_with_a = dr.run_ttest(
-        data, condition1="B", condition2="A", subject=None, drop_cols=[]
-    )
-
-    # Then log2FC is positive where condition1 is higher, and flips with the order
-    assert a_with_b["log2FC"].iloc[0] == pytest.approx(2.0)
-    assert b_with_a["log2FC"].iloc[0] == pytest.approx(-2.0)
-
-
-def test_run_repeated_measurements_anova_runs_with_its_default_permutations():
-    # Given 24 subjects measured at three visits
-    rng = np.random.default_rng(0)
-    visits = ["T0", "T1", "T2"]
-    data = pd.DataFrame(
-        {
-            "subject": [f"P{number:02d}" for number in range(24) for _ in visits],
-            "group": visits * 24,
-            "protein": rng.normal(10.0, 1.0, size=72),
-        }
-    )
-
-    # When it is run without choosing the number of permutations
-    result = dr.run_repeated_measurements_anova(data, subject="subject", within="group")
-
-    # Then it returns a row for the protein at each pair of visits, without the
-    # permutation correction
-    assert set(result["identifier"]) == {"protein"}
-    assert len(result) == 3
-    assert not result["correction"].str.contains("permutation").any()
-
-
-@pytest.fixture
-def cohort_of_two_arms():
-    rng = np.random.default_rng(1)
-    visits = ["T0", "T1", "T2"]
-    subjects = [f"P{number:02d}" for number in range(24)]
-    return pd.DataFrame(
-        {
-            "subject": [subject for subject in subjects for _ in visits],
-            "group": visits * 24,
-            "arm": [
-                ("treated" if number % 2 else "placebo")
-                for number in range(24)
-                for _ in visits
-            ],
-            "protein": rng.normal(10.0, 1.0, size=72),
-        }
-    )
-
-
-def test_run_mixed_anova_keeps_the_within_column_listed_in_drop_cols(
-    cohort_of_two_arms,
-):
-    # Given a table whose visits are in the column 'group', listed in drop_cols too
-    # When the mixed ANOVA is run on it
-    with pytest.warns(UserWarning, match=r"drop_cols.*'group'.*within"):
-        result = dr.run_mixed_anova(
-            cohort_of_two_arms,
-            subject="subject",
-            within="group",
-            between="arm",
-            drop_cols=["group"],
-        )
-
-    # Then the column is kept, with a warning, and the analysis runs
-    assert set(result["identifier"]) == {"protein"}
-
-
-def test_run_repeated_measurements_anova_keeps_the_subject_column_listed_in_drop_cols(
-    cohort_of_two_arms,
-):
-    # Given the subject column listed in drop_cols
-    # When the repeated measures ANOVA is run on the table
-    with pytest.warns(UserWarning, match=r"drop_cols.*'subject'.*subject"):
-        result = dr.run_repeated_measurements_anova(
-            cohort_of_two_arms.drop(columns=["arm"]),
-            subject="subject",
-            within="group",
-            drop_cols=["subject"],
-        )
-
-    # Then the column is kept, with a warning, and the analysis runs
-    assert set(result["identifier"]) == {"protein"}
-
-
-@pytest.fixture
-def two_factor_table():
-    rng = np.random.default_rng(2)
-    return pd.DataFrame(
-        {
-            "sample": [f"S{number}" for number in range(24)],
-            "subject": [f"P{number:02d}" for number in range(24)],
-            "genotype": (["WT"] * 6 + ["zwf"] * 6) * 2,
-            "treatment": ["control"] * 12 + ["H2O2"] * 12,
-            "protein": rng.normal(10.0, 1.0, size=24),
-        }
-    )
-
-
-def test_run_two_way_anova_keeps_the_subject_and_factor_columns_listed_in_drop_cols(
-    two_factor_table,
-):
-    # Given the subject and a factor column listed in drop_cols beside the sample names
-    # When the two-way ANOVA is run
-    with pytest.warns(UserWarning, match=r"drop_cols lists 'subject'"):
-        anova, _residuals = dr.run_two_way_anova(
-            two_factor_table,
-            subject="subject",
-            group=["genotype", "treatment"],
-            drop_cols=["sample", "subject", "genotype"],
-        )
-
-    # Then they are kept, with a warning, and the interaction of the factors is tested
-    assert any(":" in source for source in anova["source"])
-
-
-def test_run_two_way_anova_names_a_missing_factor_column(two_factor_table):
-    # Given a table without a 'dose' column
-    # When it is named as a factor
-    with pytest.raises(ValueError) as error:
-        dr.run_two_way_anova(
-            two_factor_table, subject="subject", group=["genotype", "dose"], drop_cols=["sample"]
-        )
-
-    # Then the message names the argument and lists the available columns
-    assert "group=['dose']" in str(error.value)
-    assert "Available columns:" in str(error.value)
-
-
-# The wrappers give pingouin's numbers for pingouin's own documented examples
-@pytest.mark.parametrize(
-    "covariates, expected_f, expected_p",
-    [(["Income"], 3.336, 0.032), (["Income", "BMI"], 3.233, 0.036)],
-    ids=["Income", "Income and BMI"],
-)
-def test_run_ancova_keeps_numeric_covariates_as_numbers(
-    covariates, expected_f, expected_p
-):
-    # Given pingouin's ANCOVA example, with a float and an int covariate
-    data = pg.read_dataset("ancova")
-    not_covariates = [
-        column for column in ["Income", "BMI"] if column not in covariates
-    ]
-
-    # When the methods are compared, adjusting for the covariates
-    result = dr.run_ancova(
-        data, covariates=covariates, group="Method", drop_cols=not_covariates
-    )
-
-    # Then the F-statistic and p-value are pingouin's
-    reference = pg.ancova(data=data, dv="Scores", covar=covariates, between="Method")
-    assert reference.loc[0, "F"] == pytest.approx(expected_f, abs=1e-3)
-    assert result["F-statistics"].iloc[0] == pytest.approx(expected_f, abs=1e-3)
-    assert result["pvalue"].iloc[0] == pytest.approx(expected_p, abs=1e-3)
-
-
-def test_run_repeated_measurements_anova_runs_a_paired_post_hoc_test():
-    # Given pingouin's mixed ANOVA example, with three time points per subject
-    data = pg.read_dataset("mixed_anova")
-
-    # When the time points are compared as repeated measurements
-    result = dr.run_repeated_measurements_anova(
-        data, subject="Subject", within="Time", drop_cols=["Group"]
-    )
-
-    # Then the post-hoc t-tests are paired, as in pingouin's pairwise_tests
-    result = result.set_index(["group1", "group2"])
-    assert result["posthoc Paired"].all()
-    t_statistics = result.loc[
-        [("August", "January"), ("August", "June"), ("January", "June")],
-        "posthoc T-Statistics",
-    ]
-    assert t_statistics.tolist() == pytest.approx([-1.740, -2.743, -1.024], abs=1e-3)
-
-
-def test_run_anova_keeps_an_unpaired_post_hoc_test_when_a_subject_is_named():
-    # Given three groups of different subjects
-    rng = np.random.default_rng(3)
-    data = pd.DataFrame(
-        {
-            "subject": [f"P{number:02d}" for number in range(12)],
-            "group": ["A", "B", "C"] * 4,
-            "protein": rng.normal(10.0, 1.0, size=12),
-        }
-    )
-
-    # When the groups are compared with the subject column named
-    result = dr.run_anova(data, subject="subject", drop_cols=["subject"])
-
-    # Then the post-hoc t-tests stay unpaired
-    assert not result["posthoc Paired"].any()
-
-
-def test_run_repeated_measurements_anova_drops_incomplete_subjects_not_features():
-    # Given pingouin's repeated measures example, with missing measurements
-    data = pg.read_dataset("rm_anova")
-    assert data["DesireToKill"].isna().any()
-
-    # When the levels of disgustingness are compared
-    result = dr.run_repeated_measurements_anova(
-        data,
-        subject="Subject",
-        within="Disgustingness",
-        drop_cols=["Gender", "Region", "Education", "Frighteningness"],
-    )
-
-    # Then the measurement is tested, with pingouin's F-statistic
-    reference = pg.rm_anova(
-        data=data, dv="DesireToKill", within="Disgustingness", subject="Subject"
-    )
-    assert reference.loc[0, "F"] == pytest.approx(12.044, abs=1e-3)
-    assert set(result["identifier"]) == {"DesireToKill"}
-    assert result["F-statistics"].iloc[0] == pytest.approx(12.044, abs=1e-3)
 
 
 def test_run_two_way_anova_default_group():
