@@ -26,6 +26,7 @@ api/preprocessing/index.md
 api/imputation/index.md
 api/diff_reg/index.md
 api/enrichment_analysis.ipynb
+api/network_analysis/index.md
 api/testing/index.md
 ```
 
@@ -58,6 +59,7 @@ method_discussions/index_enrichment
 example_data/overview.md
 example_data/index_proteomics.md
 example_data/index_metabolomics.md
+example_data/index_multiomics.md
 ```
 
 ```{toctree}

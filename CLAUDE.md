@@ -58,6 +58,12 @@ tested by `.github/workflows/api_notebooks.yml`.
   `docs/analyses` hold executable example notebooks, `docs/sections_readme` and
   `split_readme.py` derive docs pages from the README.
 
+## Docs hints
+
+- use for imports module level assignments. So rather write `import acore.normalization`
+  than `from acore.normalization import normalize_data` to use `normalize_data` in the
+  notebook.
+
 ## Conventions
 
 - Commit messages in this repo use gitmoji prefixes (e.g. `:art: format`, `:wrench:`,
