@@ -177,9 +177,17 @@ def run_multi_correlation(
     return correlation
 
 
+class RepeatedMeasuresCorrelation(NamedTuple):
+    feature_a: str
+    feature_b: str
+    correlation: float
+    pvalue: float
+    dof: float
+
+
 def calculate_rm_correlation(
     df: pd.DataFrame, x: str, y: str, subject: str
-) -> tuple[str, str, float, float, float]:
+) -> RepeatedMeasuresCorrelation:
     """
     Computes correlation and p-values between two columns a and b in df with
     repeated measures (rm).
@@ -188,7 +196,8 @@ def calculate_rm_correlation(
     :param str x: feature a name.
     :param str y: feature b name.
     :param subject: column name containing the covariate variable.
-    :return: Tuple with values for: feature a, feature b, correlation, p-value and degrees of freedom.
+    :return: Named tuple with the fields ``feature_a``, ``feature_b``,
+        ``correlation``, ``pvalue`` and ``dof`` (degrees of freedom).
 
     Example::
 
@@ -196,12 +205,12 @@ def calculate_rm_correlation(
     """
     result = pg.rm_corr(data=df, x=x, y=y, subject=subject)
 
-    return (
-        x,
-        y,
-        result["r"].values[0],
-        result["pval"].values[0],
-        result["dof"].values[0],
+    return RepeatedMeasuresCorrelation(
+        feature_a=x,
+        feature_b=y,
+        correlation=result["r"].values[0],
+        pvalue=result["pval"].values[0],
+        dof=result["dof"].values[0],
     )
 
 

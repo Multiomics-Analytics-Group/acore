@@ -3,6 +3,7 @@ Functions for metabolomics drift correction.
 """
 
 import logging
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -10,6 +11,11 @@ from scipy.interpolate import CubicSpline
 from statsmodels.nonparametric.smoothers_lowess import lowess
 
 logger = logging.getLogger(__name__)
+
+
+class LoessDriftCurve(NamedTuple):
+    drift_curve: np.ndarray
+    best_alpha: float
 
 
 def filter_features_by_qc(
@@ -77,7 +83,7 @@ def qc_rlsc_loess(
     always_use_default: bool = False,
     default: float = 0.75,
     alpha_candidates: list[float] | np.ndarray | None = None,
-) -> tuple[np.ndarray, float]:
+) -> LoessDriftCurve:
     """
     Estimate a QC-based drift curve using LOESS smoothing with
     leave-one-out cross-validation (LOOCV) to select the optimal
@@ -118,6 +124,8 @@ def qc_rlsc_loess(
         are clamped to the nearest in-range LOESS value.
     best_alpha : float
         The alpha value producing the lowest LOOCV error.
+
+    Both values are the fields of the returned ``LoessDriftCurve`` named tuple.
 
     Notes
     -----
@@ -190,7 +198,7 @@ def qc_rlsc_loess(
     drift_curve[x_all > x_max] = loess_fit_sorted[-1]
     drift_curve = np.clip(drift_curve, a_min=1e-6, a_max=None)  # Ensure no negatives
 
-    return drift_curve, best_alpha
+    return LoessDriftCurve(drift_curve=drift_curve, best_alpha=best_alpha)
 
 
 def run_loess_drift_correction(
