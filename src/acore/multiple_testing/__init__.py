@@ -101,9 +101,9 @@ def apply_pvalue_permutation_fdrcorrection(
     df: pd.DataFrame,
     observed_pvalues: pd.Series,
     group: str,
-    alpha=0.05,
-    permutations=50,
-):
+    alpha: float = 0.05,
+    permutations: int = 50,
+) -> pd.DataFrame:
     """
     This function applies multiple hypothesis testing correction using a
     permutation-based false discovery rate approach.
@@ -160,7 +160,9 @@ def apply_pvalue_permutation_fdrcorrection(
     return qvalues
 
 
-def calculate_anova(df: pd.DataFrame, column: str, group: str = "group"):
+def calculate_anova(
+    df: pd.DataFrame, column: str, group: str = "group"
+) -> tuple[str, float, float, float, float]:
     """
     Calculates one-way ANOVA using pingouin.
 
@@ -272,14 +274,14 @@ def compute_efdr(
     return rejected, efdr
 
 
-def get_max_permutations(df, group="group"):
+def get_max_permutations(df: pd.DataFrame, group: str = "group") -> float:
     """
     Get maximum number of permutations according to number of samples.
 
     :param df: pandas dataframe with samples as rows and protein identifiers as columns
     :param str group: column with group identifiers
     :return: Maximum number of permutations.
-    :rtype: int
+    :rtype: float
     """
     num_groups = len(list(df.index))
     num_per_group = df.groupby(group).size().tolist()

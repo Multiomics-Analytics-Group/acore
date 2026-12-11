@@ -40,6 +40,7 @@ observed).
 
 import warnings
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 from scipy.stats import (
@@ -54,6 +55,8 @@ from acore.types.permutation_test import PermutationResult
 
 from .internal_functions import _check_degeneracy, _contingency_table, _permute
 
+__all__ = ["chi2_permutation", "indep_permutation", "paired_permutation"]
+
 warnings.simplefilter("always", UserWarning)
 
 STATS_PAIRED: list[str] = [ttest_rel.__name__, wilcoxon.__name__]
@@ -64,8 +67,8 @@ def paired_permutation(
     cond2: np.ndarray,
     metric: str | Callable = "t-statistic",
     n_permutations: int = 10000,
-    rng: np.random.Generator = None,
-    **kwargs,
+    rng: np.random.Generator | None = None,
+    **kwargs: Any,
 ) -> dict:
     """
     Perform a permutation test for paired samples.
@@ -187,9 +190,9 @@ def paired_permutation(
 
 
 def chi2_permutation(
-    *groups,
+    *groups: np.ndarray,
     n_permutations: int = 10000,
-    rng: np.random.Generator = None,
+    rng: np.random.Generator | None = None,
 ) -> dict:
     """
     Perform a permutation test for categorical data using the chi-squared statistic.
@@ -249,8 +252,8 @@ def indep_permutation(
     group2: np.ndarray,
     metric: str | Callable = "t-statistic",
     n_permutations: int = 10000,
-    rng: np.random.Generator = None,
-    **kwargs,
+    rng: np.random.Generator | None = None,
+    **kwargs: Any,
 ) -> dict:
     """
     Perform a permutation test for independent samples.

@@ -1,5 +1,5 @@
 import itertools
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -22,7 +22,7 @@ class CorrelationCoefficient(NamedTuple):
         )
 
 
-def corr_lower_triangle(df: pd.DataFrame, **kwargs) -> pd.DataFrame:
+def corr_lower_triangle(df: pd.DataFrame, **kwargs: Any) -> pd.DataFrame:
     """Compute the correlation matrix, returning only unique values (lower triangle).
     Passes kwargs to [pandas.DataFrame.corr](pandas.DataFrame.corr) method.
     """
@@ -126,14 +126,14 @@ def run_correlation(
 
 
 def run_multi_correlation(
-    df_dict,
-    alpha=0.05,
-    subject="subject",
-    on=None,
-    group="group",
-    method="pearson",
-    correction="fdr_bh",
-):
+    df_dict: dict[str, pd.DataFrame],
+    alpha: float = 0.05,
+    subject: str = "subject",
+    on: list[str] | None = None,
+    group: str = "group",
+    method: str = "pearson",
+    correction: str = "fdr_bh",
+) -> pd.DataFrame | None:
     """
     This function merges all input dataframes and calculates pairwise correlations for all columns.
 
@@ -157,13 +157,13 @@ def run_multi_correlation(
         on = ["subject", "biological_sample"]
     multidf = pd.DataFrame()
     correlation = None
-    for dtype in df_dict:
+    for dtype_df in df_dict.values():
         if multidf.empty:
-            if isinstance(df_dict[dtype], pd.DataFrame):
-                multidf = df_dict[dtype]
+            if isinstance(dtype_df, pd.DataFrame):
+                multidf = dtype_df
         else:
-            if isinstance(df_dict[dtype], pd.DataFrame):
-                multidf = pd.merge(multidf, df_dict[dtype], how="inner", on=on)
+            if isinstance(dtype_df, pd.DataFrame):
+                multidf = pd.merge(multidf, dtype_df, how="inner", on=on)
     if not multidf.empty:
         correlation = run_correlation(
             multidf,
@@ -177,7 +177,17 @@ def run_multi_correlation(
     return correlation
 
 
-def calculate_rm_correlation(df: pd.DataFrame, x: str, y: str, subject: str):
+class RepeatedMeasuresCorrelation(NamedTuple):
+    feature_a: str
+    feature_b: str
+    correlation: float
+    pvalue: float
+    dof: float
+
+
+def calculate_rm_correlation(
+    df: pd.DataFrame, x: str, y: str, subject: str
+) -> RepeatedMeasuresCorrelation:
     """
     Computes correlation and p-values between two columns a and b in df with
     repeated measures (rm).
@@ -186,7 +196,8 @@ def calculate_rm_correlation(df: pd.DataFrame, x: str, y: str, subject: str):
     :param str x: feature a name.
     :param str y: feature b name.
     :param subject: column name containing the covariate variable.
-    :return: Tuple with values for: feature a, feature b, correlation, p-value and degrees of freedom.
+    :return: Named tuple with the fields ``feature_a``, ``feature_b``,
+        ``correlation``, ``pvalue`` and ``dof`` (degrees of freedom).
 
     Example::
 
@@ -194,16 +205,21 @@ def calculate_rm_correlation(df: pd.DataFrame, x: str, y: str, subject: str):
     """
     result = pg.rm_corr(data=df, x=x, y=y, subject=subject)
 
-    return (
-        x,
-        y,
-        result["r"].values[0],
-        result["pval"].values[0],
-        result["dof"].values[0],
+    return RepeatedMeasuresCorrelation(
+        feature_a=x,
+        feature_b=y,
+        correlation=result["r"].values[0],
+        pvalue=result["pval"].values[0],
+        dof=result["dof"].values[0],
     )
 
 
-def run_rm_correlation(df, alpha=0.05, subject="subject", correction="fdr_bh"):
+def run_rm_correlation(
+    df: pd.DataFrame,
+    alpha: float = 0.05,
+    subject: str = "subject",
+    correction: str = "fdr_bh",
+) -> pd.DataFrame:
     """
     Computes pairwise repeated measurements correlations for all columns in dataframe,
     and returns results as an edge list with 'weight' as correlation score,
@@ -277,7 +293,7 @@ def calculate_pvalue_correlation_old(r: pd.DataFrame, n_obs: int) -> pd.DataFram
     return p
 
 
-def calculate_pvalue_correlation(r, n_obs):
+def calculate_pvalue_correlation(r: np.ndarray, n_obs: int) -> np.ndarray:
     """Calculate p-values for Pearson correlation using a all values from the
     correlation matrix.
 
@@ -287,7 +303,7 @@ def calculate_pvalue_correlation(r, n_obs):
 
     Parameters
     ----------
-    r : pd.DataFrame
+    r : np.ndarray
         Correlation matrix.
     n_obs : int
         Number of observations used to calculate the correlation matrix (assumes no
@@ -295,7 +311,7 @@ def calculate_pvalue_correlation(r, n_obs):
 
     Returns
     -------
-    pd.DataFrame
+    np.ndarray
         p-value matrix assuming fixed number of observations.
     """
     upper_idx = np.triu_indices_from(r, k=1)

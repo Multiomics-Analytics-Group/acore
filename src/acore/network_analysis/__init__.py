@@ -1,4 +1,4 @@
-from collections.abc import MutableMapping
+from collections.abc import Hashable, MutableMapping
 from typing import Any
 
 try:
@@ -31,7 +31,9 @@ __all__ = [
 ]
 
 
-def get_network_communities(graph: nx.Graph, args: MutableMapping[str, Any]):
+def get_network_communities(
+    graph: nx.Graph, args: MutableMapping[str, Any]
+) -> dict[Hashable, int]:
     """
     Finds communities in a graph using different methods. For more information on the methods visit:
 
@@ -77,7 +79,7 @@ def get_network_communities(graph: nx.Graph, args: MutableMapping[str, Any]):
     return communities
 
 
-def most_central_edge(G: nx.Graph):
+def most_central_edge(G: nx.Graph) -> Hashable:
     """
     Compute the eigenvector centrality for the graph G, and finds the highest value.
 
@@ -94,7 +96,7 @@ def get_louvain_partitions(
     weight: str | None,
     *,
     random_state: int | RandomState | None = None,
-):
+) -> dict[Hashable, int]:
     """
     Computes the partition of the graph nodes which maximises the modularity (or try..)
     using the Louvain heuristices. For more information visit

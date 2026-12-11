@@ -61,7 +61,7 @@ def run_diff_analysis(
     df: pd.DataFrame,
     boolean_array: pd.Series,
     event_names: tuple[str, str] = ("1", "0"),
-    ttest_vars=("alternative", "p-val", "cohen-d"),
+    ttest_vars: tuple[str, ...] = ("alternative", "p-val", "cohen-d"),
     *,
     drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
