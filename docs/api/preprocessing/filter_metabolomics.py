@@ -57,7 +57,7 @@ def plot_tic(
 
 
 # %% [markdown]
-# #### Data preparation
+# ## Data preparation
 # Load in your data. The example data set can be found in
 # `example_data/DidacMauricio_hilic`.
 
@@ -128,7 +128,7 @@ s_groups.loc[blanks] = "blanks"
 # Now we are ready to filter our data.
 
 # %% [markdown]
-# ### Filtering by missingness: 80%-rule
+# ## Filtering by missingness: 80%-rule
 #
 # The 80%-rule filters out features with too much missingness from our data. More
 # specifically, if for a feature, more than 20% of the data is missing across all sample
@@ -252,7 +252,7 @@ counts = s_groups.value_counts()
 
 
 # %% [markdown]
-# ### Filtering by Coefficient of Variation (CV)
+# ## Filtering by Coefficient of Variation (CV)
 
 # %% [markdown]
 # In this method, we are taking into account the quality control (QC) samples.
@@ -277,7 +277,7 @@ print(
 print(f"Difference: {data.shape[1] - data_cv.shape[1]} features removed.")
 
 # %% [markdown]
-# ### Filtering with the blanks control: Removing background noise and carryover
+# ## Filtering with the blanks control: Removing background noise and carryover
 #
 # This method removes features that have too high intensities in the blanks control,
 # measured by the ratio of the mean intensity in blanks to the mean intensity in
