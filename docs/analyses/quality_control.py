@@ -33,7 +33,7 @@
 
 
 # %% tags=["hide-output"]
-# %pip install acore "vuecore @ git+https://github.com/Multiomics-Analytics-Group/vuecore.git@add_qc_plots"
+# %pip install acore vuecore
 
 # %%
 from pathlib import Path
