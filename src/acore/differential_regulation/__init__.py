@@ -98,6 +98,7 @@ def run_anova(
     correction: str = "fdr_bh",
     is_logged: bool = True,
     non_par: bool = False,
+    sample_id_col: str | None = None,
 ) -> DataFrame[AnovaSchema] | DataFrame[AnovaSchemaMultiGroup]:
     """
     Compares two or more groups for each protein (t-test for two, one-way ANOVA for more).
@@ -134,6 +135,11 @@ def run_anova(
                          and non-parametric test Mann Whitney U test if not passed. Only
                          used for two groups; ignored (with a warning) for more than two
                          groups.
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is never tested as a
+                              protein and need not be listed in ``drop_cols``. Default
+                              None: the sample IDs are the index.
     :return: DataFrame adhering to AnovaSchema or AnovaSchemaMultiGroup. For more than
              two groups, ``posthoc comparison`` labels each pair as ``group1~~group2``.
     :rtype: DataFrame[AnovaSchema] | DataFrame[AnovaSchemaMultiGroup]
@@ -154,7 +160,9 @@ def run_anova(
                            drop_cols=['sample', 'subject', 'group', 'age']
                 )
     """
-    drop_cols = drop_cols or []
+    df = acore.utils.use_sample_ids_as_index(df, sample_id_col)
+    # the sample ID column is now the index, so there is nothing to drop for it
+    drop_cols = [column for column in drop_cols or [] if column != sample_id_col]
     acore.utils.check_columns_in_data(df, group=group, subject=subject)
     drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
     res = pd.DataFrame()

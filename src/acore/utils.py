@@ -66,6 +66,55 @@ def check_columns_in_data(data: pd.DataFrame, **parameters: Any) -> None:
         )
 
 
+def use_sample_ids_as_index(
+    data: pd.DataFrame, sample_id_col: Hashable | None
+) -> pd.DataFrame:
+    """
+    Return the table with the sample IDs as its row index.
+
+    A table read from a file, such as a CSV, has its sample IDs in a column, while
+    the analysis functions look samples up by the row index and treat every other
+    column as a feature. Naming that column moves it into the index.
+
+    :param data: DataFrame with samples as rows.
+    :param sample_id_col: name of the column that holds the sample IDs, or None when
+                          the sample IDs already are the index.
+    :return: ``data`` itself if ``sample_id_col`` is None, otherwise a copy indexed
+             by that column.
+    :raises ValueError: if ``sample_id_col`` is not a column of ``data``.
+    """
+    if sample_id_col is None:
+        return data
+    check_columns_in_data(data, sample_id_col=sample_id_col)
+    return data.set_index(sample_id_col)
+
+
+def restore_sample_id_column(
+    result: pd.DataFrame, data: pd.DataFrame, sample_id_col: Hashable | None
+) -> pd.DataFrame:
+    """
+    Give a table filtered by :func:`use_sample_ids_as_index` the layout of ``data``.
+
+    The sample ID column goes back to where it was in ``data``, among the columns
+    that are kept, and the rows get the index of ``data`` again.
+
+    :param result: table indexed by the sample IDs, with the rows of ``data`` in
+                   the same order and a subset of its other columns.
+    :param data: the table as it was passed in.
+    :param sample_id_col: name of the sample ID column, or None when the sample IDs
+                          were the index all along.
+    :return: ``result`` itself if ``sample_id_col`` is None, otherwise ``result``
+             with the sample ID column restored.
+    """
+    if sample_id_col is None:
+        return result
+    restored = result.reset_index()
+    kept_columns = set(restored.columns)
+    restored = restored[[column for column in data.columns if column in kept_columns]]
+    restored.index = data.index
+    return restored
+
+
 def columns_to_drop(
     data: pd.DataFrame,
     columns: Iterable | None,

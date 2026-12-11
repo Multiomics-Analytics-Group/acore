@@ -1,5 +1,6 @@
 import pandas as pd
 
+from acore import utils
 from acore.utils import check_columns_in_data, columns_to_drop
 
 
@@ -8,6 +9,7 @@ def extract_number_missing(
     min_valid: int,
     drop_cols: list[str] | None = None,
     group: str | None = "group",
+    sample_id_col: str | None = None,
 ) -> list[str]:
     """
     Counts how many valid values exist in each column and filters column labels with more
@@ -22,6 +24,10 @@ def extract_number_missing(
                           this many valid values in at least one group (in all samples
                           if ``group`` is None).
     :param list drop_cols: column labels to be dropped. Default is ['sample'] if None.
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is never counted as a
+                              feature. Default None: the sample IDs are the index.
     :return: List of column labels above the threshold.
 
     Example::
@@ -30,6 +36,9 @@ def extract_number_missing(
     """
     if drop_cols is None:
         drop_cols = ["sample"]
+    data = utils.use_sample_ids_as_index(data, sample_id_col)
+    # the sample ID column is now the index, so there is nothing to drop for it
+    drop_cols = [column for column in drop_cols if column != sample_id_col]
     if group is None:
         groups = data.loc[:, data.notnull().sum(axis=0) >= min_valid]
     else:
@@ -50,6 +59,7 @@ def extract_percentage_missing(
     drop_cols: list[str] | None = None,
     group: str | None = "group",
     how: str = "all",
+    sample_id_col: str | None = None,
 ) -> list[str]:
     """
     Extracts ratio of missing/valid values in each column and filters column labels with
@@ -64,6 +74,10 @@ def extract_percentage_missing(
                       otherwise is calculated per unique group identifier.
     :param str how: define if labels with a higher percentage of missing values than the threshold
                     in any group ('any') or in all groups ('all') should be filtered
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is never counted as a
+                              feature. Default None: the sample IDs are the index.
     :return: List of column labels below the threshold.
 
     Example::
@@ -72,6 +86,9 @@ def extract_percentage_missing(
     """
     if drop_cols is None:
         drop_cols = ["sample"]
+    data = utils.use_sample_ids_as_index(data, sample_id_col)
+    # the sample ID column is now the index, so there is nothing to drop for it
+    drop_cols = [column for column in drop_cols if column != sample_id_col]
     if group is None:
         groups = data.loc[:, data.isnull().mean() <= missing_max].columns
     else:

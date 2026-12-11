@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import scipy.stats
 
+from acore import utils
 from acore.utils import check_columns_in_data, columns_to_drop
 
 
@@ -91,6 +92,7 @@ def get_coefficient_variation(
     data: pd.DataFrame,
     drop_columns: list[str] | None = None,
     group: str = "group",
+    sample_id_col: str | None = None,
 ) -> pd.DataFrame:
     """
     Extracts the coefficients of variation in each group.
@@ -101,6 +103,10 @@ def get_coefficient_variation(
                  measurements.
     :param list drop_columns: column labels to be dropped from the dataframe
     :param str group: column label containing group identifiers.
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is never treated as a
+                              feature. Default None: the sample IDs are the index.
     :return: Pandas dataframe with columns 'name' (protein identifier),
              'x' (coefficient of variation), 'y' (mean) and 'group'.
 
@@ -108,9 +114,12 @@ def get_coefficient_variation(
 
         result = get_coefficient_variation(data, drop_columns=['sample', 'subject'], group='group')
     """
+    data = utils.use_sample_ids_as_index(data, sample_id_col)
     check_columns_in_data(data, group=group)
     formated_df = data
     if drop_columns is not None:
+        # the sample ID column is now the index, so there is nothing to drop for it
+        drop_columns = [column for column in drop_columns if column != sample_id_col]
         drop_columns = columns_to_drop(data, drop_columns, "drop_columns")
         formated_df = data.drop(drop_columns, axis=1)
     cvs = formated_df.groupby(group).apply(func=calculate_coef_of_var_and_mean)
