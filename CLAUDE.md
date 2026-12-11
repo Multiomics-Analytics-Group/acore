@@ -9,7 +9,7 @@ this repository.
 multi-omics data: normalization, imputation, differential regulation, enrichment, batch
 correction, decomposition, etc. It is the analysis part of an ecosystem with `vuecore`
 (visualization) and `vuegen` (reports). Version comes from git tags via `setuptools_scm`.
-Python >=3.10.
+Python >=3.11.
 
 ## Commands
 
