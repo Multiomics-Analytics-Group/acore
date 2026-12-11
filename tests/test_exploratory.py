@@ -137,7 +137,6 @@ class TestDimensionalityReduction(unittest.TestCase):
             method="exact",
             random_state=0,
         )
-        result = result["tsne"]
         pd.testing.assert_frame_equal(
             result, expected_result, check_exact=False, check_dtype=False
         )
@@ -161,9 +160,7 @@ class TestDimensionalityReduction(unittest.TestCase):
         data = pd.DataFrame(rng.normal(size=(30, 8)))
         data["group"] = ["a", "b"] * 15
         result, args = ea.decomposition.run_umap(data, components=5)
-        self.assertEqual(
-            ["group", "x", "y", "z", "3", "4"], list(result["umap"].columns)
-        )
+        self.assertEqual(["group", "x", "y", "z", "3", "4"], list(result.columns))
         self.assertEqual({"x": "UMAP1", "y": "UMAP2", "z": "UMAP3"}, args)
 
 

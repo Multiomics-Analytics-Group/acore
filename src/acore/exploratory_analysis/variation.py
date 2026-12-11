@@ -2,10 +2,43 @@ import numpy as np
 import pandas as pd
 import scipy.stats
 
+from acore import utils
 from acore.utils import check_columns_in_data, columns_to_drop
 
 
 def get_histogram_series(s: pd.Series, bins: np.ndarray) -> pd.Series:
+    """
+    Count the values of a Series in each bin of a histogram.
+
+    The counts come from :func:`numpy.histogram`, so the last bin includes its right
+    edge and the other bins do not. Use it to tabulate the histograms of several
+    features with the same bins, e.g. by concatenating the Series of each column.
+
+    Parameters
+    ----------
+    s : pandas.Series
+        Values of one feature. Missing values are not counted in any bin.
+    bins : numpy.ndarray
+        Bin edges, in increasing order; ``n`` edges give ``n - 1`` bins. An int is
+        also accepted and gives that many equal-width bins over the range of ``s``;
+        it fails with ``ValueError`` if ``s`` has missing values.
+
+    Returns
+    -------
+    pandas.Series
+        Number of values in each bin, with a three-level MultiIndex. Note that the
+        level names are shifted against their values: the level ``bin_number`` holds
+        the left bin edges, ``bin_start`` the right bin edges and ``bin_end`` the bin
+        number, counted from 0.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> import pandas as pd
+    >>> s = pd.Series([1.0, 2.0, 2.5, 4.0])
+    >>> get_histogram_series(s, bins=np.array([0.0, 2.0, 4.0])).tolist()
+    [1, 3]
+    """
     hist_data, bin_edges = np.histogram(s, bins=bins)
     ret = pd.Series(
         hist_data,
@@ -91,6 +124,7 @@ def get_coefficient_variation(
     data: pd.DataFrame,
     drop_columns: list[str] | None = None,
     group: str = "group",
+    sample_id_col: str | None = None,
 ) -> pd.DataFrame:
     """
     Extracts the coefficients of variation in each group.
@@ -101,6 +135,10 @@ def get_coefficient_variation(
                  measurements.
     :param list drop_columns: column labels to be dropped from the dataframe
     :param str group: column label containing group identifiers.
+    :param str sample_id_col: name of the column that holds the sample IDs, for a table
+                              read from a file, such as a CSV, whose sample IDs are a
+                              column rather than the index. It is never treated as a
+                              feature. Default None: the sample IDs are the index.
     :return: Pandas dataframe with columns 'name' (protein identifier),
              'x' (coefficient of variation), 'y' (mean) and 'group'.
 
@@ -108,9 +146,12 @@ def get_coefficient_variation(
 
         result = get_coefficient_variation(data, drop_columns=['sample', 'subject'], group='group')
     """
+    data = utils.use_sample_ids_as_index(data, sample_id_col)
     check_columns_in_data(data, group=group)
     formated_df = data
     if drop_columns is not None:
+        # the sample ID column is now the index, so there is nothing to drop for it
+        drop_columns = [column for column in drop_columns if column != sample_id_col]
         drop_columns = columns_to_drop(data, drop_columns, "drop_columns")
         formated_df = data.drop(drop_columns, axis=1)
     cvs = formated_df.groupby(group).apply(func=calculate_coef_of_var_and_mean)

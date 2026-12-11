@@ -4,6 +4,8 @@ import logging
 
 import pandas as pd
 
+from acore.utils import restore_sample_id_column, use_sample_ids_as_index
+
 logger = logging.getLogger(__name__)
 
 __all__ = ["filter_blanks", "filter_by_missingness", "filter_cv"]
@@ -15,6 +17,7 @@ def filter_by_missingness(
     method: str = "classic",
     samples: list | None = None,
     groups: dict | str | None = None,
+    sample_id_col: str | None = None,
 ) -> pd.DataFrame:
     """
     Implementation of the 80%-rule.
@@ -46,13 +49,17 @@ def filter_by_missingness(
           Every unique value in that column becomes a condition group containing all rows
           with that value. When using this option, make sure to not include any other metadata
           columns in the data frame.
+    :param sample_id_col: name of the column that holds the sample IDs, for a table read
+        from a file, such as a CSV, whose sample IDs are a column rather than the index.
+        ``samples`` and ``groups`` then name values of that column. The column is kept in
+        the result, in its place. Default None: the sample IDs are the index.
     """
     if not 0 < percent < 100:
         raise ValueError(
             f"The percentage value must be between 0 and 100. User input: {percent}"
         )
 
-    df = data.copy()
+    df = use_sample_ids_as_index(data, sample_id_col).copy()
 
     threshold = percent / 100
 
@@ -76,13 +83,14 @@ def filter_by_missingness(
     else:
         raise ValueError(f"method must be 'classic' or 'modified', got '{method}'")
 
-    return df.loc[:, keep]
+    return restore_sample_id_column(df.loc[:, keep], data, sample_id_col)
 
 
 def filter_cv(
     data: pd.DataFrame,
     samples: list,
     qcs: list,
+    sample_id_col: str | None = None,
 ) -> pd.DataFrame:
     """
     Implementation of coefficient of variation (CV)-based filtering.
@@ -95,6 +103,10 @@ def filter_cv(
         biological sample rows, e.g. ["S1", "S2", "S3"].
     :param qcs: list of row index labels identifying the quality control rows,
         e.g. ["QC1", "QC2", "QC3"].
+    :param sample_id_col: name of the column that holds the sample IDs, for a table read
+        from a file, such as a CSV, whose sample IDs are a column rather than the index.
+        ``samples`` and ``qcs`` then name values of that column. The column is kept in
+        the result, in its place. Default None: the sample IDs are the index.
     """
 
     def cv(df):
@@ -106,7 +118,7 @@ def filter_cv(
             f"You need more than 1 QC sample to apply this filtering method. Got {len(qcs)}."
         )
 
-    df = data.copy()
+    df = use_sample_ids_as_index(data, sample_id_col).copy()
     cv_qcs = cv(df.loc[qcs])
 
     undefined = cv_qcs.isna() | cv_qcs.isin([float("inf"), float("-inf")])
@@ -121,7 +133,7 @@ def filter_cv(
     cv_samples = cv(df.loc[samples])
     keep = (cv_samples >= cv_qcs) & ~undefined
 
-    return df.loc[:, keep]
+    return restore_sample_id_column(df.loc[:, keep], data, sample_id_col)
 
 
 def filter_blanks(
@@ -129,6 +141,7 @@ def filter_blanks(
     blanks: list,
     samples: list,
     threshold: float = 0.5,
+    sample_id_col: str | None = None,
 ) -> pd.DataFrame:
     """
     Filtering out features that show up in the blanks control.
@@ -147,8 +160,12 @@ def filter_blanks(
     :param threshold: optional ratio used as a threshold to determine whether the detected
         intensities in blanks are too high in comparison with sample intensities.
         Defaults to 0.5, but can be adjusted based on data and stringency.
+    :param sample_id_col: name of the column that holds the sample IDs, for a table read
+        from a file, such as a CSV, whose sample IDs are a column rather than the index.
+        ``blanks`` and ``samples`` then name values of that column. The column is kept in
+        the result, in its place. Default None: the sample IDs are the index.
     """
-    df = data.copy()
+    df = use_sample_ids_as_index(data, sample_id_col).copy()
 
     mean_blank = df.loc[blanks].mean(axis=0)
     mean_sample = df.loc[samples].mean(axis=0)
@@ -158,4 +175,5 @@ def filter_blanks(
 
     features_to_remove = df.columns[ratio > threshold]
 
-    return df.drop(columns=features_to_remove)
+    filtered = df.drop(columns=features_to_remove)
+    return restore_sample_id_column(filtered, data, sample_id_col)

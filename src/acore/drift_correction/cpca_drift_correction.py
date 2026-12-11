@@ -104,6 +104,35 @@ def cpca_centroid(
     qc_rows: list,
     log_transform: bool = True,
 ) -> float:
+    """
+    Measures how tightly the QC samples cluster after drift correction.
+
+    The QC rows and the sample rows are projected onto the first two principal
+    components, and the average Euclidean distance of the QC points to their own
+    centroid is returned. Pooled QCs are the same material, so after a good drift
+    correction they lie close together: compare the result for corrections with a
+    different ``n_comps`` in ``run_cpca_drift_correction`` and prefer the smallest.
+    The sample rows only shape the principal components; the distance is computed
+    for the QC points alone, also when ``sample_rows`` is a dict of groups.
+
+    Before the PCA, values are coerced to numbers, features (columns) with any
+    missing value in the selected rows are dropped, values are optionally
+    log-transformed with ``log1p`` after clipping negatives to zero, and each
+    feature is standardized. Row labels that are not in the index are skipped.
+
+    Parameters
+    ----------
+    df            : samples as rows, features as columns, e.g. the output of
+                    run_cpca_drift_correction
+    sample_rows   : list of sample row indices, or dict {group name: [row indices]}
+    qc_rows       : list of QC row indices, at least two
+    log_transform : apply log1p to the values before scaling (default True)
+
+    Returns
+    -------
+    Float: average distance of the QC points to their centroid on the first two
+    principal components; smaller means the QCs agree better.
+    """
     # Normalise sample_rows to a dict
     if isinstance(sample_rows, list):
         sample_groups = {"Samples": sample_rows}

@@ -191,6 +191,7 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
             condition1="A",
             condition2="B",
             drop_cols=None,
+            subject="subject",
             is_logged=False,
         )
         self.assertIn("FC", result.columns)
@@ -206,6 +207,7 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
             condition1="B",
             condition2="A",
             drop_cols=None,
+            subject="subject",
             is_logged=False,
         )
         expected_fc = (
