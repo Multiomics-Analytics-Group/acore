@@ -10,6 +10,8 @@ import pandas as pd
 from scipy.interpolate import CubicSpline
 from statsmodels.nonparametric.smoothers_lowess import lowess
 
+from acore.utils import columns_to_drop
+
 logger = logging.getLogger(__name__)
 
 
@@ -210,6 +212,8 @@ def run_loess_drift_correction(
     qc_min_threshold: int = 4,
     always_use_default: bool = False,
     default: float = 0.75,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, dict]]:
     """
     Perform QC-based drift correction across multiple features using
@@ -253,10 +257,13 @@ def run_loess_drift_correction(
         Default alpha to use when `always_use_default=True` or when LOOCV fails.
         Defaults to 0.75.
 
+    drop_cols : list of str, optional
+        Metadata columns to exclude from correction and output.
+
     Returns
     -------
     corrected_df : pandas.DataFrame
-        Full input DataFrame with corrected values applied to
+        Input features with corrected values applied to
         sample_rows + qc_rows. Rows outside those arguments are
         returned unchanged. Features that fail QC requirements are
         returned unchanged.
@@ -279,8 +286,8 @@ def run_loess_drift_correction(
       unchanged.
     - Sample names in `data` and `sample_order` must match exactly.
     """
-    df_out = data.copy()
-    df = data.copy()
+    df_out = data.drop(columns=columns_to_drop(data, drop_cols, "drop_cols"))
+    df = df_out
     correction_info = {}  # Feature name -> dict with 'alpha' and 'drift_curve'
     all_rows = sample_rows + qc_rows
 
