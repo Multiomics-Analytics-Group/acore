@@ -157,13 +157,13 @@ def run_multi_correlation(
         on = ["subject", "biological_sample"]
     multidf = pd.DataFrame()
     correlation = None
-    for dtype in df_dict:
+    for dtype_df in df_dict.values():
         if multidf.empty:
-            if isinstance(df_dict[dtype], pd.DataFrame):
-                multidf = df_dict[dtype]
+            if isinstance(dtype_df, pd.DataFrame):
+                multidf = dtype_df
         else:
-            if isinstance(df_dict[dtype], pd.DataFrame):
-                multidf = pd.merge(multidf, df_dict[dtype], how="inner", on=on)
+            if isinstance(dtype_df, pd.DataFrame):
+                multidf = pd.merge(multidf, dtype_df, how="inner", on=on)
     if not multidf.empty:
         correlation = run_correlation(
             multidf,

@@ -17,11 +17,10 @@ def get_data_ready_for_km(
     dfs_dict: dict[str, pd.DataFrame], args: dict[str, Any]
 ) -> pd.DataFrame | None:
     kmdf = None
-    for df_key in dfs_dict:
+    for df_key, df in dfs_dict.items():
         if df_key == "clinical":
-            kmdf = dfs_dict[df_key]
+            kmdf = df
         else:
-            df = dfs_dict[df_key]
             if "marker" in args and "index_col" in args:
                 how = "half"
                 value = None
