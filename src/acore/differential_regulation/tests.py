@@ -199,6 +199,7 @@ def calculate_pairwise_ttest(
     group: str = "group",
     correction: str = "none",
     is_logged: bool = True,
+    paired: bool = False,
 ) -> pd.DataFrame:
     """
     Performs pairwise t-test using pingouin, as a posthoc test,
@@ -210,8 +211,13 @@ def calculate_pairwise_ttest(
     :param df: pandas dataframe with subject and group as rows and protein identifier as column.
     :param str column: column label containing the dependant variable
     :param str subject: column label containing subject identifiers
-    :param str group: column label containing the between factor
+    :param str group: column label containing the between factor, or the within
+                      factor if ``paired`` is True
     :param str correction: method used for testing and adjustment of p-values.
+    :param bool paired: if True, ``group`` holds repeated measurements of each
+                        subject and the t-tests are paired by ``subject``; subjects
+                        missing a measurement are left out. If False, the groups are
+                        independent and ``subject`` is not used.
     :param bool is_logged: whether data is log-transformed. Only affects how fold changes
         (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
         always computed on the data as given and the data is never transformed
@@ -261,10 +267,12 @@ def calculate_pairwise_ttest(
         "posthoc BF10",
         "posthoc effsize",
     ]
+    # pingouin pairs the samples of one subject only for a within factor
+    factor = {"within": group} if paired else {"between": group}
     # equivalent to calling `pg.pairwise_tests(data=df, ...)`
     posthoc = df.pairwise_tests(
         dv=column,
-        between=group,
+        **factor,
         subject=subject,
         effsize="hedges",
         return_desc=True,

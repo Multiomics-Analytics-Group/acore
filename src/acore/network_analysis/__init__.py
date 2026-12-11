@@ -42,11 +42,17 @@ def get_network_communities(
         - https://networkx.github.io/documentation/latest/reference/algorithms/generated/networkx.algorithms.community.centrality.girvan_newman.html
         - https://networkx.github.io/documentation/latest/reference/generated/networkx.convert_matrix.to_pandas_adjacency.html
 
-    :param graph: NetworkX graph.
-    :param args: Configuration with an optional ``communities_algorithm`` (defaults
-        to Louvain), a ``values`` edge weight attribute for Louvain, greedy modularity
-        and asynchronous label propagation, and an optional ``random_state`` for Louvain.
-    :return: Dictionary of nodes and which community they belong to (from 0 to number of communities).
+    :param graph: NetworkX graph whose nodes are grouped into communities.
+    :param args: Settings, read by key. ``communities_algorithm`` picks the method and
+        is one of ``'louvain'``, ``'greedy_modularity'``, ``'asyn_label_propagation'``,
+        ``'girvan_newman'`` and ``'affinity_propagation'``; it defaults to
+        ``'louvain'`` and is added to ``args`` when absent. ``values`` is the name of
+        the edge attribute that holds the edge weight; it is required by every
+        algorithm except ``girvan_newman`` and ``affinity_propagation``, which read
+        the edge attribute ``width`` instead. ``random_state`` is optional and only
+        used by Louvain.
+    :return: Dictionary mapping each node to the number of the community it belongs
+        to (from 0 to the number of communities minus one).
     """
     if "communities_algorithm" not in args:
         args["communities_algorithm"] = "louvain"
@@ -83,7 +89,11 @@ def most_central_edge(G: nx.Graph) -> Hashable:
     """
     Compute the eigenvector centrality for the graph G, and finds the highest value.
 
-    :param G: NetworkX graph.
+    This is the ``most_valuable_edge`` callable that ``girvan_newman`` takes in
+    :func:`get_network_communities`. It ranks nodes, using the edge attribute ``width``
+    as weight, and returns the node with the highest centrality, not the centrality value.
+
+    :param G: NetworkX graph whose edges have a ``width`` attribute.
     :return: The node with the highest eigenvector centrality.
     """
     centrality = nx.eigenvector_centrality_numpy(G, weight="width")

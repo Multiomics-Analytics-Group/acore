@@ -91,15 +91,18 @@ def run_pca(
                                  table and are not used as features. A column such as
                                  ``sample`` appears in the result only when listed here;
                                  listing it in ``drop_cols`` removes it from the result.
-    :param int components: number of components to keep.
+    :param int components: number of components to keep, at least 1 and at most the
+                           number of samples or of numeric features left, whichever
+                           is smaller; a larger number fails with ``ValueError``.
     :param bool dropna: if True removes all columns with any missing values.
-    :return: Tuple of (1) three pandas dataframes: components, loadings and variance, and
-        (2) readable names of the embedding columns ("x", "y" and "z" if
-        more than two components), e.g. for axis titles. The components table has one
-        row per sample and the columns ``group`` (the labels from the ``group`` column),
-        ``x`` (first component) and ``y`` (second component), plus ``z`` for a third and
-        the names ``3``, ``4``, ... beyond it, and any ``annotation_cols``. Its columns
-        are not named ``PC1`` or ``PC2``; plot it with ``x='x'`` and ``y='y'``.
+    :return: tuple: 1) three pandas dataframes: components, loadings and variance; 2)
+             xaxis and yaxis titles with components loadings for plotly. The components
+             table has one row per sample and the columns ``group`` (the labels from the
+             ``group`` column), ``x`` (first component) and ``y`` (second component,
+             absent when ``components=1``, as is the yaxis title), plus
+             ``z`` for a third and the names ``3``, ``4``, ... beyond it, and any
+             ``annotation_cols``. Its columns are not named ``PC1`` or ``PC2``; plot it
+             with ``x='x'`` and ``y='y'``.
 
     Example::
 
@@ -111,7 +114,6 @@ def run_pca(
         annotation_cols = []
     if drop_cols is None:
         drop_cols = []
-    _check_components(components)
     np.random.seed(112736)
     var_exp = []
     args = {}
@@ -132,35 +134,44 @@ def run_pca(
         df = df.dropna(axis=1)
     X = df.values
 
-    if X.size > 0 and X.shape[1] > components:
-        pca = PCA(n_components=components)
-        X = pca.fit_transform(X)
-        var_exp = pca.explained_variance_ratio_
-        loadings = pd.DataFrame(pca.components_.transpose())
-        loadings.index = df.columns
-        # ? apply calculation before transposition on columns (for performance)
-        values = {
-            index: np.sqrt(np.power(row, 2).sum()) for index, row in loadings.iterrows()
-        }
-        loadings["value"] = loadings.index.map(values.get)
-        loadings = loadings.sort_values(by="value", ascending=False)
-        args = {
-            "x": "PC1" + f" ({var_exp[0]:.2f})",
-            "y": "PC2" + f" ({var_exp[1]:.2f})",
-            "value": "feature_communality",
-            "group": "group",
-        }
-        if components == 2:
-            pca_cols = ["x", "y"]
-            loadings.columns = ["x", "y", "value"]
-        if components > 2:
-            args.update({"z": "PC3" + f" ({var_exp[2]:.2f})"})
-            pca_cols = ["x", "y", "z"] + [str(i) for i in range(3, components)]
-            loading_cols = [str(i) for i in loadings.columns[3:]]
-            loadings.columns = ["x", "y", "z"] + loading_cols
-        resultDf = pd.DataFrame(X, columns=pca_cols)
-        resultDf.insert(0, "group", y)
-        resultDf = pd.concat([resultDf, annotations], axis=1)
+    n_samples, n_features = X.shape
+    max_components = min(n_samples, n_features)
+    if not 1 <= components <= max_components:
+        raise ValueError(
+            f"components={components} cannot be kept: {n_samples} samples and"
+            f" {n_features} numeric features are left to fit, so at most"
+            f" {max_components} components."
+        )
+
+    pca = PCA(n_components=components)
+    X = pca.fit_transform(X)
+    var_exp = pca.explained_variance_ratio_
+    loadings = pd.DataFrame(pca.components_.transpose())
+    loadings.index = df.columns
+    # ? apply calculation before transposition on columns (for performance)
+    values = {
+        index: np.sqrt(np.power(row, 2).sum()) for index, row in loadings.iterrows()
+    }
+    loadings["value"] = loadings.index.map(values.get)
+    loadings = loadings.sort_values(by="value", ascending=False)
+    args = {"x": "PC1" + f" ({var_exp[0]:.2f})"}
+    if components >= 2:
+        args["y"] = "PC2" + f" ({var_exp[1]:.2f})"
+    args.update({"value": "feature_communality", "group": "group"})
+    if components == 1:
+        pca_cols = ["x"]
+        loadings.columns = ["x", "value"]
+    if components == 2:
+        pca_cols = ["x", "y"]
+        loadings.columns = ["x", "y", "value"]
+    if components > 2:
+        args.update({"z": "PC3" + f" ({var_exp[2]:.2f})"})
+        pca_cols = ["x", "y", "z"] + [str(i) for i in range(3, components)]
+        loading_cols = [str(i) for i in loadings.columns[3:]]
+        loadings.columns = ["x", "y", "z"] + loading_cols
+    resultDf = pd.DataFrame(X, columns=pca_cols)
+    resultDf.insert(0, "group", y)
+    resultDf = pd.concat([resultDf, annotations], axis=1)
 
     return (resultDf, loadings, var_exp), args
 
@@ -216,10 +227,10 @@ def run_tsne(
                        slower (quadratic) but reproducible across platforms.
     :param int random_state: seed for reproducible results (used with
                              init='random' and the optimization).
-    :return: Tuple of (1) pandas dataframe with the group of each sample and its
-        embedding vectors (empty when no numeric column is left to embed) and (2)
-        readable names of the embedding columns ("x", "y" and "z" if more than two
-        components), e.g. for axis titles.
+    :return: A tuple of
+                1) pandas dataframe with the group of each sample and its embedding
+                   vectors (empty when no numeric column is left to embed),
+                2) dictionary with the xaxis and yaxis titles for plotly.
 
     Example::
 
@@ -316,10 +327,10 @@ def run_umap(
     :param bool dropna: if True removes all columns with any missing values.
     :param int components: dimension of the embedded space. The columns are named
                            "x", "y", "z", "3", "4", ... as for PCA and t-SNE.
-    :return: Tuple of (1) pandas dataframe with the group of each sample and its
-        embedding in low-dimensional space (empty when no numeric column is left to
-        embed) and (2) readable names of the embedding columns ("x", "y" and "z" if
-        more than two components), e.g. for axis titles.
+    :return: A tuple of
+                1) pandas dataframe with the group of each sample and its embedding in
+                   low-dimensional space (empty when no numeric column is left to embed),
+                2) dictionary with the xaxis and yaxis titles for plotly.
 
     Example::
 

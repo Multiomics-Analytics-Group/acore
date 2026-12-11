@@ -174,53 +174,8 @@ class TestCalculateTtest(unittest.TestCase):
         self.assertEqual(result.values.tolist(), expected_result.values.tolist())
 
 
-class TestRunTtestUnloggedFoldChange(unittest.TestCase):
-    """run_ttest with is_logged=False reports both FC and log2FC."""
-
-    def setUp(self):
-        self.df = pd.DataFrame(
-            {
-                "subject": [1, 2, 3, 4, 1, 2, 3, 4],
-                "group": ["A", "A", "A", "A", "B", "B", "B", "B"],
-                "protein": [1.4, 2.3, 4.5, 7.5, 6.2, 7.4, 9.6, 11.6],
-            }
-        )
-
-    def test_fc_and_log2fc_columns_present(self):
-        result = dr.run_ttest(
-            self.df,
-            condition1="A",
-            condition2="B",
-            drop_cols=None,
-            subject="subject",
-            is_logged=False,
-        )
-        self.assertIn("FC", result.columns)
-        self.assertIn("log2FC", result.columns)
-        # log2FC must be derived from FC
-        self.assertAlmostEqual(
-            result["log2FC"].iloc[0], np.log2(result["FC"].iloc[0]), places=10
-        )
-
-    def test_fc_is_ratio_of_means(self):
-        result = dr.run_ttest(
-            self.df,
-            condition1="B",
-            condition2="A",
-            drop_cols=None,
-            subject="subject",
-            is_logged=False,
-        )
-        expected_fc = (
-            self.df.loc[self.df["group"] == "B", "protein"].mean()
-            / self.df.loc[self.df["group"] == "A", "protein"].mean()
-        )
-        self.assertAlmostEqual(result["FC"].iloc[0], expected_fc)
-        self.assertAlmostEqual(result["log2FC"].iloc[0], np.log2(expected_fc))
-
-
 class TestRunTtestSubjectOptional(unittest.TestCase):
-    """Tests that run_ttest needs no subject column unless the test is paired."""
+    """Tests that run_ttest needs no subject column."""
 
     def setUp(self):
         self.df_without_subject = pd.DataFrame(
@@ -264,6 +219,49 @@ class TestRunTtestSubjectOptional(unittest.TestCase):
 
         # Then only the numeric column is tested
         self.assertEqual(result["identifier"].tolist(), ["protein"])
+
+
+class TestRunTtestUnloggedFoldChange(unittest.TestCase):
+    """run_ttest with is_logged=False reports both FC and log2FC."""
+
+    def setUp(self):
+        self.df = pd.DataFrame(
+            {
+                "subject": [1, 2, 3, 4, 1, 2, 3, 4],
+                "group": ["A", "A", "A", "A", "B", "B", "B", "B"],
+                "protein": [1.4, 2.3, 4.5, 7.5, 6.2, 7.4, 9.6, 11.6],
+            }
+        )
+
+    def test_fc_and_log2fc_columns_present(self):
+        result = dr.run_ttest(
+            self.df,
+            condition1="A",
+            condition2="B",
+            drop_cols=["subject"],
+            is_logged=False,
+        )
+        self.assertIn("FC", result.columns)
+        self.assertIn("log2FC", result.columns)
+        # log2FC must be derived from FC
+        self.assertAlmostEqual(
+            result["log2FC"].iloc[0], np.log2(result["FC"].iloc[0]), places=10
+        )
+
+    def test_fc_is_ratio_of_means(self):
+        result = dr.run_ttest(
+            self.df,
+            condition1="B",
+            condition2="A",
+            drop_cols=["subject"],
+            is_logged=False,
+        )
+        expected_fc = (
+            self.df.loc[self.df["group"] == "B", "protein"].mean()
+            / self.df.loc[self.df["group"] == "A", "protein"].mean()
+        )
+        self.assertAlmostEqual(result["FC"].iloc[0], expected_fc)
+        self.assertAlmostEqual(result["log2FC"].iloc[0], np.log2(expected_fc))
 
 
 class TestDropColsOptional(unittest.TestCase):
@@ -618,23 +616,6 @@ if __name__ == "__main__":
     unittest.main()
 
 
-def test_run_two_way_anova_default_group():
-    """The default ``group`` (a tuple) must work, as must any iterable."""
-    rng = np.random.default_rng(0)
-    df = pd.DataFrame(
-        {
-            "subject": [f"s{i}" for i in range(12)],
-            "group": ["a", "b"] * 6,
-            "secondary_group": ["x"] * 6 + ["y"] * 6,
-            "P1": rng.normal(size=12),
-            "P2": rng.normal(size=12),
-        }
-    )
-    expected, _ = dr.run_two_way_anova(df)
-    actual, _ = dr.run_two_way_anova(df, group=iter(["group", "secondary_group"]))
-    pd.testing.assert_frame_equal(actual, expected)
-
-
 def test_run_ttest_log2fc_is_the_mean_of_condition1_minus_the_mean_of_condition2():
     # Given two groups of four samples, whose means are 12 and 10
     data = pd.DataFrame(
@@ -775,3 +756,106 @@ def test_run_two_way_anova_names_a_missing_factor_column(two_factor_table):
     # Then the message names the argument and lists the available columns
     assert "group=['dose']" in str(error.value)
     assert "Available columns:" in str(error.value)
+
+
+# The wrappers give pingouin's numbers for pingouin's own documented examples
+@pytest.mark.parametrize(
+    "covariates, expected_f, expected_p",
+    [(["Income"], 3.336, 0.032), (["Income", "BMI"], 3.233, 0.036)],
+    ids=["Income", "Income and BMI"],
+)
+def test_run_ancova_keeps_numeric_covariates_as_numbers(
+    covariates, expected_f, expected_p
+):
+    # Given pingouin's ANCOVA example, with a float and an int covariate
+    data = pg.read_dataset("ancova")
+    not_covariates = [
+        column for column in ["Income", "BMI"] if column not in covariates
+    ]
+
+    # When the methods are compared, adjusting for the covariates
+    result = dr.run_ancova(
+        data, covariates=covariates, group="Method", drop_cols=not_covariates
+    )
+
+    # Then the F-statistic and p-value are pingouin's
+    reference = pg.ancova(data=data, dv="Scores", covar=covariates, between="Method")
+    assert reference.loc[0, "F"] == pytest.approx(expected_f, abs=1e-3)
+    assert result["F-statistics"].iloc[0] == pytest.approx(expected_f, abs=1e-3)
+    assert result["pvalue"].iloc[0] == pytest.approx(expected_p, abs=1e-3)
+
+
+def test_run_repeated_measurements_anova_runs_a_paired_post_hoc_test():
+    # Given pingouin's mixed ANOVA example, with three time points per subject
+    data = pg.read_dataset("mixed_anova")
+
+    # When the time points are compared as repeated measurements
+    result = dr.run_repeated_measurements_anova(
+        data, subject="Subject", within="Time", drop_cols=["Group"]
+    )
+
+    # Then the post-hoc t-tests are paired, as in pingouin's pairwise_tests
+    result = result.set_index(["group1", "group2"])
+    assert result["posthoc Paired"].all()
+    t_statistics = result.loc[
+        [("August", "January"), ("August", "June"), ("January", "June")],
+        "posthoc T-Statistics",
+    ]
+    assert t_statistics.tolist() == pytest.approx([-1.740, -2.743, -1.024], abs=1e-3)
+
+
+def test_run_anova_keeps_an_unpaired_post_hoc_test_when_a_subject_is_named():
+    # Given three groups of different subjects
+    rng = np.random.default_rng(3)
+    data = pd.DataFrame(
+        {
+            "subject": [f"P{number:02d}" for number in range(12)],
+            "group": ["A", "B", "C"] * 4,
+            "protein": rng.normal(10.0, 1.0, size=12),
+        }
+    )
+
+    # When the groups are compared with the subject column named
+    result = dr.run_anova(data, subject="subject", drop_cols=["subject"])
+
+    # Then the post-hoc t-tests stay unpaired
+    assert not result["posthoc Paired"].any()
+
+
+def test_run_repeated_measurements_anova_drops_incomplete_subjects_not_features():
+    # Given pingouin's repeated measures example, with missing measurements
+    data = pg.read_dataset("rm_anova")
+    assert data["DesireToKill"].isna().any()
+
+    # When the levels of disgustingness are compared
+    result = dr.run_repeated_measurements_anova(
+        data,
+        subject="Subject",
+        within="Disgustingness",
+        drop_cols=["Gender", "Region", "Education", "Frighteningness"],
+    )
+
+    # Then the measurement is tested, with pingouin's F-statistic
+    reference = pg.rm_anova(
+        data=data, dv="DesireToKill", within="Disgustingness", subject="Subject"
+    )
+    assert reference.loc[0, "F"] == pytest.approx(12.044, abs=1e-3)
+    assert set(result["identifier"]) == {"DesireToKill"}
+    assert result["F-statistics"].iloc[0] == pytest.approx(12.044, abs=1e-3)
+
+
+def test_run_two_way_anova_default_group():
+    """The default ``group`` (a tuple) must work, as must any iterable."""
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(
+        {
+            "subject": [f"s{i}" for i in range(12)],
+            "group": ["a", "b"] * 6,
+            "secondary_group": ["x"] * 6 + ["y"] * 6,
+            "P1": rng.normal(size=12),
+            "P2": rng.normal(size=12),
+        }
+    )
+    expected, _ = dr.run_two_way_anova(df)
+    actual, _ = dr.run_two_way_anova(df, group=iter(["group", "secondary_group"]))
+    pd.testing.assert_frame_equal(actual, expected)
