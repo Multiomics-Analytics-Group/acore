@@ -30,3 +30,15 @@ phage-resistant enterotoxigenic _Escherichia coli_ (MetaboLights
   combined in
   [MTBLS13411_omics_and_meta.csv](../../example_data/MTBLS13411/MTBLS13411_omics_and_meta.csv)
 - description and loading snippet: [MTBLS13411](../example_data/MTBLS13411.md)
+
+## Saccharin-treated _E. coli_ RNA-seq
+
+[Quality control, DESeq2 and KEGG enrichment](PRJNA1158806_transcriptomics.ipynb) of
+_Escherichia coli_ K-12 MG1655 grown with saccharin vs. control (GEO
+[GSE276752](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE276752)), following
+the R scripts of the [DSP transcriptomics
+training](https://github.com/biosustain/dsp_transcriptomics_training) with acore.
+
+- data: [example_data/PRJNA1158806](../../example_data/PRJNA1158806), gene counts from
+  nf-core/rnaseq and KEGG pathways
+- description and loading snippet: [PRJNA1158806](../example_data/PRJNA1158806.md)

@@ -62,6 +62,14 @@ in API recipe:
   [MGnify](https://www.ebi.ac.uk/metagenomics/), a resource for the analysis and
   archiving of metagenomic data
 
+## Transcriptomics
+
+- [PRJNA1158806](PRJNA1158806/README.md) - RNA-seq of _Escherichia coli_ K-12 MG1655
+  treated with saccharin vs. control (3 vs. 3), gene counts from nf-core/rnaseq (salmon).
+  Used in the DESeq2 API example (`docs/api/diff_reg/differential_regulation_two_groups_deseq2.py`),
+  the [transcriptomics analysis](../docs/analyses/PRJNA1158806_transcriptomics.py) and
+  the DESeq2 tests
+
 ## Proteomics and Metabolomics
 
 ### PXD075261 / MTBLS14016 - Sepsis serum proteome and metabolome

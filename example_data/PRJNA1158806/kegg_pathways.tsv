@@ -1,0 +1,2736 @@
+identifier	gene_symbol	annotation_id	annotation
+b0114	aceE	eco00010	Glycolysis / Gluconeogenesis
+b0115	aceF	eco00010	Glycolysis / Gluconeogenesis
+b0116	lpd	eco00010	Glycolysis / Gluconeogenesis
+b0325	yahK	eco00010	Glycolysis / Gluconeogenesis
+b0356	frmA	eco00010	Glycolysis / Gluconeogenesis
+b0688	pgm	eco00010	Glycolysis / Gluconeogenesis
+b0755	gpmA	eco00010	Glycolysis / Gluconeogenesis
+b0756	galM	eco00010	Glycolysis / Gluconeogenesis
+b1002	agp	eco00010	Glycolysis / Gluconeogenesis
+b1101	ptsG	eco00010	Glycolysis / Gluconeogenesis
+b1241	adhE	eco00010	Glycolysis / Gluconeogenesis
+b1378	ydbK	eco00010	Glycolysis / Gluconeogenesis
+b1478	adhP	eco00010	Glycolysis / Gluconeogenesis
+b1621	malX	eco00010	Glycolysis / Gluconeogenesis
+b1676	pykF	eco00010	Glycolysis / Gluconeogenesis
+b1702	ppsA	eco00010	Glycolysis / Gluconeogenesis
+b1723	pfkB	eco00010	Glycolysis / Gluconeogenesis
+b1734	chbF	eco00010	Glycolysis / Gluconeogenesis
+b1779	gapA	eco00010	Glycolysis / Gluconeogenesis
+b1780	yeaD	eco00010	Glycolysis / Gluconeogenesis
+b1854	pykA	eco00010	Glycolysis / Gluconeogenesis
+b2097	fbaB	eco00010	Glycolysis / Gluconeogenesis
+b2388	glk	eco00010	Glycolysis / Gluconeogenesis
+b2417	crr	eco00010	Glycolysis / Gluconeogenesis
+b2453	eutG	eco00010	Glycolysis / Gluconeogenesis
+b2715	ascF	eco00010	Glycolysis / Gluconeogenesis
+b2716	ascB	eco00010	Glycolysis / Gluconeogenesis
+b2779	eno	eco00010	Glycolysis / Gluconeogenesis
+b2901	bglA	eco00010	Glycolysis / Gluconeogenesis
+b2925	fbaA	eco00010	Glycolysis / Gluconeogenesis
+b2926	pgk	eco00010	Glycolysis / Gluconeogenesis
+b2930	yggF	eco00010	Glycolysis / Gluconeogenesis
+b3403	pck	eco00010	Glycolysis / Gluconeogenesis
+b3588	aldB	eco00010	Glycolysis / Gluconeogenesis
+b3589	yiaY	eco00010	Glycolysis / Gluconeogenesis
+b3612	gpmM	eco00010	Glycolysis / Gluconeogenesis
+b3721	bglB	eco00010	Glycolysis / Gluconeogenesis
+b3885	yihX	eco00010	Glycolysis / Gluconeogenesis
+b3916	pfkA	eco00010	Glycolysis / Gluconeogenesis
+b3919	tpiA	eco00010	Glycolysis / Gluconeogenesis
+b3925	glpX	eco00010	Glycolysis / Gluconeogenesis
+b4025	pgi	eco00010	Glycolysis / Gluconeogenesis
+b4069	acs	eco00010	Glycolysis / Gluconeogenesis
+b4232	fbp	eco00010	Glycolysis / Gluconeogenesis
+b4269	ahr	eco00010	Glycolysis / Gluconeogenesis
+b4395	ytjC	eco00010	Glycolysis / Gluconeogenesis
+b0114	aceE	eco00020	Citrate cycle (TCA cycle)
+b0115	aceF	eco00020	Citrate cycle (TCA cycle)
+b0116	lpd	eco00020	Citrate cycle (TCA cycle)
+b0118	acnB	eco00020	Citrate cycle (TCA cycle)
+b0333	prpC	eco00020	Citrate cycle (TCA cycle)
+b0720	gltA	eco00020	Citrate cycle (TCA cycle)
+b0721	sdhC	eco00020	Citrate cycle (TCA cycle)
+b0722	sdhD	eco00020	Citrate cycle (TCA cycle)
+b0723	sdhA	eco00020	Citrate cycle (TCA cycle)
+b0724	sdhB	eco00020	Citrate cycle (TCA cycle)
+b0726	sucA	eco00020	Citrate cycle (TCA cycle)
+b0727	sucB	eco00020	Citrate cycle (TCA cycle)
+b0728	sucC	eco00020	Citrate cycle (TCA cycle)
+b0729	sucD	eco00020	Citrate cycle (TCA cycle)
+b1136	icd	eco00020	Citrate cycle (TCA cycle)
+b1276	acnA	eco00020	Citrate cycle (TCA cycle)
+b1378	ydbK	eco00020	Citrate cycle (TCA cycle)
+b1611	fumC	eco00020	Citrate cycle (TCA cycle)
+b1612	fumA	eco00020	Citrate cycle (TCA cycle)
+b1675	fumD	eco00020	Citrate cycle (TCA cycle)
+b2210	mqo	eco00020	Citrate cycle (TCA cycle)
+b2929	fumE	eco00020	Citrate cycle (TCA cycle)
+b3236	mdh	eco00020	Citrate cycle (TCA cycle)
+b3403	pck	eco00020	Citrate cycle (TCA cycle)
+b4122	fumB	eco00020	Citrate cycle (TCA cycle)
+b4151	frdD	eco00020	Citrate cycle (TCA cycle)
+b4152	frdC	eco00020	Citrate cycle (TCA cycle)
+b4153	frdB	eco00020	Citrate cycle (TCA cycle)
+b4154	frdA	eco00020	Citrate cycle (TCA cycle)
+b0008	talB	eco00030	Pentose phosphate pathway
+b0124	gcd	eco00030	Pentose phosphate pathway
+b0688	pgm	eco00030	Pentose phosphate pathway
+b0767	pgl	eco00030	Pentose phosphate pathway
+b1207	prs	eco00030	Pentose phosphate pathway
+b1723	pfkB	eco00030	Pentose phosphate pathway
+b1850	eda	eco00030	Pentose phosphate pathway
+b1851	edd	eco00030	Pentose phosphate pathway
+b1852	zwf	eco00030	Pentose phosphate pathway
+b2029	gnd	eco00030	Pentose phosphate pathway
+b2097	fbaB	eco00030	Pentose phosphate pathway
+b2464	talA	eco00030	Pentose phosphate pathway
+b2465	tktB	eco00030	Pentose phosphate pathway
+b2914	rpiA	eco00030	Pentose phosphate pathway
+b2925	fbaA	eco00030	Pentose phosphate pathway
+b2930	yggF	eco00030	Pentose phosphate pathway
+b2935	tktA	eco00030	Pentose phosphate pathway
+b3380	yhfW	eco00030	Pentose phosphate pathway
+b3386	rpe	eco00030	Pentose phosphate pathway
+b3437	gntK	eco00030	Pentose phosphate pathway
+b3526	kdgK	eco00030	Pentose phosphate pathway
+b3553	ghrB	eco00030	Pentose phosphate pathway
+b3752	rbsK	eco00030	Pentose phosphate pathway
+b3916	pfkA	eco00030	Pentose phosphate pathway
+b3925	glpX	eco00030	Pentose phosphate pathway
+b4025	pgi	eco00030	Pentose phosphate pathway
+b4090	rpiB	eco00030	Pentose phosphate pathway
+b4094	phnN	eco00030	Pentose phosphate pathway
+b4232	fbp	eco00030	Pentose phosphate pathway
+b4268	idnK	eco00030	Pentose phosphate pathway
+b4381	deoC	eco00030	Pentose phosphate pathway
+b4383	deoB	eco00030	Pentose phosphate pathway
+b0061	araD	eco00040	Pentose and glucuronate interconversions
+b0062	araA	eco00040	Pentose and glucuronate interconversions
+b0063	araB	eco00040	Pentose and glucuronate interconversions
+b0268	yagE	eco00040	Pentose and glucuronate interconversions
+b0269	yagF	eco00040	Pentose and glucuronate interconversions
+b0772	ybhC	eco00040	Pentose and glucuronate interconversions
+b1236	galU	eco00040	Pentose and glucuronate interconversions
+b1521	uxaB	eco00040	Pentose and glucuronate interconversions
+b1542	ydfI	eco00040	Pentose and glucuronate interconversions
+b1580	rspB	eco00040	Pentose and glucuronate interconversions
+b1581	rspA	eco00040	Pentose and glucuronate interconversions
+b1617	uidA	eco00040	Pentose and glucuronate interconversions
+b1774	ydjJ	eco00040	Pentose and glucuronate interconversions
+b2028	ugd	eco00040	Pentose and glucuronate interconversions
+b2042	galF	eco00040	Pentose and glucuronate interconversions
+b2800	fucA	eco00040	Pentose and glucuronate interconversions
+b2802	fucI	eco00040	Pentose and glucuronate interconversions
+b2803	fucK	eco00040	Pentose and glucuronate interconversions
+b2842	kduD	eco00040	Pentose and glucuronate interconversions
+b2843	kduI	eco00040	Pentose and glucuronate interconversions
+b3091	uxaA	eco00040	Pentose and glucuronate interconversions
+b3092	uxaC	eco00040	Pentose and glucuronate interconversions
+b3386	rpe	eco00040	Pentose and glucuronate interconversions
+b3564	xylB	eco00040	Pentose and glucuronate interconversions
+b3565	xylA	eco00040	Pentose and glucuronate interconversions
+b3575	yiaK	eco00040	Pentose and glucuronate interconversions
+b3580	lyxK	eco00040	Pentose and glucuronate interconversions
+b3581	sgbH	eco00040	Pentose and glucuronate interconversions
+b3582	sgbU	eco00040	Pentose and glucuronate interconversions
+b3583	sgbE	eco00040	Pentose and glucuronate interconversions
+b3902	rhaD	eco00040	Pentose and glucuronate interconversions
+b3904	rhaB	eco00040	Pentose and glucuronate interconversions
+b4196	ulaD	eco00040	Pentose and glucuronate interconversions
+b4197	ulaE	eco00040	Pentose and glucuronate interconversions
+b4198	ulaF	eco00040	Pentose and glucuronate interconversions
+b4297	yjhG	eco00040	Pentose and glucuronate interconversions
+b4298	yjhH	eco00040	Pentose and glucuronate interconversions
+b4322	uxuA	eco00040	Pentose and glucuronate interconversions
+b4323	uxuB	eco00040	Pentose and glucuronate interconversions
+b0394	mak	eco00051	Fructose and mannose metabolism
+b1613	manA	eco00051	Fructose and mannose metabolism
+b1723	pfkB	eco00051	Fructose and mannose metabolism
+b1727	hxpB	eco00051	Fructose and mannose metabolism
+b1774	ydjJ	eco00051	Fructose and mannose metabolism
+b1817	manX	eco00051	Fructose and mannose metabolism
+b1818	manY	eco00051	Fructose and mannose metabolism
+b1819	manZ	eco00051	Fructose and mannose metabolism
+b1955	yedP	eco00051	Fructose and mannose metabolism
+b2048	cpsG	eco00051	Fructose and mannose metabolism
+b2049	cpsB	eco00051	Fructose and mannose metabolism
+b2052	fcl	eco00051	Fructose and mannose metabolism
+b2053	gmd	eco00051	Fructose and mannose metabolism
+b2097	fbaB	eco00051	Fructose and mannose metabolism
+b2167	fruA	eco00051	Fructose and mannose metabolism
+b2168	fruK	eco00051	Fructose and mannose metabolism
+b2245	yfaU	eco00051	Fructose and mannose metabolism
+b2247	rhmD	eco00051	Fructose and mannose metabolism
+b2293	hxpA	eco00051	Fructose and mannose metabolism
+b2702	srlA	eco00051	Fructose and mannose metabolism
+b2703	srlE	eco00051	Fructose and mannose metabolism
+b2704	srlB	eco00051	Fructose and mannose metabolism
+b2705	srlD	eco00051	Fructose and mannose metabolism
+b2800	fucA	eco00051	Fructose and mannose metabolism
+b2802	fucI	eco00051	Fructose and mannose metabolism
+b2803	fucK	eco00051	Fructose and mannose metabolism
+b2925	fbaA	eco00051	Fructose and mannose metabolism
+b2930	yggF	eco00051	Fructose and mannose metabolism
+b2933	cmtA	eco00051	Fructose and mannose metabolism
+b2934	cmtB	eco00051	Fructose and mannose metabolism
+b3565	xylA	eco00051	Fructose and mannose metabolism
+b3599	mtlA	eco00051	Fructose and mannose metabolism
+b3600	mtlD	eco00051	Fructose and mannose metabolism
+b3902	rhaD	eco00051	Fructose and mannose metabolism
+b3903	rhaA	eco00051	Fructose and mannose metabolism
+b3904	rhaB	eco00051	Fructose and mannose metabolism
+b3916	pfkA	eco00051	Fructose and mannose metabolism
+b3919	tpiA	eco00051	Fructose and mannose metabolism
+b3925	glpX	eco00051	Fructose and mannose metabolism
+b4084	alsK	eco00051	Fructose and mannose metabolism
+b4085	alsE	eco00051	Fructose and mannose metabolism
+b4090	rpiB	eco00051	Fructose and mannose metabolism
+b4232	fbp	eco00051	Fructose and mannose metabolism
+b4465	yggP	eco00051	Fructose and mannose metabolism
+b0062	araA	eco00052	Galactose metabolism
+b0344	lacZ	eco00052	Galactose metabolism
+b0403	malZ	eco00052	Galactose metabolism
+b0688	pgm	eco00052	Galactose metabolism
+b0756	galM	eco00052	Galactose metabolism
+b0757	galK	eco00052	Galactose metabolism
+b0758	galT	eco00052	Galactose metabolism
+b0759	galE	eco00052	Galactose metabolism
+b1236	galU	eco00052	Galactose metabolism
+b1723	pfkB	eco00052	Galactose metabolism
+b2036	glf	eco00052	Galactose metabolism
+b2042	galF	eco00052	Galactose metabolism
+b2091	gatD	eco00052	Galactose metabolism
+b2093	gatB	eco00052	Galactose metabolism
+b2094	gatA	eco00052	Galactose metabolism
+b2095	gatZ	eco00052	Galactose metabolism
+b2096	gatY	eco00052	Galactose metabolism
+b2388	glk	eco00052	Galactose metabolism
+b3076	ebgA	eco00052	Galactose metabolism
+b3077	ebgC	eco00052	Galactose metabolism
+b3132	kbaZ	eco00052	Galactose metabolism
+b3133	agaV	eco00052	Galactose metabolism
+b3136	agaS	eco00052	Galactose metabolism
+b3137	kbaY	eco00052	Galactose metabolism
+b3138	agaB	eco00052	Galactose metabolism
+b3139	agaC	eco00052	Galactose metabolism
+b3140	agaD	eco00052	Galactose metabolism
+b3693	dgoK	eco00052	Galactose metabolism
+b3916	pfkA	eco00052	Galactose metabolism
+b4119	melA	eco00052	Galactose metabolism
+b4302	sgcA	eco00052	Galactose metabolism
+b4304	sgcC	eco00052	Galactose metabolism
+b4477	dgoA	eco00052	Galactose metabolism
+b4478	dgoD	eco00052	Galactose metabolism
+b4565	sgcB	eco00052	Galactose metabolism
+b0061	araD	eco00053	Ascorbate and aldarate metabolism
+b1617	uidA	eco00053	Ascorbate and aldarate metabolism
+b2028	ugd	eco00053	Ascorbate and aldarate metabolism
+b2787	gudD	eco00053	Ascorbate and aldarate metabolism
+b3126	garL	eco00053	Ascorbate and aldarate metabolism
+b3128	garD	eco00053	Ascorbate and aldarate metabolism
+b3575	yiaK	eco00053	Ascorbate and aldarate metabolism
+b3580	lyxK	eco00053	Ascorbate and aldarate metabolism
+b3581	sgbH	eco00053	Ascorbate and aldarate metabolism
+b3582	sgbU	eco00053	Ascorbate and aldarate metabolism
+b3583	sgbE	eco00053	Ascorbate and aldarate metabolism
+b4192	ulaG	eco00053	Ascorbate and aldarate metabolism
+b4193	ulaA	eco00053	Ascorbate and aldarate metabolism
+b4194	ulaB	eco00053	Ascorbate and aldarate metabolism
+b4195	ulaC	eco00053	Ascorbate and aldarate metabolism
+b4196	ulaD	eco00053	Ascorbate and aldarate metabolism
+b4197	ulaE	eco00053	Ascorbate and aldarate metabolism
+b4198	ulaF	eco00053	Ascorbate and aldarate metabolism
+b4358	lgoD	eco00053	Ascorbate and aldarate metabolism
+b0180	fabZ	eco00061	Fatty acid biosynthesis
+b0185	accA	eco00061	Fatty acid biosynthesis
+b0954	fabA	eco00061	Fatty acid biosynthesis
+b1091	fabH	eco00061	Fatty acid biosynthesis
+b1092	fabD	eco00061	Fatty acid biosynthesis
+b1093	fabG	eco00061	Fatty acid biosynthesis
+b1095	fabF	eco00061	Fatty acid biosynthesis
+b1288	fabI	eco00061	Fatty acid biosynthesis
+b1805	fadD	eco00061	Fatty acid biosynthesis
+b2316	accD	eco00061	Fatty acid biosynthesis
+b2323	fabB	eco00061	Fatty acid biosynthesis
+b3255	accB	eco00061	Fatty acid biosynthesis
+b3256	accC	eco00061	Fatty acid biosynthesis
+b0221	fadE	eco00071	Fatty acid degradation
+b0356	frmA	eco00071	Fatty acid degradation
+b1241	adhE	eco00071	Fatty acid degradation
+b1393	paaF	eco00071	Fatty acid degradation
+b1478	adhP	eco00071	Fatty acid degradation
+b1805	fadD	eco00071	Fatty acid degradation
+b2224	atoB	eco00071	Fatty acid degradation
+b2341	fadJ	eco00071	Fatty acid degradation
+b2342	fadI	eco00071	Fatty acid degradation
+b2542	hcaD	eco00071	Fatty acid degradation
+b2836	aas	eco00071	Fatty acid degradation
+b2844	yqeF	eco00071	Fatty acid degradation
+b3589	yiaY	eco00071	Fatty acid degradation
+b3845	fadA	eco00071	Fatty acid degradation
+b3846	fadB	eco00071	Fatty acid degradation
+b0583	entD	eco00074	Mycolic acid biosynthesis
+b1092	fabD	eco00074	Mycolic acid biosynthesis
+b2563	acpS	eco00074	Mycolic acid biosynthesis
+b1619	hdhA	eco00121	Secondary bile acid biosynthesis
+b0593	entC	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b0662	ubiF	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b1004	wrbA	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b1686	menI	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2232	ubiG	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2260	menE	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2261	menC	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2262	menB	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2263	menH	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2264	menD	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2265	menF	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2311	ubiX	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2906	ubiI	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b2907	ubiH	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b3157	ubiT	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b3158	ubiU	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b3159	ubiV	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b3833	ubiE	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b3843	ubiD	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b3930	menA	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b4039	ubiC	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b4040	ubiA	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b4211	qorB	eco00130	Ubiquinone and other terpenoid-quinone biosynthesis
+b0428	cyoE	eco00190	Oxidative phosphorylation
+b0429	cyoD	eco00190	Oxidative phosphorylation
+b0430	cyoC	eco00190	Oxidative phosphorylation
+b0431	cyoB	eco00190	Oxidative phosphorylation
+b0432	cyoA	eco00190	Oxidative phosphorylation
+b0721	sdhC	eco00190	Oxidative phosphorylation
+b0722	sdhD	eco00190	Oxidative phosphorylation
+b0723	sdhA	eco00190	Oxidative phosphorylation
+b0724	sdhB	eco00190	Oxidative phosphorylation
+b0733	cydA	eco00190	Oxidative phosphorylation
+b0734	cydB	eco00190	Oxidative phosphorylation
+b0978	appC	eco00190	Oxidative phosphorylation
+b0979	appB	eco00190	Oxidative phosphorylation
+b1109	ndh	eco00190	Oxidative phosphorylation
+b2276	nuoN	eco00190	Oxidative phosphorylation
+b2277	nuoM	eco00190	Oxidative phosphorylation
+b2278	nuoL	eco00190	Oxidative phosphorylation
+b2279	nuoK	eco00190	Oxidative phosphorylation
+b2280	nuoJ	eco00190	Oxidative phosphorylation
+b2281	nuoI	eco00190	Oxidative phosphorylation
+b2282	nuoH	eco00190	Oxidative phosphorylation
+b2283	nuoG	eco00190	Oxidative phosphorylation
+b2284	nuoF	eco00190	Oxidative phosphorylation
+b2285	nuoE	eco00190	Oxidative phosphorylation
+b2286	nuoC	eco00190	Oxidative phosphorylation
+b2287	nuoB	eco00190	Oxidative phosphorylation
+b2288	nuoA	eco00190	Oxidative phosphorylation
+b2501	ppk	eco00190	Oxidative phosphorylation
+b3731	atpC	eco00190	Oxidative phosphorylation
+b3732	atpD	eco00190	Oxidative phosphorylation
+b3733	atpG	eco00190	Oxidative phosphorylation
+b3734	atpA	eco00190	Oxidative phosphorylation
+b3735	atpH	eco00190	Oxidative phosphorylation
+b3736	atpF	eco00190	Oxidative phosphorylation
+b3737	atpE	eco00190	Oxidative phosphorylation
+b3738	atpB	eco00190	Oxidative phosphorylation
+b4151	frdD	eco00190	Oxidative phosphorylation
+b4152	frdC	eco00190	Oxidative phosphorylation
+b4153	frdB	eco00190	Oxidative phosphorylation
+b4154	frdA	eco00190	Oxidative phosphorylation
+b4226	ppa	eco00190	Oxidative phosphorylation
+b4515	cydX	eco00190	Oxidative phosphorylation
+b4592	appX	eco00190	Oxidative phosphorylation
+b0032	carA	eco00220	Arginine biosynthesis
+b0033	carB	eco00220	Arginine biosynthesis
+b0273	argF	eco00220	Arginine biosynthesis
+b0323	yahI	eco00220	Arginine biosynthesis
+b0485	glsA	eco00220	Arginine biosynthesis
+b0521	ybcF	eco00220	Arginine biosynthesis
+b0928	aspC	eco00220	Arginine biosynthesis
+b1524	glsB	eco00220	Arginine biosynthesis
+b1761	gdhA	eco00220	Arginine biosynthesis
+b2290	alaA	eco00220	Arginine biosynthesis
+b2818	argA	eco00220	Arginine biosynthesis
+b2874	yqeA	eco00220	Arginine biosynthesis
+b3172	argG	eco00220	Arginine biosynthesis
+b3359	argD	eco00220	Arginine biosynthesis
+b3870	glnA	eco00220	Arginine biosynthesis
+b3957	argE	eco00220	Arginine biosynthesis
+b3958	argC	eco00220	Arginine biosynthesis
+b3959	argB	eco00220	Arginine biosynthesis
+b3960	argH	eco00220	Arginine biosynthesis
+b4254	argI	eco00220	Arginine biosynthesis
+b0049	apaH	eco00230	Purine metabolism
+b0104	guaC	eco00230	Purine metabolism
+b0125	hpt	eco00230	Purine metabolism
+b0160	dgt	eco00230	Purine metabolism
+b0238	gpt	eco00230	Purine metabolism
+b0284	paoC	eco00230	Purine metabolism
+b0285	paoB	eco00230	Purine metabolism
+b0286	paoA	eco00230	Purine metabolism
+b0323	yahI	eco00230	Purine metabolism
+b0391	ppnP	eco00230	Purine metabolism
+b0469	apt	eco00230	Purine metabolism
+b0474	adk	eco00230	Purine metabolism
+b0477	gsk	eco00230	Purine metabolism
+b0480	ushA	eco00230	Purine metabolism
+b0505	allA	eco00230	Purine metabolism
+b0512	allB	eco00230	Purine metabolism
+b0515	allE	eco00230	Purine metabolism
+b0516	allC	eco00230	Purine metabolism
+b0517	allD	eco00230	Purine metabolism
+b0518	fdrA	eco00230	Purine metabolism
+b0520	ylbF	eco00230	Purine metabolism
+b0521	ybcF	eco00230	Purine metabolism
+b0522	purK	eco00230	Purine metabolism
+b0523	purE	eco00230	Purine metabolism
+b0675	umpH	eco00230	Purine metabolism
+b0688	pgm	eco00230	Purine metabolism
+b1131	purB	eco00230	Purine metabolism
+b1207	prs	eco00230	Purine metabolism
+b1623	add	eco00230	Purine metabolism
+b1849	purT	eco00230	Purine metabolism
+b1970	hiuH	eco00230	Purine metabolism
+b1982	amn	eco00230	Purine metabolism
+b2234	nrdA	eco00230	Purine metabolism
+b2235	nrdB	eco00230	Purine metabolism
+b2291	yfbR	eco00230	Purine metabolism
+b2312	purF	eco00230	Purine metabolism
+b2361	yfdR	eco00230	Purine metabolism
+b2407	xapA	eco00230	Purine metabolism
+b2476	purC	eco00230	Purine metabolism
+b2499	purM	eco00230	Purine metabolism
+b2500	purN	eco00230	Purine metabolism
+b2502	ppx	eco00230	Purine metabolism
+b2507	guaA	eco00230	Purine metabolism
+b2508	guaB	eco00230	Purine metabolism
+b2518	ndk	eco00230	Purine metabolism
+b2557	purL	eco00230	Purine metabolism
+b2593	yfiH	eco00230	Purine metabolism
+b2675	nrdE	eco00230	Purine metabolism
+b2676	nrdF	eco00230	Purine metabolism
+b2744	umpG	eco00230	Purine metabolism
+b2750	cysC	eco00230	Purine metabolism
+b2751	cysN	eco00230	Purine metabolism
+b2752	cysD	eco00230	Purine metabolism
+b2781	mazG	eco00230	Purine metabolism
+b2784	relA	eco00230	Purine metabolism
+b2795	ppnN	eco00230	Purine metabolism
+b2866	xdhA	eco00230	Purine metabolism
+b2867	xdhB	eco00230	Purine metabolism
+b2868	xdhC	eco00230	Purine metabolism
+b2874	yqeA	eco00230	Purine metabolism
+b2883	guaD	eco00230	Purine metabolism
+b2954	rdgB	eco00230	Purine metabolism
+b3032	cpdA	eco00230	Purine metabolism
+b3034	nudF	eco00230	Purine metabolism
+b3380	yhfW	eco00230	Purine metabolism
+b3397	nudE	eco00230	Purine metabolism
+b3399	yrfG	eco00230	Purine metabolism
+b3648	gmk	eco00230	Purine metabolism
+b3650	spoT	eco00230	Purine metabolism
+b3665	adeD	eco00230	Purine metabolism
+b3779	gpp	eco00230	Purine metabolism
+b3806	cyaA	eco00230	Purine metabolism
+b4005	purD	eco00230	Purine metabolism
+b4006	purH	eco00230	Purine metabolism
+b4177	purA	eco00230	Purine metabolism
+b4213	cpdB	eco00230	Purine metabolism
+b4238	nrdD	eco00230	Purine metabolism
+b4383	deoB	eco00230	Purine metabolism
+b4384	deoD	eco00230	Purine metabolism
+b4394	yjjX	eco00230	Purine metabolism
+b4572	ylbE	eco00230	Purine metabolism
+b0030	rihC	eco00240	Pyrimidine metabolism
+b0032	carA	eco00240	Pyrimidine metabolism
+b0033	carB	eco00240	Pyrimidine metabolism
+b0171	pyrH	eco00240	Pyrimidine metabolism
+b0337	codA	eco00240	Pyrimidine metabolism
+b0391	ppnP	eco00240	Pyrimidine metabolism
+b0480	ushA	eco00240	Pyrimidine metabolism
+b0651	rihA	eco00240	Pyrimidine metabolism
+b0675	umpH	eco00240	Pyrimidine metabolism
+b0910	cmk	eco00240	Pyrimidine metabolism
+b0945	pyrD	eco00240	Pyrimidine metabolism
+b1007	rutF	eco00240	Pyrimidine metabolism
+b1008	rutE	eco00240	Pyrimidine metabolism
+b1009	rutD	eco00240	Pyrimidine metabolism
+b1010	rutC	eco00240	Pyrimidine metabolism
+b1011	rutB	eco00240	Pyrimidine metabolism
+b1012	rutA	eco00240	Pyrimidine metabolism
+b1062	pyrC	eco00240	Pyrimidine metabolism
+b1098	tmk	eco00240	Pyrimidine metabolism
+b1238	tdk	eco00240	Pyrimidine metabolism
+b1281	pyrF	eco00240	Pyrimidine metabolism
+b1539	ydfG	eco00240	Pyrimidine metabolism
+b1759	nudG	eco00240	Pyrimidine metabolism
+b2065	dcd	eco00240	Pyrimidine metabolism
+b2066	udk	eco00240	Pyrimidine metabolism
+b2143	cdd	eco00240	Pyrimidine metabolism
+b2146	preT	eco00240	Pyrimidine metabolism
+b2147	preA	eco00240	Pyrimidine metabolism
+b2162	rihB	eco00240	Pyrimidine metabolism
+b2165	psuG	eco00240	Pyrimidine metabolism
+b2166	psuK	eco00240	Pyrimidine metabolism
+b2234	nrdA	eco00240	Pyrimidine metabolism
+b2235	nrdB	eco00240	Pyrimidine metabolism
+b2291	yfbR	eco00240	Pyrimidine metabolism
+b2361	yfdR	eco00240	Pyrimidine metabolism
+b2498	upp	eco00240	Pyrimidine metabolism
+b2518	ndk	eco00240	Pyrimidine metabolism
+b2675	nrdE	eco00240	Pyrimidine metabolism
+b2676	nrdF	eco00240	Pyrimidine metabolism
+b2744	umpG	eco00240	Pyrimidine metabolism
+b2780	pyrG	eco00240	Pyrimidine metabolism
+b2781	mazG	eco00240	Pyrimidine metabolism
+b2795	ppnN	eco00240	Pyrimidine metabolism
+b2827	thyA	eco00240	Pyrimidine metabolism
+b2873	hyuA	eco00240	Pyrimidine metabolism
+b3085	ygjP	eco00240	Pyrimidine metabolism
+b3248	yhdE	eco00240	Pyrimidine metabolism
+b3640	dut	eco00240	Pyrimidine metabolism
+b3642	pyrE	eco00240	Pyrimidine metabolism
+b3831	udp	eco00240	Pyrimidine metabolism
+b4213	cpdB	eco00240	Pyrimidine metabolism
+b4238	nrdD	eco00240	Pyrimidine metabolism
+b4244	pyrI	eco00240	Pyrimidine metabolism
+b4245	pyrB	eco00240	Pyrimidine metabolism
+b4374	yjjG	eco00240	Pyrimidine metabolism
+b4382	deoA	eco00240	Pyrimidine metabolism
+b0032	carA	eco00250	Alanine, aspartate and glutamate metabolism
+b0033	carB	eco00250	Alanine, aspartate and glutamate metabolism
+b0219	yafV	eco00250	Alanine, aspartate and glutamate metabolism
+b0485	glsA	eco00250	Alanine, aspartate and glutamate metabolism
+b0674	asnB	eco00250	Alanine, aspartate and glutamate metabolism
+b0828	iaaA	eco00250	Alanine, aspartate and glutamate metabolism
+b0928	aspC	eco00250	Alanine, aspartate and glutamate metabolism
+b1014	putA	eco00250	Alanine, aspartate and glutamate metabolism
+b1131	purB	eco00250	Alanine, aspartate and glutamate metabolism
+b1302	puuE	eco00250	Alanine, aspartate and glutamate metabolism
+b1493	gadB	eco00250	Alanine, aspartate and glutamate metabolism
+b1524	glsB	eco00250	Alanine, aspartate and glutamate metabolism
+b1525	sad	eco00250	Alanine, aspartate and glutamate metabolism
+b1761	gdhA	eco00250	Alanine, aspartate and glutamate metabolism
+b1767	ansA	eco00250	Alanine, aspartate and glutamate metabolism
+b2290	alaA	eco00250	Alanine, aspartate and glutamate metabolism
+b2312	purF	eco00250	Alanine, aspartate and glutamate metabolism
+b2574	nadB	eco00250	Alanine, aspartate and glutamate metabolism
+b2661	gabD	eco00250	Alanine, aspartate and glutamate metabolism
+b2662	gabT	eco00250	Alanine, aspartate and glutamate metabolism
+b2957	ansB	eco00250	Alanine, aspartate and glutamate metabolism
+b3172	argG	eco00250	Alanine, aspartate and glutamate metabolism
+b3212	gltB	eco00250	Alanine, aspartate and glutamate metabolism
+b3213	gltD	eco00250	Alanine, aspartate and glutamate metabolism
+b3517	gadA	eco00250	Alanine, aspartate and glutamate metabolism
+b3729	glmS	eco00250	Alanine, aspartate and glutamate metabolism
+b3744	asnA	eco00250	Alanine, aspartate and glutamate metabolism
+b3870	glnA	eco00250	Alanine, aspartate and glutamate metabolism
+b3960	argH	eco00250	Alanine, aspartate and glutamate metabolism
+b4139	aspA	eco00250	Alanine, aspartate and glutamate metabolism
+b4177	purA	eco00250	Alanine, aspartate and glutamate metabolism
+b4244	pyrI	eco00250	Alanine, aspartate and glutamate metabolism
+b4245	pyrB	eco00250	Alanine, aspartate and glutamate metabolism
+b0002	thrA	eco00260	Glycine, serine and threonine metabolism
+b0003	thrB	eco00260	Glycine, serine and threonine metabolism
+b0004	thrC	eco00260	Glycine, serine and threonine metabolism
+b0116	lpd	eco00260	Glycine, serine and threonine metabolism
+b0311	betA	eco00260	Glycine, serine and threonine metabolism
+b0312	betB	eco00260	Glycine, serine and threonine metabolism
+b0514	glxK	eco00260	Glycine, serine and threonine metabolism
+b0755	gpmA	eco00260	Glycine, serine and threonine metabolism
+b0870	ltaE	eco00260	Glycine, serine and threonine metabolism
+b0907	serC	eco00260	Glycine, serine and threonine metabolism
+b1033	ghrA	eco00260	Glycine, serine and threonine metabolism
+b1260	trpA	eco00260	Glycine, serine and threonine metabolism
+b1261	trpB	eco00260	Glycine, serine and threonine metabolism
+b1386	tynA	eco00260	Glycine, serine and threonine metabolism
+b1539	ydfG	eco00260	Glycine, serine and threonine metabolism
+b1814	sdaA	eco00260	Glycine, serine and threonine metabolism
+b2366	dsdA	eco00260	Glycine, serine and threonine metabolism
+b2551	glyA	eco00260	Glycine, serine and threonine metabolism
+b2585	pssA	eco00260	Glycine, serine and threonine metabolism
+b2797	sdaB	eco00260	Glycine, serine and threonine metabolism
+b2840	ygeA	eco00260	Glycine, serine and threonine metabolism
+b2903	gcvP	eco00260	Glycine, serine and threonine metabolism
+b2904	gcvH	eco00260	Glycine, serine and threonine metabolism
+b2905	gcvT	eco00260	Glycine, serine and threonine metabolism
+b2913	serA	eco00260	Glycine, serine and threonine metabolism
+b3117	tdcB	eco00260	Glycine, serine and threonine metabolism
+b3124	garK	eco00260	Glycine, serine and threonine metabolism
+b3433	asd	eco00260	Glycine, serine and threonine metabolism
+b3553	ghrB	eco00260	Glycine, serine and threonine metabolism
+b3612	gpmM	eco00260	Glycine, serine and threonine metabolism
+b3616	tdh	eco00260	Glycine, serine and threonine metabolism
+b3617	kbl	eco00260	Glycine, serine and threonine metabolism
+b3772	ilvA	eco00260	Glycine, serine and threonine metabolism
+b3940	metL	eco00260	Glycine, serine and threonine metabolism
+b4024	lysC	eco00260	Glycine, serine and threonine metabolism
+b4388	serB	eco00260	Glycine, serine and threonine metabolism
+b4395	ytjC	eco00260	Glycine, serine and threonine metabolism
+b4471	tdcG	eco00260	Glycine, serine and threonine metabolism
+b0002	thrA	eco00261	Monobactam biosynthesis
+b0031	dapB	eco00261	Monobactam biosynthesis
+b2478	dapA	eco00261	Monobactam biosynthesis
+b2751	cysN	eco00261	Monobactam biosynthesis
+b2752	cysD	eco00261	Monobactam biosynthesis
+b3433	asd	eco00261	Monobactam biosynthesis
+b3940	metL	eco00261	Monobactam biosynthesis
+b4024	lysC	eco00261	Monobactam biosynthesis
+b0002	thrA	eco00270	Cysteine and methionine metabolism
+b0003	thrB	eco00270	Cysteine and methionine metabolism
+b0120	speD	eco00270	Cysteine and methionine metabolism
+b0121	speE	eco00270	Cysteine and methionine metabolism
+b0159	mtn	eco00270	Cysteine and methionine metabolism
+b0261	mmuM	eco00270	Cysteine and methionine metabolism
+b0907	serC	eco00270	Cysteine and methionine metabolism
+b0928	aspC	eco00270	Cysteine and methionine metabolism
+b1622	malY	eco00270	Cysteine and methionine metabolism
+b1814	sdaA	eco00270	Cysteine and methionine metabolism
+b1832	msrC	eco00270	Cysteine and methionine metabolism
+b1919	dcyD	eco00270	Cysteine and methionine metabolism
+b1961	dcm	eco00270	Cysteine and methionine metabolism
+b2414	cysK	eco00270	Cysteine and methionine metabolism
+b2421	cysM	eco00270	Cysteine and methionine metabolism
+b2521	sseA	eco00270	Cysteine and methionine metabolism
+b2593	yfiH	eco00270	Cysteine and methionine metabolism
+b2687	luxS	eco00270	Cysteine and methionine metabolism
+b2688	gshA	eco00270	Cysteine and methionine metabolism
+b2797	sdaB	eco00270	Cysteine and methionine metabolism
+b2840	ygeA	eco00270	Cysteine and methionine metabolism
+b2913	serA	eco00270	Cysteine and methionine metabolism
+b2942	metK	eco00270	Cysteine and methionine metabolism
+b2947	gshB	eco00270	Cysteine and methionine metabolism
+b3008	metC	eco00270	Cysteine and methionine metabolism
+b3236	mdh	eco00270	Cysteine and methionine metabolism
+b3433	asd	eco00270	Cysteine and methionine metabolism
+b3607	cysE	eco00270	Cysteine and methionine metabolism
+b3770	ilvE	eco00270	Cysteine and methionine metabolism
+b3829	metE	eco00270	Cysteine and methionine metabolism
+b3939	metB	eco00270	Cysteine and methionine metabolism
+b3940	metL	eco00270	Cysteine and methionine metabolism
+b4013	metA	eco00270	Cysteine and methionine metabolism
+b4019	metH	eco00270	Cysteine and methionine metabolism
+b4024	lysC	eco00270	Cysteine and methionine metabolism
+b4054	tyrB	eco00270	Cysteine and methionine metabolism
+b4471	tdcG	eco00270	Cysteine and methionine metabolism
+b0116	lpd	eco00280	Valine, leucine and isoleucine degradation
+b1393	paaF	eco00280	Valine, leucine and isoleucine degradation
+b2224	atoB	eco00280	Valine, leucine and isoleucine degradation
+b2341	fadJ	eco00280	Valine, leucine and isoleucine degradation
+b2342	fadI	eco00280	Valine, leucine and isoleucine degradation
+b2662	gabT	eco00280	Valine, leucine and isoleucine degradation
+b2844	yqeF	eco00280	Valine, leucine and isoleucine degradation
+b2917	scpA	eco00280	Valine, leucine and isoleucine degradation
+b3770	ilvE	eco00280	Valine, leucine and isoleucine degradation
+b3845	fadA	eco00280	Valine, leucine and isoleucine degradation
+b3846	fadB	eco00280	Valine, leucine and isoleucine degradation
+b0071	leuD	eco00290	Valine, leucine and isoleucine biosynthesis
+b0072	leuC	eco00290	Valine, leucine and isoleucine biosynthesis
+b0073	leuB	eco00290	Valine, leucine and isoleucine biosynthesis
+b0074	leuA	eco00290	Valine, leucine and isoleucine biosynthesis
+b0077	ilvI	eco00290	Valine, leucine and isoleucine biosynthesis
+b0078	ilvH	eco00290	Valine, leucine and isoleucine biosynthesis
+b2290	alaA	eco00290	Valine, leucine and isoleucine biosynthesis
+b3117	tdcB	eco00290	Valine, leucine and isoleucine biosynthesis
+b3572	avtA	eco00290	Valine, leucine and isoleucine biosynthesis
+b3670	ilvN	eco00290	Valine, leucine and isoleucine biosynthesis
+b3671	ilvB	eco00290	Valine, leucine and isoleucine biosynthesis
+b3769	ilvM	eco00290	Valine, leucine and isoleucine biosynthesis
+b3770	ilvE	eco00290	Valine, leucine and isoleucine biosynthesis
+b3771	ilvD	eco00290	Valine, leucine and isoleucine biosynthesis
+b3772	ilvA	eco00290	Valine, leucine and isoleucine biosynthesis
+b3774	ilvC	eco00290	Valine, leucine and isoleucine biosynthesis
+b0002	thrA	eco00300	Lysine biosynthesis
+b0031	dapB	eco00300	Lysine biosynthesis
+b0085	murE	eco00300	Lysine biosynthesis
+b0086	murF	eco00300	Lysine biosynthesis
+b0166	dapD	eco00300	Lysine biosynthesis
+b2472	dapE	eco00300	Lysine biosynthesis
+b2478	dapA	eco00300	Lysine biosynthesis
+b2838	lysA	eco00300	Lysine biosynthesis
+b3359	argD	eco00300	Lysine biosynthesis
+b3433	asd	eco00300	Lysine biosynthesis
+b3809	dapF	eco00300	Lysine biosynthesis
+b3940	metL	eco00300	Lysine biosynthesis
+b4024	lysC	eco00300	Lysine biosynthesis
+b0116	lpd	eco00310	Lysine degradation
+b0186	ldcC	eco00310	Lysine degradation
+b0727	sucB	eco00310	Lysine degradation
+b1393	paaF	eco00310	Lysine degradation
+b1423	ydcJ	eco00310	Lysine degradation
+b1444	patD	eco00310	Lysine degradation
+b1687	ydiJ	eco00310	Lysine degradation
+b2221	atoD	eco00310	Lysine degradation
+b2222	atoA	eco00310	Lysine degradation
+b2224	atoB	eco00310	Lysine degradation
+b2341	fadJ	eco00310	Lysine degradation
+b2659	glaH	eco00310	Lysine degradation
+b2660	lhgD	eco00310	Lysine degradation
+b2661	gabD	eco00310	Lysine degradation
+b2662	gabT	eco00310	Lysine degradation
+b2840	ygeA	eco00310	Lysine degradation
+b2844	yqeF	eco00310	Lysine degradation
+b3073	patA	eco00310	Lysine degradation
+b3846	fadB	eco00310	Lysine degradation
+b4131	cadA	eco00310	Lysine degradation
+b0120	speD	eco00330	Arginine and proline metabolism
+b0121	speE	eco00330	Arginine and proline metabolism
+b0242	proB	eco00330	Arginine and proline metabolism
+b0243	proA	eco00330	Arginine and proline metabolism
+b0337	codA	eco00330	Arginine and proline metabolism
+b0386	proC	eco00330	Arginine and proline metabolism
+b0693	speF	eco00330	Arginine and proline metabolism
+b0928	aspC	eco00330	Arginine and proline metabolism
+b1014	putA	eco00330	Arginine and proline metabolism
+b1297	puuA	eco00330	Arginine and proline metabolism
+b1298	puuD	eco00330	Arginine and proline metabolism
+b1300	puuC	eco00330	Arginine and proline metabolism
+b1301	puuB	eco00330	Arginine and proline metabolism
+b1444	patD	eco00330	Arginine and proline metabolism
+b1584	speG	eco00330	Arginine and proline metabolism
+b1744	astE	eco00330	Arginine and proline metabolism
+b1745	astB	eco00330	Arginine and proline metabolism
+b1746	astD	eco00330	Arginine and proline metabolism
+b1747	astA	eco00330	Arginine and proline metabolism
+b1748	astC	eco00330	Arginine and proline metabolism
+b2937	speB	eco00330	Arginine and proline metabolism
+b2938	speA	eco00330	Arginine and proline metabolism
+b2965	speC	eco00330	Arginine and proline metabolism
+b3073	patA	eco00330	Arginine and proline metabolism
+b4117	adiA	eco00330	Arginine and proline metabolism
+b0242	proB	eco00332	Carbapenem biosynthesis
+b0243	proA	eco00332	Carbapenem biosynthesis
+b2019	hisG	eco00340	Histidine metabolism
+b2020	hisD	eco00340	Histidine metabolism
+b2021	hisC	eco00340	Histidine metabolism
+b2022	hisB	eco00340	Histidine metabolism
+b2023	hisH	eco00340	Histidine metabolism
+b2024	hisA	eco00340	Histidine metabolism
+b2025	hisF	eco00340	Histidine metabolism
+b2026	hisI	eco00340	Histidine metabolism
+b0356	frmA	eco00350	Tyrosine metabolism
+b0801	hcxB	eco00350	Tyrosine metabolism
+b0928	aspC	eco00350	Tyrosine metabolism
+b1241	adhE	eco00350	Tyrosine metabolism
+b1385	feaB	eco00350	Tyrosine metabolism
+b1386	tynA	eco00350	Tyrosine metabolism
+b1478	adhP	eco00350	Tyrosine metabolism
+b2021	hisC	eco00350	Tyrosine metabolism
+b2661	gabD	eco00350	Tyrosine metabolism
+b3589	yiaY	eco00350	Tyrosine metabolism
+b4054	tyrB	eco00350	Tyrosine metabolism
+b0347	mhpA	eco00360	Phenylalanine metabolism
+b0348	mhpB	eco00360	Phenylalanine metabolism
+b0349	mhpC	eco00360	Phenylalanine metabolism
+b0350	mhpD	eco00360	Phenylalanine metabolism
+b0351	mhpF	eco00360	Phenylalanine metabolism
+b0352	mhpE	eco00360	Phenylalanine metabolism
+b0801	hcxB	eco00360	Phenylalanine metabolism
+b0928	aspC	eco00360	Phenylalanine metabolism
+b1189	dadA	eco00360	Phenylalanine metabolism
+b1385	feaB	eco00360	Phenylalanine metabolism
+b1386	tynA	eco00360	Phenylalanine metabolism
+b1387	paaZ	eco00360	Phenylalanine metabolism
+b1388	paaA	eco00360	Phenylalanine metabolism
+b1389	paaB	eco00360	Phenylalanine metabolism
+b1390	paaC	eco00360	Phenylalanine metabolism
+b1391	paaD	eco00360	Phenylalanine metabolism
+b1392	paaE	eco00360	Phenylalanine metabolism
+b1393	paaF	eco00360	Phenylalanine metabolism
+b1394	paaG	eco00360	Phenylalanine metabolism
+b1395	paaH	eco00360	Phenylalanine metabolism
+b1396	paaI	eco00360	Phenylalanine metabolism
+b1397	paaJ	eco00360	Phenylalanine metabolism
+b1398	paaK	eco00360	Phenylalanine metabolism
+b2021	hisC	eco00360	Phenylalanine metabolism
+b2538	hcaE	eco00360	Phenylalanine metabolism
+b2539	hcaF	eco00360	Phenylalanine metabolism
+b2540	hcaC	eco00360	Phenylalanine metabolism
+b2541	hcaB	eco00360	Phenylalanine metabolism
+b2542	hcaD	eco00360	Phenylalanine metabolism
+b3441	yhhY	eco00360	Phenylalanine metabolism
+b3942	katG	eco00360	Phenylalanine metabolism
+b4054	tyrB	eco00360	Phenylalanine metabolism
+b3830	ysgA	eco00361	Chlorocyclohexane and chlorobenzene degradation
+b0350	mhpD	eco00362	Benzoate degradation
+b0351	mhpF	eco00362	Benzoate degradation
+b0352	mhpE	eco00362	Benzoate degradation
+b1393	paaF	eco00362	Benzoate degradation
+b1395	paaH	eco00362	Benzoate degradation
+b1461	pptA	eco00362	Benzoate degradation
+b2224	atoB	eco00362	Benzoate degradation
+b2341	fadJ	eco00362	Benzoate degradation
+b2342	fadI	eco00362	Benzoate degradation
+b2525	fdx	eco00362	Benzoate degradation
+b2542	hcaD	eco00362	Benzoate degradation
+b2844	yqeF	eco00362	Benzoate degradation
+b3845	fadA	eco00362	Benzoate degradation
+b3846	fadB	eco00362	Benzoate degradation
+b3830	ysgA	eco00364	Fluorobenzoate degradation
+b0116	lpd	eco00380	Tryptophan metabolism
+b0727	sucB	eco00380	Tryptophan metabolism
+b1393	paaF	eco00380	Tryptophan metabolism
+b1732	katE	eco00380	Tryptophan metabolism
+b2224	atoB	eco00380	Tryptophan metabolism
+b2341	fadJ	eco00380	Tryptophan metabolism
+b2844	yqeF	eco00380	Tryptophan metabolism
+b3708	tnaA	eco00380	Tryptophan metabolism
+b3846	fadB	eco00380	Tryptophan metabolism
+b3942	katG	eco00380	Tryptophan metabolism
+b0388	aroL	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b0754	aroG	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b0908	aroA	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b0928	aspC	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b1260	trpA	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b1261	trpB	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b1262	trpC	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b1263	trpD	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b1264	trpE	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b1692	ydiB	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b1693	aroD	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b1704	aroH	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b2021	hisC	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b2329	aroC	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b2599	pheA	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b2600	tyrA	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b2601	aroF	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b3281	aroE	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b3389	aroB	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b3390	aroK	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b4054	tyrB	eco00400	Phenylalanine, tyrosine and tryptophan biosynthesis
+b0928	aspC	eco00401	Novobiocin biosynthesis
+b2021	hisC	eco00401	Novobiocin biosynthesis
+b2600	tyrA	eco00401	Novobiocin biosynthesis
+b4054	tyrB	eco00401	Novobiocin biosynthesis
+b0131	panD	eco00410	beta-Alanine metabolism
+b0133	panC	eco00410	beta-Alanine metabolism
+b1302	puuE	eco00410	beta-Alanine metabolism
+b1386	tynA	eco00410	beta-Alanine metabolism
+b1393	paaF	eco00410	beta-Alanine metabolism
+b1444	patD	eco00410	beta-Alanine metabolism
+b1493	gadB	eco00410	beta-Alanine metabolism
+b2146	preT	eco00410	beta-Alanine metabolism
+b2147	preA	eco00410	beta-Alanine metabolism
+b2341	fadJ	eco00410	beta-Alanine metabolism
+b2662	gabT	eco00410	beta-Alanine metabolism
+b2873	hyuA	eco00410	beta-Alanine metabolism
+b3517	gadA	eco00410	beta-Alanine metabolism
+b3846	fadB	eco00410	beta-Alanine metabolism
+b0368	tauD	eco00430	Taurine and hypotaurine metabolism
+b1493	gadB	eco00430	Taurine and hypotaurine metabolism
+b2296	ackA	eco00430	Taurine and hypotaurine metabolism
+b2297	pta	eco00430	Taurine and hypotaurine metabolism
+b3447	ggt	eco00430	Taurine and hypotaurine metabolism
+b3517	gadA	eco00430	Taurine and hypotaurine metabolism
+b4092	phnP	eco00440	Phosphonate and phosphinate metabolism
+b4093	phnO	eco00440	Phosphonate and phosphinate metabolism
+b4095	phnM	eco00440	Phosphonate and phosphinate metabolism
+b4096	phnL	eco00440	Phosphonate and phosphinate metabolism
+b4098	phnJ	eco00440	Phosphonate and phosphinate metabolism
+b4099	phnI	eco00440	Phosphonate and phosphinate metabolism
+b4100	phnH	eco00440	Phosphonate and phosphinate metabolism
+b4101	phnG	eco00440	Phosphonate and phosphinate metabolism
+b0888	trxB	eco00450	Selenocompound metabolism
+b1587	ynfE	eco00450	Selenocompound metabolism
+b1588	ynfF	eco00450	Selenocompound metabolism
+b1622	malY	eco00450	Selenocompound metabolism
+b1680	sufS	eco00450	Selenocompound metabolism
+b1764	selD	eco00450	Selenocompound metabolism
+b2114	metG	eco00450	Selenocompound metabolism
+b2751	cysN	eco00450	Selenocompound metabolism
+b2752	cysD	eco00450	Selenocompound metabolism
+b2878	ygfK	eco00450	Selenocompound metabolism
+b2880	ygfM	eco00450	Selenocompound metabolism
+b2881	xdhD	eco00450	Selenocompound metabolism
+b3008	metC	eco00450	Selenocompound metabolism
+b3591	selA	eco00450	Selenocompound metabolism
+b3829	metE	eco00450	Selenocompound metabolism
+b3939	metB	eco00450	Selenocompound metabolism
+b4019	metH	eco00450	Selenocompound metabolism
+b0828	iaaA	eco00460	Cyanoamino acid metabolism
+b1767	ansA	eco00460	Cyanoamino acid metabolism
+b2132	bglX	eco00460	Cyanoamino acid metabolism
+b2551	glyA	eco00460	Cyanoamino acid metabolism
+b2957	ansB	eco00460	Cyanoamino acid metabolism
+b3447	ggt	eco00460	Cyanoamino acid metabolism
+b3744	asnA	eco00460	Cyanoamino acid metabolism
+b0088	murD	eco00470	D-Amino acid metabolism
+b0092	ddlB	eco00470	D-Amino acid metabolism
+b0381	ddlA	eco00470	D-Amino acid metabolism
+b0485	glsA	eco00470	D-Amino acid metabolism
+b1189	dadA	eco00470	D-Amino acid metabolism
+b1190	dadX	eco00470	D-Amino acid metabolism
+b1325	ycjG	eco00470	D-Amino acid metabolism
+b1524	glsB	eco00470	D-Amino acid metabolism
+b1919	dcyD	eco00470	D-Amino acid metabolism
+b2366	dsdA	eco00470	D-Amino acid metabolism
+b2838	lysA	eco00470	D-Amino acid metabolism
+b2840	ygeA	eco00470	D-Amino acid metabolism
+b3809	dapF	eco00470	D-Amino acid metabolism
+b3967	murI	eco00470	D-Amino acid metabolism
+b4053	alr	eco00470	D-Amino acid metabolism
+b0121	speE	eco00480	Glutathione metabolism
+b0237	pepD	eco00480	Glutathione metabolism
+b0581	ybdK	eco00480	Glutathione metabolism
+b0693	speF	eco00480	Glutathione metabolism
+b0711	pxpB	eco00480	Glutathione metabolism
+b0712	pxpC	eco00480	Glutathione metabolism
+b0713	pxpA	eco00480	Glutathione metabolism
+b0838	gstB	eco00480	Glutathione metabolism
+b0932	pepN	eco00480	Glutathione metabolism
+b1136	icd	eco00480	Glutathione metabolism
+b1218	chaC	eco00480	Glutathione metabolism
+b1635	gstA	eco00480	Glutathione metabolism
+b1710	btuE	eco00480	Glutathione metabolism
+b1852	zwf	eco00480	Glutathione metabolism
+b2029	gnd	eco00480	Glutathione metabolism
+b2301	yfcF	eco00480	Glutathione metabolism
+b2523	pepB	eco00480	Glutathione metabolism
+b2688	gshA	eco00480	Glutathione metabolism
+b2947	gshB	eco00480	Glutathione metabolism
+b2965	speC	eco00480	Glutathione metabolism
+b2988	gss	eco00480	Glutathione metabolism
+b3447	ggt	eco00480	Glutathione metabolism
+b3500	gor	eco00480	Glutathione metabolism
+b4260	pepA	eco00480	Glutathione metabolism
+b0394	mak	eco00500	Starch and sucrose metabolism
+b0403	malZ	eco00500	Starch and sucrose metabolism
+b0688	pgm	eco00500	Starch and sucrose metabolism
+b1197	treA	eco00500	Starch and sucrose metabolism
+b1236	galU	eco00500	Starch and sucrose metabolism
+b1317	ycjU	eco00500	Starch and sucrose metabolism
+b1621	malX	eco00500	Starch and sucrose metabolism
+b1734	chbF	eco00500	Starch and sucrose metabolism
+b1736	chbA	eco00500	Starch and sucrose metabolism
+b1737	chbC	eco00500	Starch and sucrose metabolism
+b1738	chbB	eco00500	Starch and sucrose metabolism
+b1896	otsA	eco00500	Starch and sucrose metabolism
+b1897	otsB	eco00500	Starch and sucrose metabolism
+b1927	amyA	eco00500	Starch and sucrose metabolism
+b2042	galF	eco00500	Starch and sucrose metabolism
+b2132	bglX	eco00500	Starch and sucrose metabolism
+b2388	glk	eco00500	Starch and sucrose metabolism
+b2417	crr	eco00500	Starch and sucrose metabolism
+b2716	ascB	eco00500	Starch and sucrose metabolism
+b2901	bglA	eco00500	Starch and sucrose metabolism
+b3416	malQ	eco00500	Starch and sucrose metabolism
+b3417	malP	eco00500	Starch and sucrose metabolism
+b3428	glgP	eco00500	Starch and sucrose metabolism
+b3429	glgA	eco00500	Starch and sucrose metabolism
+b3430	glgC	eco00500	Starch and sucrose metabolism
+b3431	glgX	eco00500	Starch and sucrose metabolism
+b3432	glgB	eco00500	Starch and sucrose metabolism
+b3519	treF	eco00500	Starch and sucrose metabolism
+b3533	bcsA	eco00500	Starch and sucrose metabolism
+b3571	malS	eco00500	Starch and sucrose metabolism
+b3682	glvB	eco00500	Starch and sucrose metabolism
+b3683	glvC	eco00500	Starch and sucrose metabolism
+b3721	bglB	eco00500	Starch and sucrose metabolism
+b4025	pgi	eco00500	Starch and sucrose metabolism
+b4239	treC	eco00500	Starch and sucrose metabolism
+b4240	treB	eco00500	Starch and sucrose metabolism
+b0344	lacZ	eco00511	Other glycan degradation
+b3076	ebgA	eco00511	Other glycan degradation
+b3077	ebgC	eco00511	Other glycan degradation
+b0271	yagH	eco00520	Amino sugar and nucleotide sugar metabolism
+b0394	mak	eco00520	Amino sugar and nucleotide sugar metabolism
+b0677	nagA	eco00520	Amino sugar and nucleotide sugar metabolism
+b0678	nagB	eco00520	Amino sugar and nucleotide sugar metabolism
+b0679	nagE	eco00520	Amino sugar and nucleotide sugar metabolism
+b0688	pgm	eco00520	Amino sugar and nucleotide sugar metabolism
+b0757	galK	eco00520	Amino sugar and nucleotide sugar metabolism
+b0758	galT	eco00520	Amino sugar and nucleotide sugar metabolism
+b0759	galE	eco00520	Amino sugar and nucleotide sugar metabolism
+b1101	ptsG	eco00520	Amino sugar and nucleotide sugar metabolism
+b1107	nagZ	eco00520	Amino sugar and nucleotide sugar metabolism
+b1119	nagK	eco00520	Amino sugar and nucleotide sugar metabolism
+b1236	galU	eco00520	Amino sugar and nucleotide sugar metabolism
+b1613	manA	eco00520	Amino sugar and nucleotide sugar metabolism
+b1621	malX	eco00520	Amino sugar and nucleotide sugar metabolism
+b1640	anmK	eco00520	Amino sugar and nucleotide sugar metabolism
+b1817	manX	eco00520	Amino sugar and nucleotide sugar metabolism
+b1818	manY	eco00520	Amino sugar and nucleotide sugar metabolism
+b1819	manZ	eco00520	Amino sugar and nucleotide sugar metabolism
+b2028	ugd	eco00520	Amino sugar and nucleotide sugar metabolism
+b2036	glf	eco00520	Amino sugar and nucleotide sugar metabolism
+b2039	rfbA	eco00520	Amino sugar and nucleotide sugar metabolism
+b2042	galF	eco00520	Amino sugar and nucleotide sugar metabolism
+b2048	cpsG	eco00520	Amino sugar and nucleotide sugar metabolism
+b2049	cpsB	eco00520	Amino sugar and nucleotide sugar metabolism
+b2388	glk	eco00520	Amino sugar and nucleotide sugar metabolism
+b2417	crr	eco00520	Amino sugar and nucleotide sugar metabolism
+b2428	murQ	eco00520	Amino sugar and nucleotide sugar metabolism
+b2429	murP	eco00520	Amino sugar and nucleotide sugar metabolism
+b3133	agaV	eco00520	Amino sugar and nucleotide sugar metabolism
+b3138	agaB	eco00520	Amino sugar and nucleotide sugar metabolism
+b3139	agaC	eco00520	Amino sugar and nucleotide sugar metabolism
+b3140	agaD	eco00520	Amino sugar and nucleotide sugar metabolism
+b3176	glmM	eco00520	Amino sugar and nucleotide sugar metabolism
+b3189	murA	eco00520	Amino sugar and nucleotide sugar metabolism
+b3222	nanK	eco00520	Amino sugar and nucleotide sugar metabolism
+b3223	nanE	eco00520	Amino sugar and nucleotide sugar metabolism
+b3338	chiA	eco00520	Amino sugar and nucleotide sugar metabolism
+b3430	glgC	eco00520	Amino sugar and nucleotide sugar metabolism
+b3729	glmS	eco00520	Amino sugar and nucleotide sugar metabolism
+b3730	glmU	eco00520	Amino sugar and nucleotide sugar metabolism
+b3786	wecB	eco00520	Amino sugar and nucleotide sugar metabolism
+b3789	rffH	eco00520	Amino sugar and nucleotide sugar metabolism
+b3972	murB	eco00520	Amino sugar and nucleotide sugar metabolism
+b4025	pgi	eco00520	Amino sugar and nucleotide sugar metabolism
+b0688	pgm	eco00521	Streptomycin biosynthesis
+b2038	rfbC	eco00521	Streptomycin biosynthesis
+b2039	rfbA	eco00521	Streptomycin biosynthesis
+b2040	rfbD	eco00521	Streptomycin biosynthesis
+b2041	rfbB	eco00521	Streptomycin biosynthesis
+b2388	glk	eco00521	Streptomycin biosynthesis
+b2533	suhB	eco00521	Streptomycin biosynthesis
+b3788	rffG	eco00521	Streptomycin biosynthesis
+b3789	rffH	eco00521	Streptomycin biosynthesis
+b2038	rfbC	eco00523	Polyketide sugar unit biosynthesis
+b2039	rfbA	eco00523	Polyketide sugar unit biosynthesis
+b2040	rfbD	eco00523	Polyketide sugar unit biosynthesis
+b2041	rfbB	eco00523	Polyketide sugar unit biosynthesis
+b3788	rffG	eco00523	Polyketide sugar unit biosynthesis
+b3789	rffH	eco00523	Polyketide sugar unit biosynthesis
+b2039	rfbA	eco00525	Acarbose and validamycin biosynthesis
+b2041	rfbB	eco00525	Acarbose and validamycin biosynthesis
+b3788	rffG	eco00525	Acarbose and validamycin biosynthesis
+b3789	rffH	eco00525	Acarbose and validamycin biosynthesis
+b0096	lpxC	eco00540	Lipopolysaccharide biosynthesis
+b0179	lpxD	eco00540	Lipopolysaccharide biosynthesis
+b0181	lpxA	eco00540	Lipopolysaccharide biosynthesis
+b0182	lpxB	eco00540	Lipopolysaccharide biosynthesis
+b0524	lpxH	eco00540	Lipopolysaccharide biosynthesis
+b0622	pagP	eco00540	Lipopolysaccharide biosynthesis
+b0915	lpxK	eco00540	Lipopolysaccharide biosynthesis
+b1054	lpxL	eco00540	Lipopolysaccharide biosynthesis
+b1855	lpxM	eco00540	Lipopolysaccharide biosynthesis
+b2174	lpxT	eco00540	Lipopolysaccharide biosynthesis
+b2257	arnT	eco00540	Lipopolysaccharide biosynthesis
+b2378	lpxP	eco00540	Lipopolysaccharide biosynthesis
+b3546	eptB	eco00540	Lipopolysaccharide biosynthesis
+b3615	waaH	eco00540	Lipopolysaccharide biosynthesis
+b3620	waaF	eco00540	Lipopolysaccharide biosynthesis
+b3621	waaC	eco00540	Lipopolysaccharide biosynthesis
+b3622	waaL	eco00540	Lipopolysaccharide biosynthesis
+b3623	waaU	eco00540	Lipopolysaccharide biosynthesis
+b3624	waaZ	eco00540	Lipopolysaccharide biosynthesis
+b3625	waaY	eco00540	Lipopolysaccharide biosynthesis
+b3626	waaJ	eco00540	Lipopolysaccharide biosynthesis
+b3627	waaO	eco00540	Lipopolysaccharide biosynthesis
+b3628	waaB	eco00540	Lipopolysaccharide biosynthesis
+b3629	waaS	eco00540	Lipopolysaccharide biosynthesis
+b3630	waaP	eco00540	Lipopolysaccharide biosynthesis
+b3631	waaG	eco00540	Lipopolysaccharide biosynthesis
+b3632	waaQ	eco00540	Lipopolysaccharide biosynthesis
+b3633	waaA	eco00540	Lipopolysaccharide biosynthesis
+b3955	eptC	eco00540	Lipopolysaccharide biosynthesis
+b4114	eptA	eco00540	Lipopolysaccharide biosynthesis
+b0200	gmhB	eco00541	Biosynthesis of various nucleotide sugars
+b0222	gmhA	eco00541	Biosynthesis of various nucleotide sugars
+b0918	kdsB	eco00541	Biosynthesis of various nucleotide sugars
+b1215	kdsA	eco00541	Biosynthesis of various nucleotide sugars
+b1236	galU	eco00541	Biosynthesis of various nucleotide sugars
+b2028	ugd	eco00541	Biosynthesis of various nucleotide sugars
+b2038	rfbC	eco00541	Biosynthesis of various nucleotide sugars
+b2039	rfbA	eco00541	Biosynthesis of various nucleotide sugars
+b2040	rfbD	eco00541	Biosynthesis of various nucleotide sugars
+b2041	rfbB	eco00541	Biosynthesis of various nucleotide sugars
+b2042	galF	eco00541	Biosynthesis of various nucleotide sugars
+b2049	cpsB	eco00541	Biosynthesis of various nucleotide sugars
+b2052	fcl	eco00541	Biosynthesis of various nucleotide sugars
+b2053	gmd	eco00541	Biosynthesis of various nucleotide sugars
+b2253	arnB	eco00541	Biosynthesis of various nucleotide sugars
+b2254	arnC	eco00541	Biosynthesis of various nucleotide sugars
+b2255	arnA	eco00541	Biosynthesis of various nucleotide sugars
+b2256	arnD	eco00541	Biosynthesis of various nucleotide sugars
+b3052	hldE	eco00541	Biosynthesis of various nucleotide sugars
+b3197	kdsD	eco00541	Biosynthesis of various nucleotide sugars
+b3198	kdsC	eco00541	Biosynthesis of various nucleotide sugars
+b3222	nanK	eco00541	Biosynthesis of various nucleotide sugars
+b3225	nanA	eco00541	Biosynthesis of various nucleotide sugars
+b3619	rfaD	eco00541	Biosynthesis of various nucleotide sugars
+b3730	glmU	eco00541	Biosynthesis of various nucleotide sugars
+b3786	wecB	eco00541	Biosynthesis of various nucleotide sugars
+b3787	wecC	eco00541	Biosynthesis of various nucleotide sugars
+b3788	rffG	eco00541	Biosynthesis of various nucleotide sugars
+b3789	rffH	eco00541	Biosynthesis of various nucleotide sugars
+b3790	rffC	eco00541	Biosynthesis of various nucleotide sugars
+b3791	wecE	eco00541	Biosynthesis of various nucleotide sugars
+b2032	wbbK	eco00542	O-Antigen repeat unit biosynthesis
+b2034	wbbI	eco00542	O-Antigen repeat unit biosynthesis
+b3784	rfe	eco00542	O-Antigen repeat unit biosynthesis
+b1021	pgaD	eco00543	Exopolysaccharide biosynthesis
+b1022	pgaC	eco00543	Exopolysaccharide biosynthesis
+b2044	wcaL	eco00543	Exopolysaccharide biosynthesis
+b2045	wcaK	eco00543	Exopolysaccharide biosynthesis
+b2047	wcaJ	eco00543	Exopolysaccharide biosynthesis
+b2050	wcaI	eco00543	Exopolysaccharide biosynthesis
+b2054	wcaF	eco00543	Exopolysaccharide biosynthesis
+b2055	wcaE	eco00543	Exopolysaccharide biosynthesis
+b2057	wcaC	eco00543	Exopolysaccharide biosynthesis
+b2058	wcaB	eco00543	Exopolysaccharide biosynthesis
+b2059	wcaA	eco00543	Exopolysaccharide biosynthesis
+b3607	cysE	eco00543	Exopolysaccharide biosynthesis
+b3784	rfe	eco00543	Exopolysaccharide biosynthesis
+b3794	rffM	eco00543	Exopolysaccharide biosynthesis
+b4481	wecF	eco00543	Exopolysaccharide biosynthesis
+b0084	ftsI	eco00550	Peptidoglycan biosynthesis
+b0085	murE	eco00550	Peptidoglycan biosynthesis
+b0086	murF	eco00550	Peptidoglycan biosynthesis
+b0087	mraY	eco00550	Peptidoglycan biosynthesis
+b0088	murD	eco00550	Peptidoglycan biosynthesis
+b0089	ftsW	eco00550	Peptidoglycan biosynthesis
+b0090	murG	eco00550	Peptidoglycan biosynthesis
+b0091	murC	eco00550	Peptidoglycan biosynthesis
+b0092	ddlB	eco00550	Peptidoglycan biosynthesis
+b0149	mrcB	eco00550	Peptidoglycan biosynthesis
+b0174	ispU	eco00550	Peptidoglycan biosynthesis
+b0381	ddlA	eco00550	Peptidoglycan biosynthesis
+b0632	dacA	eco00550	Peptidoglycan biosynthesis
+b0634	mrdB	eco00550	Peptidoglycan biosynthesis
+b0635	mrdA	eco00550	Peptidoglycan biosynthesis
+b0839	dacC	eco00550	Peptidoglycan biosynthesis
+b0841	ybjG	eco00550	Peptidoglycan biosynthesis
+b2010	dacD	eco00550	Peptidoglycan biosynthesis
+b2430	yfeW	eco00550	Peptidoglycan biosynthesis
+b2519	pbpC	eco00550	Peptidoglycan biosynthesis
+b3057	bacA	eco00550	Peptidoglycan biosynthesis
+b3182	dacB	eco00550	Peptidoglycan biosynthesis
+b3189	murA	eco00550	Peptidoglycan biosynthesis
+b3208	mtgA	eco00550	Peptidoglycan biosynthesis
+b3396	mrcA	eco00550	Peptidoglycan biosynthesis
+b3972	murB	eco00550	Peptidoglycan biosynthesis
+b0841	ybjG	eco00552	Teichoic acid biosynthesis
+b3057	bacA	eco00552	Teichoic acid biosynthesis
+b3784	rfe	eco00552	Teichoic acid biosynthesis
+b0325	yahK	eco00561	Glycerolipid metabolism
+b0514	glxK	eco00561	Glycerolipid metabolism
+b1090	plsX	eco00561	Glycerolipid metabolism
+b1198	dhaM	eco00561	Glycerolipid metabolism
+b1199	dhaL	eco00561	Glycerolipid metabolism
+b1200	dhaK	eco00561	Glycerolipid metabolism
+b3018	plsC	eco00561	Glycerolipid metabolism
+b3059	plsY	eco00561	Glycerolipid metabolism
+b3124	garK	eco00561	Glycerolipid metabolism
+b3926	glpK	eco00561	Glycerolipid metabolism
+b3945	gldA	eco00561	Glycerolipid metabolism
+b4041	plsB	eco00561	Glycerolipid metabolism
+b4042	dgkA	eco00561	Glycerolipid metabolism
+b4119	melA	eco00561	Glycerolipid metabolism
+b0980	appA	eco00562	Inositol phosphate metabolism
+b2533	suhB	eco00562	Inositol phosphate metabolism
+b3919	tpiA	eco00562	Inositol phosphate metabolism
+b0175	cdsA	eco00564	Glycerophospholipid metabolism
+b0418	pgpA	eco00564	Glycerophospholipid metabolism
+b0789	clsB	eco00564	Glycerophospholipid metabolism
+b1046	clsC	eco00564	Glycerophospholipid metabolism
+b1249	clsA	eco00564	Glycerophospholipid metabolism
+b1278	pgpB	eco00564	Glycerophospholipid metabolism
+b1409	ynbB	eco00564	Glycerophospholipid metabolism
+b1912	pgsA	eco00564	Glycerophospholipid metabolism
+b2239	glpQ	eco00564	Glycerophospholipid metabolism
+b2241	glpA	eco00564	Glycerophospholipid metabolism
+b2242	glpB	eco00564	Glycerophospholipid metabolism
+b2243	glpC	eco00564	Glycerophospholipid metabolism
+b2440	eutC	eco00564	Glycerophospholipid metabolism
+b2441	eutB	eco00564	Glycerophospholipid metabolism
+b2451	eutA	eco00564	Glycerophospholipid metabolism
+b2560	pgpC	eco00564	Glycerophospholipid metabolism
+b2585	pssA	eco00564	Glycerophospholipid metabolism
+b2836	aas	eco00564	Glycerophospholipid metabolism
+b3018	plsC	eco00564	Glycerophospholipid metabolism
+b3059	plsY	eco00564	Glycerophospholipid metabolism
+b3426	glpD	eco00564	Glycerophospholipid metabolism
+b3449	ugpQ	eco00564	Glycerophospholipid metabolism
+b3608	gpsA	eco00564	Glycerophospholipid metabolism
+b3821	pldA	eco00564	Glycerophospholipid metabolism
+b3825	pldB	eco00564	Glycerophospholipid metabolism
+b3918	cdh	eco00564	Glycerophospholipid metabolism
+b4041	plsB	eco00564	Glycerophospholipid metabolism
+b4042	dgkA	eco00564	Glycerophospholipid metabolism
+b4160	psd	eco00564	Glycerophospholipid metabolism
+b3821	pldA	eco00565	Ether lipid metabolism
+b3236	mdh	eco00566	Sulfoquinovose metabolism
+b3878	yihQ	eco00566	Sulfoquinovose metabolism
+b3879	yihR	eco00566	Sulfoquinovose metabolism
+b3880	yihS	eco00566	Sulfoquinovose metabolism
+b3881	yihT	eco00566	Sulfoquinovose metabolism
+b3882	yihU	eco00566	Sulfoquinovose metabolism
+b3883	yihV	eco00566	Sulfoquinovose metabolism
+b2342	fadI	eco00592	alpha-Linolenic acid metabolism
+b3821	pldA	eco00592	alpha-Linolenic acid metabolism
+b3845	fadA	eco00592	alpha-Linolenic acid metabolism
+b0344	lacZ	eco00600	Sphingolipid metabolism
+b2981	yghO	eco00600	Sphingolipid metabolism
+b3801	aslA	eco00600	Sphingolipid metabolism
+b4119	melA	eco00600	Sphingolipid metabolism
+b0074	leuA	eco00620	Pyruvate metabolism
+b0114	aceE	eco00620	Pyruvate metabolism
+b0115	aceF	eco00620	Pyruvate metabolism
+b0116	lpd	eco00620	Pyruvate metabolism
+b0185	accA	eco00620	Pyruvate metabolism
+b0212	gloB	eco00620	Pyruvate metabolism
+b0325	yahK	eco00620	Pyruvate metabolism
+b0351	mhpF	eco00620	Pyruvate metabolism
+b0356	frmA	eco00620	Pyruvate metabolism
+b0871	poxB	eco00620	Pyruvate metabolism
+b0903	pflB	eco00620	Pyruvate metabolism
+b0927	gloC	eco00620	Pyruvate metabolism
+b0968	yccX	eco00620	Pyruvate metabolism
+b1033	ghrA	eco00620	Pyruvate metabolism
+b1241	adhE	eco00620	Pyruvate metabolism
+b1378	ydbK	eco00620	Pyruvate metabolism
+b1380	ldhA	eco00620	Pyruvate metabolism
+b1415	aldA	eco00620	Pyruvate metabolism
+b1478	adhP	eco00620	Pyruvate metabolism
+b1479	maeA	eco00620	Pyruvate metabolism
+b1611	fumC	eco00620	Pyruvate metabolism
+b1612	fumA	eco00620	Pyruvate metabolism
+b1651	gloA	eco00620	Pyruvate metabolism
+b1675	fumD	eco00620	Pyruvate metabolism
+b1676	pykF	eco00620	Pyruvate metabolism
+b1702	ppsA	eco00620	Pyruvate metabolism
+b1854	pykA	eco00620	Pyruvate metabolism
+b1967	hchA	eco00620	Pyruvate metabolism
+b2133	dld	eco00620	Pyruvate metabolism
+b2210	mqo	eco00620	Pyruvate metabolism
+b2224	atoB	eco00620	Pyruvate metabolism
+b2296	ackA	eco00620	Pyruvate metabolism
+b2297	pta	eco00620	Pyruvate metabolism
+b2316	accD	eco00620	Pyruvate metabolism
+b2453	eutG	eco00620	Pyruvate metabolism
+b2455	eutE	eco00620	Pyruvate metabolism
+b2458	eutD	eco00620	Pyruvate metabolism
+b2463	maeB	eco00620	Pyruvate metabolism
+b2844	yqeF	eco00620	Pyruvate metabolism
+b2929	fumE	eco00620	Pyruvate metabolism
+b2976	glcB	eco00620	Pyruvate metabolism
+b3114	tdcE	eco00620	Pyruvate metabolism
+b3236	mdh	eco00620	Pyruvate metabolism
+b3255	accB	eco00620	Pyruvate metabolism
+b3256	accC	eco00620	Pyruvate metabolism
+b3403	pck	eco00620	Pyruvate metabolism
+b3553	ghrB	eco00620	Pyruvate metabolism
+b3588	aldB	eco00620	Pyruvate metabolism
+b3589	yiaY	eco00620	Pyruvate metabolism
+b3605	lldD	eco00620	Pyruvate metabolism
+b3956	ppc	eco00620	Pyruvate metabolism
+b4014	aceB	eco00620	Pyruvate metabolism
+b4069	acs	eco00620	Pyruvate metabolism
+b4122	fumB	eco00620	Pyruvate metabolism
+b4151	frdD	eco00620	Pyruvate metabolism
+b4152	frdC	eco00620	Pyruvate metabolism
+b4153	frdB	eco00620	Pyruvate metabolism
+b4154	frdA	eco00620	Pyruvate metabolism
+b4269	ahr	eco00620	Pyruvate metabolism
+b0350	mhpD	eco00621	Dioxin degradation
+b0351	mhpF	eco00621	Dioxin degradation
+b0352	mhpE	eco00621	Dioxin degradation
+b1461	pptA	eco00621	Dioxin degradation
+b0350	mhpD	eco00622	Xylene degradation
+b0351	mhpF	eco00622	Xylene degradation
+b0352	mhpE	eco00622	Xylene degradation
+b1461	pptA	eco00622	Xylene degradation
+b3830	ysgA	eco00623	Toluene degradation
+b0356	frmA	eco00625	Chloroalkane and chloroalkene degradation
+b1241	adhE	eco00625	Chloroalkane and chloroalkene degradation
+b1478	adhP	eco00625	Chloroalkane and chloroalkene degradation
+b3589	yiaY	eco00625	Chloroalkane and chloroalkene degradation
+b0356	frmA	eco00626	Naphthalene degradation
+b1241	adhE	eco00626	Naphthalene degradation
+b1478	adhP	eco00626	Naphthalene degradation
+b3589	yiaY	eco00626	Naphthalene degradation
+b0968	yccX	eco00627	Aminobenzoate degradation
+b1393	paaF	eco00627	Aminobenzoate degradation
+b1694	ydiF	eco00627	Aminobenzoate degradation
+b2221	atoD	eco00627	Aminobenzoate degradation
+b2222	atoA	eco00627	Aminobenzoate degradation
+b2311	ubiX	eco00627	Aminobenzoate degradation
+b0116	lpd	eco00630	Glyoxylate and dicarboxylate metabolism
+b0118	acnB	eco00630	Glyoxylate and dicarboxylate metabolism
+b0333	prpC	eco00630	Glyoxylate and dicarboxylate metabolism
+b0507	gcl	eco00630	Glyoxylate and dicarboxylate metabolism
+b0508	hyi	eco00630	Glyoxylate and dicarboxylate metabolism
+b0509	glxR	eco00630	Glyoxylate and dicarboxylate metabolism
+b0514	glxK	eco00630	Glyoxylate and dicarboxylate metabolism
+b0720	gltA	eco00630	Glyoxylate and dicarboxylate metabolism
+b1033	ghrA	eco00630	Glyoxylate and dicarboxylate metabolism
+b1232	purU	eco00630	Glyoxylate and dicarboxylate metabolism
+b1276	acnA	eco00630	Glyoxylate and dicarboxylate metabolism
+b1415	aldA	eco00630	Glyoxylate and dicarboxylate metabolism
+b1732	katE	eco00630	Glyoxylate and dicarboxylate metabolism
+b1800	dmlA	eco00630	Glyoxylate and dicarboxylate metabolism
+b1850	eda	eco00630	Glyoxylate and dicarboxylate metabolism
+b2224	atoB	eco00630	Glyoxylate and dicarboxylate metabolism
+b2373	oxc	eco00630	Glyoxylate and dicarboxylate metabolism
+b2374	frc	eco00630	Glyoxylate and dicarboxylate metabolism
+b2551	glyA	eco00630	Glyoxylate and dicarboxylate metabolism
+b2799	fucO	eco00630	Glyoxylate and dicarboxylate metabolism
+b2844	yqeF	eco00630	Glyoxylate and dicarboxylate metabolism
+b2903	gcvP	eco00630	Glyoxylate and dicarboxylate metabolism
+b2904	gcvH	eco00630	Glyoxylate and dicarboxylate metabolism
+b2905	gcvT	eco00630	Glyoxylate and dicarboxylate metabolism
+b2917	scpA	eco00630	Glyoxylate and dicarboxylate metabolism
+b2976	glcB	eco00630	Glyoxylate and dicarboxylate metabolism
+b2979	glcD	eco00630	Glyoxylate and dicarboxylate metabolism
+b3061	ttdA	eco00630	Glyoxylate and dicarboxylate metabolism
+b3062	ttdB	eco00630	Glyoxylate and dicarboxylate metabolism
+b3124	garK	eco00630	Glyoxylate and dicarboxylate metabolism
+b3125	garR	eco00630	Glyoxylate and dicarboxylate metabolism
+b3236	mdh	eco00630	Glyoxylate and dicarboxylate metabolism
+b3385	gph	eco00630	Glyoxylate and dicarboxylate metabolism
+b3553	ghrB	eco00630	Glyoxylate and dicarboxylate metabolism
+b3870	glnA	eco00630	Glyoxylate and dicarboxylate metabolism
+b3892	fdoI	eco00630	Glyoxylate and dicarboxylate metabolism
+b3893	fdoH	eco00630	Glyoxylate and dicarboxylate metabolism
+b3894	fdoG	eco00630	Glyoxylate and dicarboxylate metabolism
+b4014	aceB	eco00630	Glyoxylate and dicarboxylate metabolism
+b4015	aceA	eco00630	Glyoxylate and dicarboxylate metabolism
+b4069	acs	eco00630	Glyoxylate and dicarboxylate metabolism
+b4467	glcF	eco00630	Glyoxylate and dicarboxylate metabolism
+b4468	glcE	eco00630	Glyoxylate and dicarboxylate metabolism
+b0578	nfsB	eco00633	Nitrotoluene degradation
+b0851	nfsA	eco00633	Nitrotoluene degradation
+b0972	hyaA	eco00633	Nitrotoluene degradation
+b0973	hyaB	eco00633	Nitrotoluene degradation
+b1650	nemA	eco00633	Nitrotoluene degradation
+b2994	hybC	eco00633	Nitrotoluene degradation
+b2997	hybO	eco00633	Nitrotoluene degradation
+b0116	lpd	eco00640	Propanoate metabolism
+b0118	acnB	eco00640	Propanoate metabolism
+b0185	accA	eco00640	Propanoate metabolism
+b0331	prpB	eco00640	Propanoate metabolism
+b0333	prpC	eco00640	Propanoate metabolism
+b0334	prpD	eco00640	Propanoate metabolism
+b0335	prpE	eco00640	Propanoate metabolism
+b0728	sucC	eco00640	Propanoate metabolism
+b0729	sucD	eco00640	Propanoate metabolism
+b0903	pflB	eco00640	Propanoate metabolism
+b0963	mgsA	eco00640	Propanoate metabolism
+b1276	acnA	eco00640	Propanoate metabolism
+b1302	puuE	eco00640	Propanoate metabolism
+b1393	paaF	eco00640	Propanoate metabolism
+b1771	ydjG	eco00640	Propanoate metabolism
+b2296	ackA	eco00640	Propanoate metabolism
+b2297	pta	eco00640	Propanoate metabolism
+b2316	accD	eco00640	Propanoate metabolism
+b2341	fadJ	eco00640	Propanoate metabolism
+b2662	gabT	eco00640	Propanoate metabolism
+b2799	fucO	eco00640	Propanoate metabolism
+b2917	scpA	eco00640	Propanoate metabolism
+b2919	scpB	eco00640	Propanoate metabolism
+b2920	scpC	eco00640	Propanoate metabolism
+b3011	yqhD	eco00640	Propanoate metabolism
+b3114	tdcE	eco00640	Propanoate metabolism
+b3115	tdcD	eco00640	Propanoate metabolism
+b3253	yhdH	eco00640	Propanoate metabolism
+b3255	accB	eco00640	Propanoate metabolism
+b3256	accC	eco00640	Propanoate metabolism
+b3846	fadB	eco00640	Propanoate metabolism
+b3945	gldA	eco00640	Propanoate metabolism
+b4015	aceA	eco00640	Propanoate metabolism
+b4069	acs	eco00640	Propanoate metabolism
+b0077	ilvI	eco00650	Butanoate metabolism
+b0078	ilvH	eco00650	Butanoate metabolism
+b0351	mhpF	eco00650	Butanoate metabolism
+b0721	sdhC	eco00650	Butanoate metabolism
+b0722	sdhD	eco00650	Butanoate metabolism
+b0723	sdhA	eco00650	Butanoate metabolism
+b0724	sdhB	eco00650	Butanoate metabolism
+b0903	pflB	eco00650	Butanoate metabolism
+b1241	adhE	eco00650	Butanoate metabolism
+b1302	puuE	eco00650	Butanoate metabolism
+b1378	ydbK	eco00650	Butanoate metabolism
+b1393	paaF	eco00650	Butanoate metabolism
+b1395	paaH	eco00650	Butanoate metabolism
+b1493	gadB	eco00650	Butanoate metabolism
+b1525	sad	eco00650	Butanoate metabolism
+b1694	ydiF	eco00650	Butanoate metabolism
+b1800	dmlA	eco00650	Butanoate metabolism
+b2221	atoD	eco00650	Butanoate metabolism
+b2222	atoA	eco00650	Butanoate metabolism
+b2224	atoB	eco00650	Butanoate metabolism
+b2341	fadJ	eco00650	Butanoate metabolism
+b2661	gabD	eco00650	Butanoate metabolism
+b2662	gabT	eco00650	Butanoate metabolism
+b2844	yqeF	eco00650	Butanoate metabolism
+b3114	tdcE	eco00650	Butanoate metabolism
+b3517	gadA	eco00650	Butanoate metabolism
+b3670	ilvN	eco00650	Butanoate metabolism
+b3671	ilvB	eco00650	Butanoate metabolism
+b3769	ilvM	eco00650	Butanoate metabolism
+b3846	fadB	eco00650	Butanoate metabolism
+b3882	yihU	eco00650	Butanoate metabolism
+b4151	frdD	eco00650	Butanoate metabolism
+b4152	frdC	eco00650	Butanoate metabolism
+b4153	frdB	eco00650	Butanoate metabolism
+b4154	frdA	eco00650	Butanoate metabolism
+b0071	leuD	eco00660	C5-Branched dibasic acid metabolism
+b0072	leuC	eco00660	C5-Branched dibasic acid metabolism
+b0073	leuB	eco00660	C5-Branched dibasic acid metabolism
+b0077	ilvI	eco00660	C5-Branched dibasic acid metabolism
+b0078	ilvH	eco00660	C5-Branched dibasic acid metabolism
+b0728	sucC	eco00660	C5-Branched dibasic acid metabolism
+b0729	sucD	eco00660	C5-Branched dibasic acid metabolism
+b3670	ilvN	eco00660	C5-Branched dibasic acid metabolism
+b3671	ilvB	eco00660	C5-Branched dibasic acid metabolism
+b3769	ilvM	eco00660	C5-Branched dibasic acid metabolism
+b0048	folA	eco00670	One carbon pool by folate
+b0116	lpd	eco00670	One carbon pool by folate
+b0261	mmuM	eco00670	One carbon pool by folate
+b0311	betA	eco00670	One carbon pool by folate
+b0312	betB	eco00670	One carbon pool by folate
+b0529	folD	eco00670	One carbon pool by folate
+b1232	purU	eco00670	One carbon pool by folate
+b1606	folM	eco00670	One carbon pool by folate
+b2500	purN	eco00670	One carbon pool by folate
+b2551	glyA	eco00670	One carbon pool by folate
+b2827	thyA	eco00670	One carbon pool by folate
+b2903	gcvP	eco00670	One carbon pool by folate
+b2904	gcvH	eco00670	One carbon pool by folate
+b2905	gcvT	eco00670	One carbon pool by folate
+b2912	fau	eco00670	One carbon pool by folate
+b2942	metK	eco00670	One carbon pool by folate
+b3941	metF	eco00670	One carbon pool by folate
+b4006	purH	eco00670	One carbon pool by folate
+b4019	metH	eco00670	One carbon pool by folate
+b0355	frmB	eco00680	Methane metabolism
+b0356	frmA	eco00680	Methane metabolism
+b0755	gpmA	eco00680	Methane metabolism
+b0907	serC	eco00680	Methane metabolism
+b0996	torC	eco00680	Methane metabolism
+b0997	torA	eco00680	Methane metabolism
+b0998	torD	eco00680	Methane metabolism
+b1702	ppsA	eco00680	Methane metabolism
+b1723	pfkB	eco00680	Methane metabolism
+b1872	torZ	eco00680	Methane metabolism
+b1873	torY	eco00680	Methane metabolism
+b2097	fbaB	eco00680	Methane metabolism
+b2154	yeiG	eco00680	Methane metabolism
+b2296	ackA	eco00680	Methane metabolism
+b2297	pta	eco00680	Methane metabolism
+b2551	glyA	eco00680	Methane metabolism
+b2779	eno	eco00680	Methane metabolism
+b2913	serA	eco00680	Methane metabolism
+b2925	fbaA	eco00680	Methane metabolism
+b2930	yggF	eco00680	Methane metabolism
+b3236	mdh	eco00680	Methane metabolism
+b3612	gpmM	eco00680	Methane metabolism
+b3892	fdoI	eco00680	Methane metabolism
+b3893	fdoH	eco00680	Methane metabolism
+b3894	fdoG	eco00680	Methane metabolism
+b3916	pfkA	eco00680	Methane metabolism
+b3925	glpX	eco00680	Methane metabolism
+b3956	ppc	eco00680	Methane metabolism
+b4069	acs	eco00680	Methane metabolism
+b4079	fdhF	eco00680	Methane metabolism
+b4232	fbp	eco00680	Methane metabolism
+b4388	serB	eco00680	Methane metabolism
+b4395	ytjC	eco00680	Methane metabolism
+b0008	talB	eco00710	Carbon fixation by Calvin cycle
+b1779	gapA	eco00710	Carbon fixation by Calvin cycle
+b2097	fbaB	eco00710	Carbon fixation by Calvin cycle
+b2463	maeB	eco00710	Carbon fixation by Calvin cycle
+b2464	talA	eco00710	Carbon fixation by Calvin cycle
+b2465	tktB	eco00710	Carbon fixation by Calvin cycle
+b2914	rpiA	eco00710	Carbon fixation by Calvin cycle
+b2925	fbaA	eco00710	Carbon fixation by Calvin cycle
+b2926	pgk	eco00710	Carbon fixation by Calvin cycle
+b2930	yggF	eco00710	Carbon fixation by Calvin cycle
+b2935	tktA	eco00710	Carbon fixation by Calvin cycle
+b3236	mdh	eco00710	Carbon fixation by Calvin cycle
+b3355	prkB	eco00710	Carbon fixation by Calvin cycle
+b3386	rpe	eco00710	Carbon fixation by Calvin cycle
+b3403	pck	eco00710	Carbon fixation by Calvin cycle
+b3919	tpiA	eco00710	Carbon fixation by Calvin cycle
+b3925	glpX	eco00710	Carbon fixation by Calvin cycle
+b3956	ppc	eco00710	Carbon fixation by Calvin cycle
+b4090	rpiB	eco00710	Carbon fixation by Calvin cycle
+b4232	fbp	eco00710	Carbon fixation by Calvin cycle
+b0118	acnB	eco00720	Other carbon fixation pathways
+b0185	accA	eco00720	Other carbon fixation pathways
+b0529	folD	eco00720	Other carbon fixation pathways
+b0721	sdhC	eco00720	Other carbon fixation pathways
+b0722	sdhD	eco00720	Other carbon fixation pathways
+b0723	sdhA	eco00720	Other carbon fixation pathways
+b0724	sdhB	eco00720	Other carbon fixation pathways
+b0728	sucC	eco00720	Other carbon fixation pathways
+b0729	sucD	eco00720	Other carbon fixation pathways
+b1136	icd	eco00720	Other carbon fixation pathways
+b1276	acnA	eco00720	Other carbon fixation pathways
+b1378	ydbK	eco00720	Other carbon fixation pathways
+b1611	fumC	eco00720	Other carbon fixation pathways
+b1612	fumA	eco00720	Other carbon fixation pathways
+b1675	fumD	eco00720	Other carbon fixation pathways
+b1702	ppsA	eco00720	Other carbon fixation pathways
+b2224	atoB	eco00720	Other carbon fixation pathways
+b2296	ackA	eco00720	Other carbon fixation pathways
+b2297	pta	eco00720	Other carbon fixation pathways
+b2316	accD	eco00720	Other carbon fixation pathways
+b2844	yqeF	eco00720	Other carbon fixation pathways
+b2917	scpA	eco00720	Other carbon fixation pathways
+b2929	fumE	eco00720	Other carbon fixation pathways
+b3236	mdh	eco00720	Other carbon fixation pathways
+b3255	accB	eco00720	Other carbon fixation pathways
+b3256	accC	eco00720	Other carbon fixation pathways
+b3941	metF	eco00720	Other carbon fixation pathways
+b3956	ppc	eco00720	Other carbon fixation pathways
+b4069	acs	eco00720	Other carbon fixation pathways
+b4079	fdhF	eco00720	Other carbon fixation pathways
+b4122	fumB	eco00720	Other carbon fixation pathways
+b4151	frdD	eco00720	Other carbon fixation pathways
+b4152	frdC	eco00720	Other carbon fixation pathways
+b4153	frdB	eco00720	Other carbon fixation pathways
+b4154	frdA	eco00720	Other carbon fixation pathways
+b0383	phoA	eco00730	Thiamine metabolism
+b0417	thiL	eco00730	Thiamine metabolism
+b0420	dxs	eco00730	Thiamine metabolism
+b0423	thiI	eco00730	Thiamine metabolism
+b0474	adk	eco00730	Thiamine metabolism
+b1106	thiK	eco00730	Thiamine metabolism
+b2103	thiD	eco00730	Thiamine metabolism
+b2104	thiM	eco00730	Thiamine metabolism
+b2530	iscS	eco00730	Thiamine metabolism
+b3990	thiH	eco00730	Thiamine metabolism
+b3991	thiG	eco00730	Thiamine metabolism
+b3992	thiF	eco00730	Thiamine metabolism
+b3993	thiE	eco00730	Thiamine metabolism
+b3994	thiC	eco00730	Thiamine metabolism
+b4161	rsgA	eco00730	Thiamine metabolism
+b0025	ribF	eco00740	Riboflavin metabolism
+b0414	ribD	eco00740	Riboflavin metabolism
+b0415	ribE	eco00740	Riboflavin metabolism
+b0844	ybjI	eco00740	Riboflavin metabolism
+b0937	ssuE	eco00740	Riboflavin metabolism
+b0980	appA	eco00740	Riboflavin metabolism
+b1134	nudJ	eco00740	Riboflavin metabolism
+b1277	ribA	eco00740	Riboflavin metabolism
+b1662	ribC	eco00740	Riboflavin metabolism
+b2104	thiM	eco00740	Riboflavin metabolism
+b2311	ubiX	eco00740	Riboflavin metabolism
+b3034	nudF	eco00740	Riboflavin metabolism
+b3041	ribB	eco00740	Riboflavin metabolism
+b3812	yigB	eco00740	Riboflavin metabolism
+b3844	fre	eco00740	Riboflavin metabolism
+b4055	aphA	eco00740	Riboflavin metabolism
+b0004	thrC	eco00750	Vitamin B6 metabolism
+b0052	pdxA	eco00750	Vitamin B6 metabolism
+b0766	ybhA	eco00750	Vitamin B6 metabolism
+b0907	serC	eco00750	Vitamin B6 metabolism
+b1406	pdxI	eco00750	Vitamin B6 metabolism
+b1636	pdxY	eco00750	Vitamin B6 metabolism
+b1638	pdxH	eco00750	Vitamin B6 metabolism
+b2320	pdxB	eco00750	Vitamin B6 metabolism
+b2418	pdxK	eco00750	Vitamin B6 metabolism
+b2564	pdxJ	eco00750	Vitamin B6 metabolism
+b2927	epd	eco00750	Vitamin B6 metabolism
+b3826	yigL	eco00750	Vitamin B6 metabolism
+b0109	nadC	eco00760	Nicotinate and nicotinamide metabolism
+b0480	ushA	eco00760	Nicotinate and nicotinamide metabolism
+b0639	nadD	eco00760	Nicotinate and nicotinamide metabolism
+b0675	umpH	eco00760	Nicotinate and nicotinamide metabolism
+b0750	nadA	eco00760	Nicotinate and nicotinamide metabolism
+b0931	pncB	eco00760	Nicotinate and nicotinamide metabolism
+b1120	cobB	eco00760	Nicotinate and nicotinamide metabolism
+b1525	sad	eco00760	Nicotinate and nicotinamide metabolism
+b1602	pntB	eco00760	Nicotinate and nicotinamide metabolism
+b1603	pntA	eco00760	Nicotinate and nicotinamide metabolism
+b1740	nadE	eco00760	Nicotinate and nicotinamide metabolism
+b1768	pncA	eco00760	Nicotinate and nicotinamide metabolism
+b2407	xapA	eco00760	Nicotinate and nicotinamide metabolism
+b2574	nadB	eco00760	Nicotinate and nicotinamide metabolism
+b2615	nadK	eco00760	Nicotinate and nicotinamide metabolism
+b2661	gabD	eco00760	Nicotinate and nicotinamide metabolism
+b2700	pncC	eco00760	Nicotinate and nicotinamide metabolism
+b2744	umpG	eco00760	Nicotinate and nicotinamide metabolism
+b2781	mazG	eco00760	Nicotinate and nicotinamide metabolism
+b3962	sthA	eco00760	Nicotinate and nicotinamide metabolism
+b3996	nudC	eco00760	Nicotinate and nicotinamide metabolism
+b4384	deoD	eco00760	Nicotinate and nicotinamide metabolism
+b4390	nadR	eco00760	Nicotinate and nicotinamide metabolism
+b0077	ilvI	eco00770	Pantothenate and CoA biosynthesis
+b0078	ilvH	eco00770	Pantothenate and CoA biosynthesis
+b0103	coaE	eco00770	Pantothenate and CoA biosynthesis
+b0131	panD	eco00770	Pantothenate and CoA biosynthesis
+b0133	panC	eco00770	Pantothenate and CoA biosynthesis
+b0134	panB	eco00770	Pantothenate and CoA biosynthesis
+b0404	acpH	eco00770	Pantothenate and CoA biosynthesis
+b0425	panE	eco00770	Pantothenate and CoA biosynthesis
+b0583	entD	eco00770	Pantothenate and CoA biosynthesis
+b2146	preT	eco00770	Pantothenate and CoA biosynthesis
+b2147	preA	eco00770	Pantothenate and CoA biosynthesis
+b2563	acpS	eco00770	Pantothenate and CoA biosynthesis
+b2781	mazG	eco00770	Pantothenate and CoA biosynthesis
+b2873	hyuA	eco00770	Pantothenate and CoA biosynthesis
+b3475	acpT	eco00770	Pantothenate and CoA biosynthesis
+b3634	coaD	eco00770	Pantothenate and CoA biosynthesis
+b3639	dfp	eco00770	Pantothenate and CoA biosynthesis
+b3670	ilvN	eco00770	Pantothenate and CoA biosynthesis
+b3671	ilvB	eco00770	Pantothenate and CoA biosynthesis
+b3769	ilvM	eco00770	Pantothenate and CoA biosynthesis
+b3770	ilvE	eco00770	Pantothenate and CoA biosynthesis
+b3771	ilvD	eco00770	Pantothenate and CoA biosynthesis
+b3774	ilvC	eco00770	Pantothenate and CoA biosynthesis
+b3974	coaA	eco00770	Pantothenate and CoA biosynthesis
+b0180	fabZ	eco00780	Biotin metabolism
+b0774	bioA	eco00780	Biotin metabolism
+b0775	bioB	eco00780	Biotin metabolism
+b0776	bioF	eco00780	Biotin metabolism
+b0777	bioC	eco00780	Biotin metabolism
+b0778	bioD	eco00780	Biotin metabolism
+b1093	fabG	eco00780	Biotin metabolism
+b1095	fabF	eco00780	Biotin metabolism
+b1288	fabI	eco00780	Biotin metabolism
+b1593	bidA	eco00780	Biotin metabolism
+b2323	fabB	eco00780	Biotin metabolism
+b3412	bioH	eco00780	Biotin metabolism
+b3551	bisC	eco00780	Biotin metabolism
+b3973	birA	eco00780	Biotin metabolism
+b0114	aceE	eco00785	Lipoic acid metabolism
+b0115	aceF	eco00785	Lipoic acid metabolism
+b0116	lpd	eco00785	Lipoic acid metabolism
+b0628	lipA	eco00785	Lipoic acid metabolism
+b0630	lipB	eco00785	Lipoic acid metabolism
+b0726	sucA	eco00785	Lipoic acid metabolism
+b0727	sucB	eco00785	Lipoic acid metabolism
+b2903	gcvP	eco00785	Lipoic acid metabolism
+b2904	gcvH	eco00785	Lipoic acid metabolism
+b2905	gcvT	eco00785	Lipoic acid metabolism
+b4386	lplA	eco00785	Lipoic acid metabolism
+b0009	mog	eco00790	Folate biosynthesis
+b0048	folA	eco00790	Folate biosynthesis
+b0142	folK	eco00790	Folate biosynthesis
+b0383	phoA	eco00790	Folate biosynthesis
+b0444	queC	eco00790	Folate biosynthesis
+b0781	moaA	eco00790	Folate biosynthesis
+b0782	moaB	eco00790	Folate biosynthesis
+b0783	moaC	eco00790	Folate biosynthesis
+b0785	moaE	eco00790	Folate biosynthesis
+b0827	moeA	eco00790	Folate biosynthesis
+b1096	pabC	eco00790	Folate biosynthesis
+b1277	ribA	eco00790	Folate biosynthesis
+b1606	folM	eco00790	Folate biosynthesis
+b1812	pabB	eco00790	Folate biosynthesis
+b1865	nudB	eco00790	Folate biosynthesis
+b2153	folE	eco00790	Folate biosynthesis
+b2303	folX	eco00790	Folate biosynthesis
+b2315	folC	eco00790	Folate biosynthesis
+b2765	queD	eco00790	Folate biosynthesis
+b2777	queE	eco00790	Folate biosynthesis
+b2794	queF	eco00790	Folate biosynthesis
+b2877	mocA	eco00790	Folate biosynthesis
+b3058	folB	eco00790	Folate biosynthesis
+b3177	folP	eco00790	Folate biosynthesis
+b3360	pabA	eco00790	Folate biosynthesis
+b3857	mobA	eco00790	Folate biosynthesis
+b0154	hemL	eco00860	Porphyrin metabolism
+b0369	hemB	eco00860	Porphyrin metabolism
+b0428	cyoE	eco00860	Porphyrin metabolism
+b0475	hemH	eco00860	Porphyrin metabolism
+b0638	cobC	eco00860	Porphyrin metabolism
+b1210	hemA	eco00860	Porphyrin metabolism
+b1270	btuR	eco00860	Porphyrin metabolism
+b1617	uidA	eco00860	Porphyrin metabolism
+b1991	cobT	eco00860	Porphyrin metabolism
+b1992	cobS	eco00860	Porphyrin metabolism
+b1993	cobU	eco00860	Porphyrin metabolism
+b2400	gltX	eco00860	Porphyrin metabolism
+b2436	hemF	eco00860	Porphyrin metabolism
+b2459	eutT	eco00860	Porphyrin metabolism
+b3336	bfr	eco00860	Porphyrin metabolism
+b3368	cysG	eco00860	Porphyrin metabolism
+b3803	hemX	eco00860	Porphyrin metabolism
+b3804	hemD	eco00860	Porphyrin metabolism
+b3805	hemC	eco00860	Porphyrin metabolism
+b3850	hemG	eco00860	Porphyrin metabolism
+b3867	hemN	eco00860	Porphyrin metabolism
+b3997	hemE	eco00860	Porphyrin metabolism
+b0029	ispH	eco00900	Terpenoid backbone biosynthesis
+b0173	dxr	eco00900	Terpenoid backbone biosynthesis
+b0174	ispU	eco00900	Terpenoid backbone biosynthesis
+b0420	dxs	eco00900	Terpenoid backbone biosynthesis
+b0421	ispA	eco00900	Terpenoid backbone biosynthesis
+b1208	ispE	eco00900	Terpenoid backbone biosynthesis
+b2224	atoB	eco00900	Terpenoid backbone biosynthesis
+b2311	ubiX	eco00900	Terpenoid backbone biosynthesis
+b2515	ispG	eco00900	Terpenoid backbone biosynthesis
+b2746	ispF	eco00900	Terpenoid backbone biosynthesis
+b2747	ispD	eco00900	Terpenoid backbone biosynthesis
+b2844	yqeF	eco00900	Terpenoid backbone biosynthesis
+b2889	idi	eco00900	Terpenoid backbone biosynthesis
+b3187	ispB	eco00900	Terpenoid backbone biosynthesis
+b1393	paaF	eco00907	Pinene, camphor and geraniol degradation
+b2341	fadJ	eco00907	Pinene, camphor and geraniol degradation
+b2342	fadI	eco00907	Pinene, camphor and geraniol degradation
+b3845	fadA	eco00907	Pinene, camphor and geraniol degradation
+b3846	fadB	eco00907	Pinene, camphor and geraniol degradation
+b4269	ahr	eco00907	Pinene, camphor and geraniol degradation
+b0126	can	eco00910	Nitrogen metabolism
+b0323	yahI	eco00910	Nitrogen metabolism
+b0339	cynT	eco00910	Nitrogen metabolism
+b0340	cynS	eco00910	Nitrogen metabolism
+b0521	ybcF	eco00910	Nitrogen metabolism
+b0873	hcp	eco00910	Nitrogen metabolism
+b1223	narK	eco00910	Nitrogen metabolism
+b1224	narG	eco00910	Nitrogen metabolism
+b1225	narH	eco00910	Nitrogen metabolism
+b1227	narI	eco00910	Nitrogen metabolism
+b1465	narV	eco00910	Nitrogen metabolism
+b1467	narY	eco00910	Nitrogen metabolism
+b1468	narZ	eco00910	Nitrogen metabolism
+b1469	narU	eco00910	Nitrogen metabolism
+b1761	gdhA	eco00910	Nitrogen metabolism
+b2203	napB	eco00910	Nitrogen metabolism
+b2206	napA	eco00910	Nitrogen metabolism
+b2874	yqeA	eco00910	Nitrogen metabolism
+b3212	gltB	eco00910	Nitrogen metabolism
+b3213	gltD	eco00910	Nitrogen metabolism
+b3365	nirB	eco00910	Nitrogen metabolism
+b3366	nirD	eco00910	Nitrogen metabolism
+b3870	glnA	eco00910	Nitrogen metabolism
+b4070	nrfA	eco00910	Nitrogen metabolism
+b0365	tauA	eco00920	Sulfur metabolism
+b0366	tauB	eco00920	Sulfur metabolism
+b0367	tauC	eco00920	Sulfur metabolism
+b0368	tauD	eco00920	Sulfur metabolism
+b0894	dmsA	eco00920	Sulfur metabolism
+b0895	dmsB	eco00920	Sulfur metabolism
+b0896	dmsC	eco00920	Sulfur metabolism
+b0933	ssuB	eco00920	Sulfur metabolism
+b0934	ssuC	eco00920	Sulfur metabolism
+b0935	ssuD	eco00920	Sulfur metabolism
+b0936	ssuA	eco00920	Sulfur metabolism
+b0937	ssuE	eco00920	Sulfur metabolism
+b1308	pspE	eco00920	Sulfur metabolism
+b1670	ydhU	eco00920	Sulfur metabolism
+b2414	cysK	eco00920	Sulfur metabolism
+b2422	cysA	eco00920	Sulfur metabolism
+b2423	cysW	eco00920	Sulfur metabolism
+b2424	cysU	eco00920	Sulfur metabolism
+b2425	cysP	eco00920	Sulfur metabolism
+b2521	sseA	eco00920	Sulfur metabolism
+b2750	cysC	eco00920	Sulfur metabolism
+b2751	cysN	eco00920	Sulfur metabolism
+b2752	cysD	eco00920	Sulfur metabolism
+b2762	cysH	eco00920	Sulfur metabolism
+b2763	cysI	eco00920	Sulfur metabolism
+b2764	cysJ	eco00920	Sulfur metabolism
+b3425	glpE	eco00920	Sulfur metabolism
+b3607	cysE	eco00920	Sulfur metabolism
+b3917	sbp	eco00920	Sulfur metabolism
+b3939	metB	eco00920	Sulfur metabolism
+b4013	metA	eco00920	Sulfur metabolism
+b4214	cysQ	eco00920	Sulfur metabolism
+b1393	paaF	eco00930	Caprolactam degradation
+b2341	fadJ	eco00930	Caprolactam degradation
+b3846	fadB	eco00930	Caprolactam degradation
+b2132	bglX	eco00946	Degradation of flavonoids
+b0026	ileS	eco00970	Aminoacyl-tRNA biosynthesis
+b0194	proS	eco00970	Aminoacyl-tRNA biosynthesis
+b0202	ileV	eco00970	Aminoacyl-tRNA biosynthesis
+b0203	alaV	eco00970	Aminoacyl-tRNA biosynthesis
+b0206	aspU	eco00970	Aminoacyl-tRNA biosynthesis
+b0216	aspV	eco00970	Aminoacyl-tRNA biosynthesis
+b0244	thrW	eco00970	Aminoacyl-tRNA biosynthesis
+b0526	cysS	eco00970	Aminoacyl-tRNA biosynthesis
+b0536	argU	eco00970	Aminoacyl-tRNA biosynthesis
+b0642	leuS	eco00970	Aminoacyl-tRNA biosynthesis
+b0664	glnX	eco00970	Aminoacyl-tRNA biosynthesis
+b0665	glnV	eco00970	Aminoacyl-tRNA biosynthesis
+b0666	metU	eco00970	Aminoacyl-tRNA biosynthesis
+b0668	glnW	eco00970	Aminoacyl-tRNA biosynthesis
+b0670	glnU	eco00970	Aminoacyl-tRNA biosynthesis
+b0672	leuW	eco00970	Aminoacyl-tRNA biosynthesis
+b0673	metT	eco00970	Aminoacyl-tRNA biosynthesis
+b0680	glnS	eco00970	Aminoacyl-tRNA biosynthesis
+b0743	lysT	eco00970	Aminoacyl-tRNA biosynthesis
+b0744	valT	eco00970	Aminoacyl-tRNA biosynthesis
+b0745	lysW	eco00970	Aminoacyl-tRNA biosynthesis
+b0746	valZ	eco00970	Aminoacyl-tRNA biosynthesis
+b0747	lysY	eco00970	Aminoacyl-tRNA biosynthesis
+b0748	lysZ	eco00970	Aminoacyl-tRNA biosynthesis
+b0749	lysQ	eco00970	Aminoacyl-tRNA biosynthesis
+b0883	serW	eco00970	Aminoacyl-tRNA biosynthesis
+b0893	serS	eco00970	Aminoacyl-tRNA biosynthesis
+b0930	asnS	eco00970	Aminoacyl-tRNA biosynthesis
+b0971	serT	eco00970	Aminoacyl-tRNA biosynthesis
+b1032	serX	eco00970	Aminoacyl-tRNA biosynthesis
+b1230	tyrV	eco00970	Aminoacyl-tRNA biosynthesis
+b1231	tyrT	eco00970	Aminoacyl-tRNA biosynthesis
+b1637	tyrS	eco00970	Aminoacyl-tRNA biosynthesis
+b1665	valV	eco00970	Aminoacyl-tRNA biosynthesis
+b1666	valW	eco00970	Aminoacyl-tRNA biosynthesis
+b1713	pheT	eco00970	Aminoacyl-tRNA biosynthesis
+b1714	pheS	eco00970	Aminoacyl-tRNA biosynthesis
+b1719	thrS	eco00970	Aminoacyl-tRNA biosynthesis
+b1866	aspS	eco00970	Aminoacyl-tRNA biosynthesis
+b1876	argS	eco00970	Aminoacyl-tRNA biosynthesis
+b1909	leuZ	eco00970	Aminoacyl-tRNA biosynthesis
+b1910	cysT	eco00970	Aminoacyl-tRNA biosynthesis
+b1911	glyW	eco00970	Aminoacyl-tRNA biosynthesis
+b1975	serU	eco00970	Aminoacyl-tRNA biosynthesis
+b1977	asnT	eco00970	Aminoacyl-tRNA biosynthesis
+b1984	asnW	eco00970	Aminoacyl-tRNA biosynthesis
+b1986	asnU	eco00970	Aminoacyl-tRNA biosynthesis
+b1989	asnV	eco00970	Aminoacyl-tRNA biosynthesis
+b2114	metG	eco00970	Aminoacyl-tRNA biosynthesis
+b2189	proL	eco00970	Aminoacyl-tRNA biosynthesis
+b2348	argW	eco00970	Aminoacyl-tRNA biosynthesis
+b2396	alaX	eco00970	Aminoacyl-tRNA biosynthesis
+b2397	alaW	eco00970	Aminoacyl-tRNA biosynthesis
+b2400	gltX	eco00970	Aminoacyl-tRNA biosynthesis
+b2401	valU	eco00970	Aminoacyl-tRNA biosynthesis
+b2402	valX	eco00970	Aminoacyl-tRNA biosynthesis
+b2403	valY	eco00970	Aminoacyl-tRNA biosynthesis
+b2404	lysV	eco00970	Aminoacyl-tRNA biosynthesis
+b2514	hisS	eco00970	Aminoacyl-tRNA biosynthesis
+b2590	gltW	eco00970	Aminoacyl-tRNA biosynthesis
+b2652	ileY	eco00970	Aminoacyl-tRNA biosynthesis
+b2691	argQ	eco00970	Aminoacyl-tRNA biosynthesis
+b2692	argZ	eco00970	Aminoacyl-tRNA biosynthesis
+b2693	argY	eco00970	Aminoacyl-tRNA biosynthesis
+b2694	argV	eco00970	Aminoacyl-tRNA biosynthesis
+b2695	serV	eco00970	Aminoacyl-tRNA biosynthesis
+b2697	alaS	eco00970	Aminoacyl-tRNA biosynthesis
+b2814	metZ	eco00970	Aminoacyl-tRNA biosynthesis
+b2815	metW	eco00970	Aminoacyl-tRNA biosynthesis
+b2816	metV	eco00970	Aminoacyl-tRNA biosynthesis
+b2864	glyU	eco00970	Aminoacyl-tRNA biosynthesis
+b2890	lysS	eco00970	Aminoacyl-tRNA biosynthesis
+b2967	pheV	eco00970	Aminoacyl-tRNA biosynthesis
+b3069	ileX	eco00970	Aminoacyl-tRNA biosynthesis
+b3171	metY	eco00970	Aminoacyl-tRNA biosynthesis
+b3174	leuU	eco00970	Aminoacyl-tRNA biosynthesis
+b3273	thrV	eco00970	Aminoacyl-tRNA biosynthesis
+b3276	alaU	eco00970	Aminoacyl-tRNA biosynthesis
+b3277	ileU	eco00970	Aminoacyl-tRNA biosynthesis
+b3288	fmt	eco00970	Aminoacyl-tRNA biosynthesis
+b3384	trpS	eco00970	Aminoacyl-tRNA biosynthesis
+b3545	proK	eco00970	Aminoacyl-tRNA biosynthesis
+b3559	glyS	eco00970	Aminoacyl-tRNA biosynthesis
+b3560	glyQ	eco00970	Aminoacyl-tRNA biosynthesis
+b3591	selA	eco00970	Aminoacyl-tRNA biosynthesis
+b3658	selC	eco00970	Aminoacyl-tRNA biosynthesis
+b3757	gltU	eco00970	Aminoacyl-tRNA biosynthesis
+b3760	aspT	eco00970	Aminoacyl-tRNA biosynthesis
+b3761	trpT	eco00970	Aminoacyl-tRNA biosynthesis
+b3796	argX	eco00970	Aminoacyl-tRNA biosynthesis
+b3797	hisR	eco00970	Aminoacyl-tRNA biosynthesis
+b3798	leuT	eco00970	Aminoacyl-tRNA biosynthesis
+b3799	proM	eco00970	Aminoacyl-tRNA biosynthesis
+b3852	ileT	eco00970	Aminoacyl-tRNA biosynthesis
+b3853	alaT	eco00970	Aminoacyl-tRNA biosynthesis
+b3969	gltT	eco00970	Aminoacyl-tRNA biosynthesis
+b3976	thrU	eco00970	Aminoacyl-tRNA biosynthesis
+b3977	tyrU	eco00970	Aminoacyl-tRNA biosynthesis
+b3978	glyT	eco00970	Aminoacyl-tRNA biosynthesis
+b3979	thrT	eco00970	Aminoacyl-tRNA biosynthesis
+b4008	gltV	eco00970	Aminoacyl-tRNA biosynthesis
+b4129	lysU	eco00970	Aminoacyl-tRNA biosynthesis
+b4134	pheU	eco00970	Aminoacyl-tRNA biosynthesis
+b4163	glyV	eco00970	Aminoacyl-tRNA biosynthesis
+b4164	glyX	eco00970	Aminoacyl-tRNA biosynthesis
+b4165	glyY	eco00970	Aminoacyl-tRNA biosynthesis
+b4258	valS	eco00970	Aminoacyl-tRNA biosynthesis
+b4270	leuX	eco00970	Aminoacyl-tRNA biosynthesis
+b4368	leuV	eco00970	Aminoacyl-tRNA biosynthesis
+b4369	leuP	eco00970	Aminoacyl-tRNA biosynthesis
+b4370	leuQ	eco00970	Aminoacyl-tRNA biosynthesis
+b2342	fadI	eco00984	Steroid degradation
+b3845	fadA	eco00984	Steroid degradation
+b2132	bglX	eco00999	Biosynthesis of various plant secondary metabolites
+b2942	metK	eco00999	Biosynthesis of various plant secondary metabolites
+b3281	aroE	eco00999	Biosynthesis of various plant secondary metabolites
+b0452	tesB	eco01040	Biosynthesis of unsaturated fatty acids
+b0494	tesA	eco01040	Biosynthesis of unsaturated fatty acids
+b1253	yciA	eco01040	Biosynthesis of unsaturated fatty acids
+b0583	entD	eco01053	Biosynthesis of siderophore group nonribosomal peptides
+b0586	entF	eco01053	Biosynthesis of siderophore group nonribosomal peptides
+b0593	entC	eco01053	Biosynthesis of siderophore group nonribosomal peptides
+b0594	entE	eco01053	Biosynthesis of siderophore group nonribosomal peptides
+b0595	entB	eco01053	Biosynthesis of siderophore group nonribosomal peptides
+b0596	entA	eco01053	Biosynthesis of siderophore group nonribosomal peptides
+b0597	entH	eco01053	Biosynthesis of siderophore group nonribosomal peptides
+b2265	menF	eco01053	Biosynthesis of siderophore group nonribosomal peptides
+b0066	thiQ	eco02010	ABC transporters
+b0067	thiP	eco02010	ABC transporters
+b0068	thiB	eco02010	ABC transporters
+b0151	fhuC	eco02010	ABC transporters
+b0152	fhuD	eco02010	ABC transporters
+b0153	fhuB	eco02010	ABC transporters
+b0158	btuF	eco02010	ABC transporters
+b0197	metQ	eco02010	ABC transporters
+b0198	metI	eco02010	ABC transporters
+b0199	metN	eco02010	ABC transporters
+b0262	afuC	eco02010	ABC transporters
+b0365	tauA	eco02010	ABC transporters
+b0366	tauB	eco02010	ABC transporters
+b0367	tauC	eco02010	ABC transporters
+b0448	mdlA	eco02010	ABC transporters
+b0449	mdlB	eco02010	ABC transporters
+b0588	fepC	eco02010	ABC transporters
+b0589	fepG	eco02010	ABC transporters
+b0590	fepD	eco02010	ABC transporters
+b0592	fepB	eco02010	ABC transporters
+b0652	gltL	eco02010	ABC transporters
+b0653	gltK	eco02010	ABC transporters
+b0654	gltJ	eco02010	ABC transporters
+b0655	gltI	eco02010	ABC transporters
+b0760	modF	eco02010	ABC transporters
+b0763	modA	eco02010	ABC transporters
+b0764	modB	eco02010	ABC transporters
+b0765	modC	eco02010	ABC transporters
+b0809	glnQ	eco02010	ABC transporters
+b0810	glnP	eco02010	ABC transporters
+b0811	glnH	eco02010	ABC transporters
+b0829	gsiA	eco02010	ABC transporters
+b0830	gsiB	eco02010	ABC transporters
+b0831	gsiC	eco02010	ABC transporters
+b0832	gsiD	eco02010	ABC transporters
+b0854	potF	eco02010	ABC transporters
+b0855	potG	eco02010	ABC transporters
+b0856	potH	eco02010	ABC transporters
+b0857	potI	eco02010	ABC transporters
+b0860	artJ	eco02010	ABC transporters
+b0861	artM	eco02010	ABC transporters
+b0862	artQ	eco02010	ABC transporters
+b0863	artI	eco02010	ABC transporters
+b0864	artP	eco02010	ABC transporters
+b0879	macB	eco02010	ABC transporters
+b0886	cydC	eco02010	ABC transporters
+b0887	cydD	eco02010	ABC transporters
+b0914	msbA	eco02010	ABC transporters
+b0933	ssuB	eco02010	ABC transporters
+b0934	ssuC	eco02010	ABC transporters
+b0936	ssuA	eco02010	ABC transporters
+b1116	lolC	eco02010	ABC transporters
+b1117	lolD	eco02010	ABC transporters
+b1118	lolE	eco02010	ABC transporters
+b1123	potD	eco02010	ABC transporters
+b1124	potC	eco02010	ABC transporters
+b1125	potB	eco02010	ABC transporters
+b1126	potA	eco02010	ABC transporters
+b1243	oppA	eco02010	ABC transporters
+b1244	oppB	eco02010	ABC transporters
+b1245	oppC	eco02010	ABC transporters
+b1246	oppD	eco02010	ABC transporters
+b1247	oppF	eco02010	ABC transporters
+b1290	sapF	eco02010	ABC transporters
+b1291	sapD	eco02010	ABC transporters
+b1292	sapC	eco02010	ABC transporters
+b1293	sapB	eco02010	ABC transporters
+b1294	sapA	eco02010	ABC transporters
+b1329	mppA	eco02010	ABC transporters
+b1496	yddA	eco02010	ABC transporters
+b1513	lsrA	eco02010	ABC transporters
+b1514	lsrC	eco02010	ABC transporters
+b1515	lsrD	eco02010	ABC transporters
+b1516	lsrB	eco02010	ABC transporters
+b1709	btuD	eco02010	ABC transporters
+b1711	btuC	eco02010	ABC transporters
+b1857	znuA	eco02010	ABC transporters
+b1858	znuC	eco02010	ABC transporters
+b1859	znuB	eco02010	ABC transporters
+b1900	araG	eco02010	ABC transporters
+b1901	araF	eco02010	ABC transporters
+b1917	tcyN	eco02010	ABC transporters
+b1918	tcyL	eco02010	ABC transporters
+b1920	tcyJ	eco02010	ABC transporters
+b2128	yehW	eco02010	ABC transporters
+b2129	yehX	eco02010	ABC transporters
+b2130	yehY	eco02010	ABC transporters
+b2131	osmF	eco02010	ABC transporters
+b2148	mglC	eco02010	ABC transporters
+b2149	mglA	eco02010	ABC transporters
+b2150	mglB	eco02010	ABC transporters
+b2177	yejA	eco02010	ABC transporters
+b2178	yejB	eco02010	ABC transporters
+b2179	yejE	eco02010	ABC transporters
+b2180	yejF	eco02010	ABC transporters
+b2198	ccmD	eco02010	ABC transporters
+b2199	ccmC	eco02010	ABC transporters
+b2200	ccmB	eco02010	ABC transporters
+b2201	ccmA	eco02010	ABC transporters
+b2211	yojI	eco02010	ABC transporters
+b2306	hisP	eco02010	ABC transporters
+b2307	hisM	eco02010	ABC transporters
+b2308	hisQ	eco02010	ABC transporters
+b2309	hisJ	eco02010	ABC transporters
+b2310	argT	eco02010	ABC transporters
+b2422	cysA	eco02010	ABC transporters
+b2423	cysW	eco02010	ABC transporters
+b2424	cysU	eco02010	ABC transporters
+b2425	cysP	eco02010	ABC transporters
+b2546	yphD	eco02010	ABC transporters
+b2547	yphE	eco02010	ABC transporters
+b2548	yphF	eco02010	ABC transporters
+b2677	proV	eco02010	ABC transporters
+b2678	proW	eco02010	ABC transporters
+b2679	proX	eco02010	ABC transporters
+b3191	mlaB	eco02010	ABC transporters
+b3192	mlaC	eco02010	ABC transporters
+b3193	mlaD	eco02010	ABC transporters
+b3194	mlaE	eco02010	ABC transporters
+b3195	mlaF	eco02010	ABC transporters
+b3201	lptB	eco02010	ABC transporters
+b3269	yhdX	eco02010	ABC transporters
+b3270	yhdY	eco02010	ABC transporters
+b3271	yhdZ	eco02010	ABC transporters
+b3450	ugpC	eco02010	ABC transporters
+b3451	ugpE	eco02010	ABC transporters
+b3452	ugpA	eco02010	ABC transporters
+b3453	ugpB	eco02010	ABC transporters
+b3454	livF	eco02010	ABC transporters
+b3455	livG	eco02010	ABC transporters
+b3456	livM	eco02010	ABC transporters
+b3457	livH	eco02010	ABC transporters
+b3458	livK	eco02010	ABC transporters
+b3460	livJ	eco02010	ABC transporters
+b3462	ftsX	eco02010	ABC transporters
+b3463	ftsE	eco02010	ABC transporters
+b3476	nikA	eco02010	ABC transporters
+b3477	nikB	eco02010	ABC transporters
+b3478	nikC	eco02010	ABC transporters
+b3479	nikD	eco02010	ABC transporters
+b3480	nikE	eco02010	ABC transporters
+b3540	dppF	eco02010	ABC transporters
+b3541	dppD	eco02010	ABC transporters
+b3542	dppC	eco02010	ABC transporters
+b3543	dppB	eco02010	ABC transporters
+b3544	dppA	eco02010	ABC transporters
+b3566	xylF	eco02010	ABC transporters
+b3567	xylG	eco02010	ABC transporters
+b3568	xylH	eco02010	ABC transporters
+b3661	nlpA	eco02010	ABC transporters
+b3725	pstB	eco02010	ABC transporters
+b3726	pstA	eco02010	ABC transporters
+b3727	pstC	eco02010	ABC transporters
+b3728	pstS	eco02010	ABC transporters
+b3748	rbsD	eco02010	ABC transporters
+b3749	rbsA	eco02010	ABC transporters
+b3750	rbsC	eco02010	ABC transporters
+b3751	rbsB	eco02010	ABC transporters
+b3917	sbp	eco02010	ABC transporters
+b4032	malG	eco02010	ABC transporters
+b4033	malF	eco02010	ABC transporters
+b4034	malE	eco02010	ABC transporters
+b4035	malK	eco02010	ABC transporters
+b4086	alsC	eco02010	ABC transporters
+b4087	alsA	eco02010	ABC transporters
+b4088	alsB	eco02010	ABC transporters
+b4105	phnD	eco02010	ABC transporters
+b4106	phnC	eco02010	ABC transporters
+b4227	ytfQ	eco02010	ABC transporters
+b4230	ytfT	eco02010	ABC transporters
+b4231	yjfF	eco02010	ABC transporters
+b4261	lptF	eco02010	ABC transporters
+b4262	lptG	eco02010	ABC transporters
+b4287	fecE	eco02010	ABC transporters
+b4288	fecD	eco02010	ABC transporters
+b4289	fecC	eco02010	ABC transporters
+b4290	fecB	eco02010	ABC transporters
+b4460	araH	eco02010	ABC transporters
+b4485	ytfR	eco02010	ABC transporters
+b0139	htrE	eco02020	Two-component system
+b0161	degP	eco02020	Two-component system
+b0167	glnD	eco02020	Two-component system
+b0196	rcsF	eco02020	Two-component system
+b0383	phoA	eco02020	Two-component system
+b0399	phoB	eco02020	Two-component system
+b0400	phoR	eco02020	Two-component system
+b0485	glsA	eco02020	Two-component system
+b0535	fimZ	eco02020	Two-component system
+b0564	appY	eco02020	Two-component system
+b0570	cusS	eco02020	Two-component system
+b0571	cusR	eco02020	Two-component system
+b0572	cusC	eco02020	Two-component system
+b0573	cusF	eco02020	Two-component system
+b0574	cusB	eco02020	Two-component system
+b0575	cusA	eco02020	Two-component system
+b0584	fepA	eco02020	Two-component system
+b0612	citT	eco02020	Two-component system
+b0613	citG	eco02020	Two-component system
+b0614	citX	eco02020	Two-component system
+b0615	citF	eco02020	Two-component system
+b0616	citE	eco02020	Two-component system
+b0617	citD	eco02020	Two-component system
+b0618	citC	eco02020	Two-component system
+b0619	dpiB	eco02020	Two-component system
+b0620	dpiA	eco02020	Two-component system
+b0652	gltL	eco02020	Two-component system
+b0653	gltK	eco02020	Two-component system
+b0654	gltJ	eco02020	Two-component system
+b0655	gltI	eco02020	Two-component system
+b0694	kdpE	eco02020	Two-component system
+b0695	kdpD	eco02020	Two-component system
+b0696	kdpC	eco02020	Two-component system
+b0697	kdpB	eco02020	Two-component system
+b0698	kdpA	eco02020	Two-component system
+b0733	cydA	eco02020	Two-component system
+b0734	cydB	eco02020	Two-component system
+b0772	ybhC	eco02020	Two-component system
+b0929	ompF	eco02020	Two-component system
+b0939	elfD	eco02020	Two-component system
+b0940	elfC	eco02020	Two-component system
+b0972	hyaA	eco02020	Two-component system
+b0973	hyaB	eco02020	Two-component system
+b0974	hyaC	eco02020	Two-component system
+b0978	appC	eco02020	Two-component system
+b0979	appB	eco02020	Two-component system
+b0981	etk	eco02020	Two-component system
+b0982	etp	eco02020	Two-component system
+b0983	gfcE	eco02020	Two-component system
+b0993	torS	eco02020	Two-component system
+b0995	torR	eco02020	Two-component system
+b0996	torC	eco02020	Two-component system
+b0997	torA	eco02020	Two-component system
+b0998	torD	eco02020	Two-component system
+b1071	flgM	eco02020	Two-component system
+b1129	phoQ	eco02020	Two-component system
+b1130	phoP	eco02020	Two-component system
+b1221	narL	eco02020	Two-component system
+b1222	narX	eco02020	Two-component system
+b1224	narG	eco02020	Two-component system
+b1225	narH	eco02020	Two-component system
+b1226	narJ	eco02020	Two-component system
+b1227	narI	eco02020	Two-component system
+b1421	trg	eco02020	Two-component system
+b1465	narV	eco02020	Two-component system
+b1466	narW	eco02020	Two-component system
+b1467	narY	eco02020	Two-component system
+b1468	narZ	eco02020	Two-component system
+b1474	fdnG	eco02020	Two-component system
+b1475	fdnH	eco02020	Two-component system
+b1476	fdnI	eco02020	Two-component system
+b1479	maeA	eco02020	Two-component system
+b1488	ddpX	eco02020	Two-component system
+b1500	safA	eco02020	Two-component system
+b1524	glsB	eco02020	Two-component system
+b1608	rstA	eco02020	Two-component system
+b1609	rstB	eco02020	Two-component system
+b1882	cheY	eco02020	Two-component system
+b1883	cheB	eco02020	Two-component system
+b1884	cheR	eco02020	Two-component system
+b1885	tap	eco02020	Two-component system
+b1886	tar	eco02020	Two-component system
+b1887	cheW	eco02020	Two-component system
+b1888	cheA	eco02020	Two-component system
+b1890	motA	eco02020	Two-component system
+b1891	flhC	eco02020	Two-component system
+b1892	flhD	eco02020	Two-component system
+b1914	uvrY	eco02020	Two-component system
+b1916	sdiA	eco02020	Two-component system
+b1922	fliA	eco02020	Two-component system
+b1923	fliC	eco02020	Two-component system
+b1951	rcsA	eco02020	Two-component system
+b2060	wzc	eco02020	Two-component system
+b2061	wzb	eco02020	Two-component system
+b2062	wza	eco02020	Two-component system
+b2074	mdtA	eco02020	Two-component system
+b2075	mdtB	eco02020	Two-component system
+b2076	mdtC	eco02020	Two-component system
+b2077	mdtD	eco02020	Two-component system
+b2078	baeS	eco02020	Two-component system
+b2079	baeR	eco02020	Two-component system
+b2109	yehB	eco02020	Two-component system
+b2125	btsR	eco02020	Two-component system
+b2126	btsS	eco02020	Two-component system
+b2193	narP	eco02020	Two-component system
+b2215	ompC	eco02020	Two-component system
+b2216	rcsD	eco02020	Two-component system
+b2217	rcsB	eco02020	Two-component system
+b2218	rcsC	eco02020	Two-component system
+b2219	atoS	eco02020	Two-component system
+b2220	atoC	eco02020	Two-component system
+b2221	atoD	eco02020	Two-component system
+b2222	atoA	eco02020	Two-component system
+b2223	atoE	eco02020	Two-component system
+b2224	atoB	eco02020	Two-component system
+b2253	arnB	eco02020	Two-component system
+b2367	emrY	eco02020	Two-component system
+b2368	emrK	eco02020	Two-component system
+b2369	evgA	eco02020	Two-component system
+b2370	evgS	eco02020	Two-component system
+b2380	pyrS	eco02020	Two-component system
+b2381	pyrR	eco02020	Two-component system
+b2469	narQ	eco02020	Two-component system
+b2470	acrD	eco02020	Two-component system
+b2553	glnB	eco02020	Two-component system
+b2554	glrR	eco02020	Two-component system
+b2556	glrK	eco02020	Two-component system
+b2696	csrA	eco02020	Two-component system
+b2786	barA	eco02020	Two-component system
+b2844	yqeF	eco02020	Two-component system
+b2994	hybC	eco02020	Two-component system
+b2997	hybO	eco02020	Two-component system
+b3025	qseB	eco02020	Two-component system
+b3026	qseC	eco02020	Two-component system
+b3035	tolC	eco02020	Two-component system
+b3072	aer	eco02020	Two-component system
+b3096	mzrA	eco02020	Two-component system
+b3143	yraI	eco02020	Two-component system
+b3144	yraJ	eco02020	Two-component system
+b3202	rpoN	eco02020	Two-component system
+b3210	arcB	eco02020	Two-component system
+b3357	crp	eco02020	Two-component system
+b3404	envZ	eco02020	Two-component system
+b3405	ompR	eco02020	Two-component system
+b3528	dctA	eco02020	Two-component system
+b3547	yhjX	eco02020	Two-component system
+b3577	yiaM	eco02020	Two-component system
+b3578	yiaN	eco02020	Two-component system
+b3579	yiaO	eco02020	Two-component system
+b3666	uhpT	eco02020	Two-component system
+b3667	uhpC	eco02020	Two-component system
+b3668	uhpB	eco02020	Two-component system
+b3669	uhpA	eco02020	Two-component system
+b3702	dnaA	eco02020	Two-component system
+b3728	pstS	eco02020	Two-component system
+b3786	wecB	eco02020	Two-component system
+b3787	wecC	eco02020	Two-component system
+b3868	glnG	eco02020	Two-component system
+b3869	glnL	eco02020	Two-component system
+b3870	glnA	eco02020	Two-component system
+b3911	cpxA	eco02020	Two-component system
+b3912	cpxR	eco02020	Two-component system
+b4002	zraP	eco02020	Two-component system
+b4003	zraS	eco02020	Two-component system
+b4004	zraR	eco02020	Two-component system
+b4112	basS	eco02020	Two-component system
+b4113	basR	eco02020	Two-component system
+b4123	dcuB	eco02020	Two-component system
+b4124	dcuR	eco02020	Two-component system
+b4125	dcuS	eco02020	Two-component system
+b4150	ampC	eco02020	Two-component system
+b4151	frdD	eco02020	Two-component system
+b4152	frdC	eco02020	Two-component system
+b4153	frdB	eco02020	Two-component system
+b4154	frdA	eco02020	Two-component system
+b4292	fecR	eco02020	Two-component system
+b4293	fecI	eco02020	Two-component system
+b4316	fimC	eco02020	Two-component system
+b4317	fimD	eco02020	Two-component system
+b4354	btsT	eco02020	Two-component system
+b4355	tsr	eco02020	Two-component system
+b4398	creB	eco02020	Two-component system
+b4399	creC	eco02020	Two-component system
+b4401	arcA	eco02020	Two-component system
+b4441	glmY	eco02020	Two-component system
+b4513	kdpF	eco02020	Two-component system
+b4515	cydX	eco02020	Two-component system
+b4592	appX	eco02020	Two-component system
+b0098	secA	eco02024	Quorum sensing
+b0407	yajC	eco02024	Quorum sensing
+b0414	ribD	eco02024	Quorum sensing
+b0694	kdpE	eco02024	Quorum sensing
+b0754	aroG	eco02024	Quorum sensing
+b1243	oppA	eco02024	Quorum sensing
+b1244	oppB	eco02024	Quorum sensing
+b1245	oppC	eco02024	Quorum sensing
+b1246	oppD	eco02024	Quorum sensing
+b1247	oppF	eco02024	Quorum sensing
+b1264	trpE	eco02024	Quorum sensing
+b1277	ribA	eco02024	Quorum sensing
+b1285	pdeR	eco02024	Quorum sensing
+b1329	mppA	eco02024	Quorum sensing
+b1440	ydcS	eco02024	Quorum sensing
+b1441	ydcT	eco02024	Quorum sensing
+b1442	ydcU	eco02024	Quorum sensing
+b1443	ydcV	eco02024	Quorum sensing
+b1447	ydcZ	eco02024	Quorum sensing
+b1483	ddpF	eco02024	Quorum sensing
+b1484	ddpD	eco02024	Quorum sensing
+b1485	ddpC	eco02024	Quorum sensing
+b1486	ddpB	eco02024	Quorum sensing
+b1487	ddpA	eco02024	Quorum sensing
+b1492	gadC	eco02024	Quorum sensing
+b1493	gadB	eco02024	Quorum sensing
+b1511	lsrK	eco02024	Quorum sensing
+b1512	lsrR	eco02024	Quorum sensing
+b1513	lsrA	eco02024	Quorum sensing
+b1514	lsrC	eco02024	Quorum sensing
+b1515	lsrD	eco02024	Quorum sensing
+b1516	lsrB	eco02024	Quorum sensing
+b1517	lsrF	eco02024	Quorum sensing
+b1518	lsrG	eco02024	Quorum sensing
+b1704	aroH	eco02024	Quorum sensing
+b1805	fadD	eco02024	Quorum sensing
+b1891	flhC	eco02024	Quorum sensing
+b1892	flhD	eco02024	Quorum sensing
+b1916	sdiA	eco02024	Quorum sensing
+b1951	rcsA	eco02024	Quorum sensing
+b2554	glrR	eco02024	Quorum sensing
+b2556	glrK	eco02024	Quorum sensing
+b2601	aroF	eco02024	Quorum sensing
+b2610	ffh	eco02024	Quorum sensing
+b2687	luxS	eco02024	Quorum sensing
+b3020	ygiS	eco02024	Quorum sensing
+b3025	qseB	eco02024	Quorum sensing
+b3026	qseC	eco02024	Quorum sensing
+b3175	secG	eco02024	Quorum sensing
+b3300	secY	eco02024	Quorum sensing
+b3357	crp	eco02024	Quorum sensing
+b3454	livF	eco02024	Quorum sensing
+b3455	livG	eco02024	Quorum sensing
+b3456	livM	eco02024	Quorum sensing
+b3457	livH	eco02024	Quorum sensing
+b3458	livK	eco02024	Quorum sensing
+b3460	livJ	eco02024	Quorum sensing
+b3464	ftsY	eco02024	Quorum sensing
+b3517	gadA	eco02024	Quorum sensing
+b3609	secB	eco02024	Quorum sensing
+b3705	yidC	eco02024	Quorum sensing
+b3981	secE	eco02024	Quorum sensing
+b4046	zur	eco02024	Quorum sensing
+b4172	hfq	eco02024	Quorum sensing
+b0145	dksA	eco02026	Biofilm formation - Escherichia coli
+b0254	perR	eco02026	Biofilm formation - Escherichia coli
+b0385	dgcC	eco02026	Biofilm formation - Escherichia coli
+b0983	gfcE	eco02026	Biofilm formation - Escherichia coli
+b1021	pgaD	eco02026	Biofilm formation - Escherichia coli
+b1022	pgaC	eco02026	Biofilm formation - Escherichia coli
+b1023	pgaB	eco02026	Biofilm formation - Escherichia coli
+b1024	pgaA	eco02026	Biofilm formation - Escherichia coli
+b1040	csgD	eco02026	Biofilm formation - Escherichia coli
+b1041	csgB	eco02026	Biofilm formation - Escherichia coli
+b1042	csgA	eco02026	Biofilm formation - Escherichia coli
+b1043	csgC	eco02026	Biofilm formation - Escherichia coli
+b1071	flgM	eco02026	Biofilm formation - Escherichia coli
+b1194	ycgR	eco02026	Biofilm formation - Escherichia coli
+b1285	pdeR	eco02026	Biofilm formation - Escherichia coli
+b1341	dgcM	eco02026	Biofilm formation - Escherichia coli
+b1512	lsrR	eco02026	Biofilm formation - Escherichia coli
+b1815	pdeD	eco02026	Biofilm formation - Escherichia coli
+b1891	flhC	eco02026	Biofilm formation - Escherichia coli
+b1892	flhD	eco02026	Biofilm formation - Escherichia coli
+b1914	uvrY	eco02026	Biofilm formation - Escherichia coli
+b1916	sdiA	eco02026	Biofilm formation - Escherichia coli
+b1921	fliZ	eco02026	Biofilm formation - Escherichia coli
+b1922	fliA	eco02026	Biofilm formation - Escherichia coli
+b1951	rcsA	eco02026	Biofilm formation - Escherichia coli
+b1954	dsrA	eco02026	Biofilm formation - Escherichia coli
+b1956	dgcQ	eco02026	Biofilm formation - Escherichia coli
+b2000	flu	eco02026	Biofilm formation - Escherichia coli
+b2062	wza	eco02026	Biofilm formation - Escherichia coli
+b2067	dgcE	eco02026	Biofilm formation - Escherichia coli
+b2127	mlrA	eco02026	Biofilm formation - Escherichia coli
+b2216	rcsD	eco02026	Biofilm formation - Escherichia coli
+b2217	rcsB	eco02026	Biofilm formation - Escherichia coli
+b2218	rcsC	eco02026	Biofilm formation - Escherichia coli
+b2417	crr	eco02026	Biofilm formation - Escherichia coli
+b2479	gcvR	eco02026	Biofilm formation - Escherichia coli
+b2687	luxS	eco02026	Biofilm formation - Escherichia coli
+b2696	csrA	eco02026	Biofilm formation - Escherichia coli
+b2741	rpoS	eco02026	Biofilm formation - Escherichia coli
+b2786	barA	eco02026	Biofilm formation - Escherichia coli
+b2808	gcvA	eco02026	Biofilm formation - Escherichia coli
+b3210	arcB	eco02026	Biofilm formation - Escherichia coli
+b3357	crp	eco02026	Biofilm formation - Escherichia coli
+b3404	envZ	eco02026	Biofilm formation - Escherichia coli
+b3405	ompR	eco02026	Biofilm formation - Escherichia coli
+b3417	malP	eco02026	Biofilm formation - Escherichia coli
+b3428	glgP	eco02026	Biofilm formation - Escherichia coli
+b3429	glgA	eco02026	Biofilm formation - Escherichia coli
+b3430	glgC	eco02026	Biofilm formation - Escherichia coli
+b3525	pdeH	eco02026	Biofilm formation - Escherichia coli
+b3533	bcsA	eco02026	Biofilm formation - Escherichia coli
+b3806	cyaA	eco02026	Biofilm formation - Escherichia coli
+b3961	oxyR	eco02026	Biofilm formation - Escherichia coli
+b4401	arcA	eco02026	Biofilm formation - Escherichia coli
+b4408	csrB	eco02026	Biofilm formation - Escherichia coli
+b4426	mcaS	eco02026	Biofilm formation - Escherichia coli
+b4431	rprA	eco02026	Biofilm formation - Escherichia coli
+b4443	gcvB	eco02026	Biofilm formation - Escherichia coli
+b4444	omrA	eco02026	Biofilm formation - Escherichia coli
+b4445	omrB	eco02026	Biofilm formation - Escherichia coli
+b4450	arcZ	eco02026	Biofilm formation - Escherichia coli
+b4457	csrC	eco02026	Biofilm formation - Escherichia coli
+b4458	oxyS	eco02026	Biofilm formation - Escherichia coli
+b4597	rydC	eco02026	Biofilm formation - Escherichia coli
+b1421	trg	eco02030	Bacterial chemotaxis
+b1881	cheZ	eco02030	Bacterial chemotaxis
+b1882	cheY	eco02030	Bacterial chemotaxis
+b1883	cheB	eco02030	Bacterial chemotaxis
+b1884	cheR	eco02030	Bacterial chemotaxis
+b1885	tap	eco02030	Bacterial chemotaxis
+b1886	tar	eco02030	Bacterial chemotaxis
+b1887	cheW	eco02030	Bacterial chemotaxis
+b1888	cheA	eco02030	Bacterial chemotaxis
+b1889	motB	eco02030	Bacterial chemotaxis
+b1890	motA	eco02030	Bacterial chemotaxis
+b1939	fliG	eco02030	Bacterial chemotaxis
+b1945	fliM	eco02030	Bacterial chemotaxis
+b1946	fliN	eco02030	Bacterial chemotaxis
+b2150	mglB	eco02030	Bacterial chemotaxis
+b3072	aer	eco02030	Bacterial chemotaxis
+b3544	dppA	eco02030	Bacterial chemotaxis
+b3751	rbsB	eco02030	Bacterial chemotaxis
+b4034	malE	eco02030	Bacterial chemotaxis
+b4355	tsr	eco02030	Bacterial chemotaxis
+b1070	flgN	eco02040	Flagellar assembly
+b1071	flgM	eco02040	Flagellar assembly
+b1072	flgA	eco02040	Flagellar assembly
+b1073	flgB	eco02040	Flagellar assembly
+b1074	flgC	eco02040	Flagellar assembly
+b1075	flgD	eco02040	Flagellar assembly
+b1076	flgE	eco02040	Flagellar assembly
+b1077	flgF	eco02040	Flagellar assembly
+b1078	flgG	eco02040	Flagellar assembly
+b1079	flgH	eco02040	Flagellar assembly
+b1080	flgI	eco02040	Flagellar assembly
+b1081	flgJ	eco02040	Flagellar assembly
+b1082	flgK	eco02040	Flagellar assembly
+b1083	flgL	eco02040	Flagellar assembly
+b1878	flhE	eco02040	Flagellar assembly
+b1879	flhA	eco02040	Flagellar assembly
+b1880	flhB	eco02040	Flagellar assembly
+b1889	motB	eco02040	Flagellar assembly
+b1890	motA	eco02040	Flagellar assembly
+b1891	flhC	eco02040	Flagellar assembly
+b1892	flhD	eco02040	Flagellar assembly
+b1920	tcyJ	eco02040	Flagellar assembly
+b1921	fliZ	eco02040	Flagellar assembly
+b1922	fliA	eco02040	Flagellar assembly
+b1923	fliC	eco02040	Flagellar assembly
+b1924	fliD	eco02040	Flagellar assembly
+b1925	fliS	eco02040	Flagellar assembly
+b1926	fliT	eco02040	Flagellar assembly
+b1937	fliE	eco02040	Flagellar assembly
+b1938	fliF	eco02040	Flagellar assembly
+b1939	fliG	eco02040	Flagellar assembly
+b1940	fliH	eco02040	Flagellar assembly
+b1941	fliI	eco02040	Flagellar assembly
+b1942	fliJ	eco02040	Flagellar assembly
+b1943	fliK	eco02040	Flagellar assembly
+b1944	fliL	eco02040	Flagellar assembly
+b1945	fliM	eco02040	Flagellar assembly
+b1946	fliN	eco02040	Flagellar assembly
+b1947	fliO	eco02040	Flagellar assembly
+b1948	fliP	eco02040	Flagellar assembly
+b1949	fliQ	eco02040	Flagellar assembly
+b1950	fliR	eco02040	Flagellar assembly
+b3067	rpoD	eco02040	Flagellar assembly
+b3202	rpoN	eco02040	Flagellar assembly
+b0679	nagE	eco02060	Phosphotransferase system (PTS)
+b0731	mngA	eco02060	Phosphotransferase system (PTS)
+b1101	ptsG	eco02060	Phosphotransferase system (PTS)
+b1621	malX	eco02060	Phosphotransferase system (PTS)
+b1736	chbA	eco02060	Phosphotransferase system (PTS)
+b1737	chbC	eco02060	Phosphotransferase system (PTS)
+b1738	chbB	eco02060	Phosphotransferase system (PTS)
+b1817	manX	eco02060	Phosphotransferase system (PTS)
+b1818	manY	eco02060	Phosphotransferase system (PTS)
+b1819	manZ	eco02060	Phosphotransferase system (PTS)
+b2093	gatB	eco02060	Phosphotransferase system (PTS)
+b2094	gatA	eco02060	Phosphotransferase system (PTS)
+b2167	fruA	eco02060	Phosphotransferase system (PTS)
+b2168	fruK	eco02060	Phosphotransferase system (PTS)
+b2169	fruB	eco02060	Phosphotransferase system (PTS)
+b2415	ptsH	eco02060	Phosphotransferase system (PTS)
+b2416	ptsI	eco02060	Phosphotransferase system (PTS)
+b2417	crr	eco02060	Phosphotransferase system (PTS)
+b2429	murP	eco02060	Phosphotransferase system (PTS)
+b2702	srlA	eco02060	Phosphotransferase system (PTS)
+b2703	srlE	eco02060	Phosphotransferase system (PTS)
+b2704	srlB	eco02060	Phosphotransferase system (PTS)
+b2715	ascF	eco02060	Phosphotransferase system (PTS)
+b2829	ptsP	eco02060	Phosphotransferase system (PTS)
+b2933	cmtA	eco02060	Phosphotransferase system (PTS)
+b2934	cmtB	eco02060	Phosphotransferase system (PTS)
+b3133	agaV	eco02060	Phosphotransferase system (PTS)
+b3138	agaB	eco02060	Phosphotransferase system (PTS)
+b3139	agaC	eco02060	Phosphotransferase system (PTS)
+b3140	agaD	eco02060	Phosphotransferase system (PTS)
+b3204	ptsN	eco02060	Phosphotransferase system (PTS)
+b3206	npr	eco02060	Phosphotransferase system (PTS)
+b3599	mtlA	eco02060	Phosphotransferase system (PTS)
+b3682	glvB	eco02060	Phosphotransferase system (PTS)
+b3683	glvC	eco02060	Phosphotransferase system (PTS)
+b3722	bglF	eco02060	Phosphotransferase system (PTS)
+b4193	ulaA	eco02060	Phosphotransferase system (PTS)
+b4194	ulaB	eco02060	Phosphotransferase system (PTS)
+b4195	ulaC	eco02060	Phosphotransferase system (PTS)
+b4240	treB	eco02060	Phosphotransferase system (PTS)
+b4302	sgcA	eco02060	Phosphotransferase system (PTS)
+b4304	sgcC	eco02060	Phosphotransferase system (PTS)
+b4565	sgcB	eco02060	Phosphotransferase system (PTS)
+b2567	rnc	eco03008	Ribosome biogenesis in eukaryotes
+b4162	orn	eco03008	Ribosome biogenesis in eukaryotes
+b0023	rpsT	eco03010	Ribosome
+b0169	rpsB	eco03010	Ribosome
+b0201	rrsH	eco03010	Ribosome
+b0204	rrlH	eco03010	Ribosome
+b0205	rrfH	eco03010	Ribosome
+b0296	ykgM	eco03010	Ribosome
+b0911	rpsA	eco03010	Ribosome
+b1089	rpmF	eco03010	Ribosome
+b1716	rplT	eco03010	Ribosome
+b1717	rpmI	eco03010	Ribosome
+b2185	rplY	eco03010	Ribosome
+b2588	rrfG	eco03010	Ribosome
+b2589	rrlG	eco03010	Ribosome
+b2591	rrsG	eco03010	Ribosome
+b2606	rplS	eco03010	Ribosome
+b2609	rpsP	eco03010	Ribosome
+b3065	rpsU	eco03010	Ribosome
+b3165	rpsO	eco03010	Ribosome
+b3185	rpmA	eco03010	Ribosome
+b3186	rplU	eco03010	Ribosome
+b3230	rpsI	eco03010	Ribosome
+b3231	rplM	eco03010	Ribosome
+b3272	rrfF	eco03010	Ribosome
+b3274	rrfD	eco03010	Ribosome
+b3275	rrlD	eco03010	Ribosome
+b3278	rrsD	eco03010	Ribosome
+b3294	rplQ	eco03010	Ribosome
+b3296	rpsD	eco03010	Ribosome
+b3297	rpsK	eco03010	Ribosome
+b3298	rpsM	eco03010	Ribosome
+b3299	rpmJ	eco03010	Ribosome
+b3301	rplO	eco03010	Ribosome
+b3302	rpmD	eco03010	Ribosome
+b3303	rpsE	eco03010	Ribosome
+b3304	rplR	eco03010	Ribosome
+b3305	rplF	eco03010	Ribosome
+b3306	rpsH	eco03010	Ribosome
+b3307	rpsN	eco03010	Ribosome
+b3308	rplE	eco03010	Ribosome
+b3309	rplX	eco03010	Ribosome
+b3310	rplN	eco03010	Ribosome
+b3311	rpsQ	eco03010	Ribosome
+b3312	rpmC	eco03010	Ribosome
+b3313	rplP	eco03010	Ribosome
+b3314	rpsC	eco03010	Ribosome
+b3315	rplV	eco03010	Ribosome
+b3316	rpsS	eco03010	Ribosome
+b3317	rplB	eco03010	Ribosome
+b3318	rplW	eco03010	Ribosome
+b3319	rplD	eco03010	Ribosome
+b3320	rplC	eco03010	Ribosome
+b3321	rpsJ	eco03010	Ribosome
+b3341	rpsG	eco03010	Ribosome
+b3342	rpsL	eco03010	Ribosome
+b3636	rpmG	eco03010	Ribosome
+b3637	rpmB	eco03010	Ribosome
+b3703	rpmH	eco03010	Ribosome
+b3756	rrsC	eco03010	Ribosome
+b3758	rrlC	eco03010	Ribosome
+b3759	rrfC	eco03010	Ribosome
+b3851	rrsA	eco03010	Ribosome
+b3854	rrlA	eco03010	Ribosome
+b3855	rrfA	eco03010	Ribosome
+b3936	rpmE	eco03010	Ribosome
+b3968	rrsB	eco03010	Ribosome
+b3970	rrlB	eco03010	Ribosome
+b3971	rrfB	eco03010	Ribosome
+b3983	rplK	eco03010	Ribosome
+b3984	rplA	eco03010	Ribosome
+b3985	rplJ	eco03010	Ribosome
+b3986	rplL	eco03010	Ribosome
+b4007	rrsE	eco03010	Ribosome
+b4009	rrlE	eco03010	Ribosome
+b4010	rrfE	eco03010	Ribosome
+b4200	rpsF	eco03010	Ribosome
+b4202	rpsR	eco03010	Ribosome
+b4203	rplI	eco03010	Ribosome
+b4506	ykgO	eco03010	Ribosome
+b0014	dnaK	eco03018	RNA degradation
+b0143	pcnB	eco03018	RNA degradation
+b0797	rhlE	eco03018	RNA degradation
+b1084	rne	eco03018	RNA degradation
+b2501	ppk	eco03018	RNA degradation
+b2779	eno	eco03018	RNA degradation
+b2830	rppH	eco03018	RNA degradation
+b3162	deaD	eco03018	RNA degradation
+b3164	pnp	eco03018	RNA degradation
+b3780	rhlB	eco03018	RNA degradation
+b3783	rho	eco03018	RNA degradation
+b3822	recQ	eco03018	RNA degradation
+b3916	pfkA	eco03018	RNA degradation
+b4143	groL	eco03018	RNA degradation
+b4172	hfq	eco03018	RNA degradation
+b4179	rnr	eco03018	RNA degradation
+b3295	rpoA	eco03020	RNA polymerase
+b3649	rpoZ	eco03020	RNA polymerase
+b3987	rpoB	eco03020	RNA polymerase
+b3988	rpoC	eco03020	RNA polymerase
+b0183	rnhB	eco03030	DNA replication
+b0184	dnaE	eco03030	DNA replication
+b0214	rnhA	eco03030	DNA replication
+b0215	dnaQ	eco03030	DNA replication
+b0470	dnaX	eco03030	DNA replication
+b0640	holA	eco03030	DNA replication
+b1099	holB	eco03030	DNA replication
+b1842	holE	eco03030	DNA replication
+b2411	ligA	eco03030	DNA replication
+b3066	dnaG	eco03030	DNA replication
+b3647	ligB	eco03030	DNA replication
+b3701	dnaN	eco03030	DNA replication
+b3863	polA	eco03030	DNA replication
+b4052	dnaB	eco03030	DNA replication
+b4059	ssb	eco03030	DNA replication
+b4259	holC	eco03030	DNA replication
+b4372	holD	eco03030	DNA replication
+b0027	lspA	eco03060	Protein export
+b0097	secM	eco03060	Protein export
+b0098	secA	eco03060	Protein export
+b0407	yajC	eco03060	Protein export
+b0408	secD	eco03060	Protein export
+b0409	secF	eco03060	Protein export
+b0455	ffs	eco03060	Protein export
+b0627	tatE	eco03060	Protein export
+b2568	lepB	eco03060	Protein export
+b2610	ffh	eco03060	Protein export
+b3175	secG	eco03060	Protein export
+b3300	secY	eco03060	Protein export
+b3464	ftsY	eco03060	Protein export
+b3609	secB	eco03060	Protein export
+b3705	yidC	eco03060	Protein export
+b3836	tatA	eco03060	Protein export
+b3838	tatB	eco03060	Protein export
+b3839	tatC	eco03060	Protein export
+b3981	secE	eco03060	Protein export
+b0097	secM	eco03070	Bacterial secretion system
+b0098	secA	eco03070	Bacterial secretion system
+b0407	yajC	eco03070	Bacterial secretion system
+b0408	secD	eco03070	Bacterial secretion system
+b0409	secF	eco03070	Bacterial secretion system
+b0627	tatE	eco03070	Bacterial secretion system
+b2610	ffh	eco03070	Bacterial secretion system
+b2968	yghD	eco03070	Bacterial secretion system
+b2969	yghE	eco03070	Bacterial secretion system
+b2970	yghF	eco03070	Bacterial secretion system
+b3035	tolC	eco03070	Bacterial secretion system
+b3175	secG	eco03070	Bacterial secretion system
+b3300	secY	eco03070	Bacterial secretion system
+b3324	gspC	eco03070	Bacterial secretion system
+b3325	gspD	eco03070	Bacterial secretion system
+b3326	gspE	eco03070	Bacterial secretion system
+b3327	gspF	eco03070	Bacterial secretion system
+b3328	gspG	eco03070	Bacterial secretion system
+b3329	gspH	eco03070	Bacterial secretion system
+b3330	gspI	eco03070	Bacterial secretion system
+b3331	gspJ	eco03070	Bacterial secretion system
+b3332	gspK	eco03070	Bacterial secretion system
+b3333	gspL	eco03070	Bacterial secretion system
+b3334	gspM	eco03070	Bacterial secretion system
+b3335	gspO	eco03070	Bacterial secretion system
+b3464	ftsY	eco03070	Bacterial secretion system
+b3609	secB	eco03070	Bacterial secretion system
+b3705	yidC	eco03070	Bacterial secretion system
+b3836	tatA	eco03070	Bacterial secretion system
+b3838	tatB	eco03070	Bacterial secretion system
+b3839	tatC	eco03070	Bacterial secretion system
+b3981	secE	eco03070	Bacterial secretion system
+b3363	ppiA	eco03250	Viral life cycle - HIV-1
+b0560	nohD	eco03258	Virion - Bacteriophage lambda
+b1546	tfaQ	eco03258	Virion - Bacteriophage lambda
+b1548	nohA	eco03258	Virion - Bacteriophage lambda
+b0714	nei	eco03410	Base excision repair
+b1633	nth	eco03410	Base excision repair
+b1749	xthA	eco03410	Base excision repair
+b2068	alkA	eco03410	Base excision repair
+b2159	nfo	eco03410	Base excision repair
+b2411	ligA	eco03410	Base excision repair
+b2580	ung	eco03410	Base excision repair
+b2892	recJ	eco03410	Base excision repair
+b2961	mutY	eco03410	Base excision repair
+b3068	mug	eco03410	Base excision repair
+b3549	tag	eco03410	Base excision repair
+b3635	mutM	eco03410	Base excision repair
+b3647	ligB	eco03410	Base excision repair
+b3863	polA	eco03410	Base excision repair
+b0779	uvrB	eco03420	Nucleotide excision repair
+b1114	mfd	eco03420	Nucleotide excision repair
+b1913	uvrC	eco03420	Nucleotide excision repair
+b2411	ligA	eco03420	Nucleotide excision repair
+b3647	ligB	eco03420	Nucleotide excision repair
+b3813	uvrD	eco03420	Nucleotide excision repair
+b3863	polA	eco03420	Nucleotide excision repair
+b4058	uvrA	eco03420	Nucleotide excision repair
+b0184	dnaE	eco03430	Mismatch repair
+b0215	dnaQ	eco03430	Mismatch repair
+b0422	xseB	eco03430	Mismatch repair
+b0470	dnaX	eco03430	Mismatch repair
+b0640	holA	eco03430	Mismatch repair
+b1099	holB	eco03430	Mismatch repair
+b1842	holE	eco03430	Mismatch repair
+b1844	exoX	eco03430	Mismatch repair
+b2011	sbcB	eco03430	Mismatch repair
+b2411	ligA	eco03430	Mismatch repair
+b2509	xseA	eco03430	Mismatch repair
+b2733	mutS	eco03430	Mismatch repair
+b2831	mutH	eco03430	Mismatch repair
+b2892	recJ	eco03430	Mismatch repair
+b3387	dam	eco03430	Mismatch repair
+b3647	ligB	eco03430	Mismatch repair
+b3701	dnaN	eco03430	Mismatch repair
+b3813	uvrD	eco03430	Mismatch repair
+b4059	ssb	eco03430	Mismatch repair
+b4170	mutL	eco03430	Mismatch repair
+b4259	holC	eco03430	Mismatch repair
+b4372	holD	eco03430	Mismatch repair
+b0184	dnaE	eco03440	Homologous recombination
+b0215	dnaQ	eco03440	Homologous recombination
+b0467	priC	eco03440	Homologous recombination
+b0470	dnaX	eco03440	Homologous recombination
+b0472	recR	eco03440	Homologous recombination
+b0640	holA	eco03440	Homologous recombination
+b1099	holB	eco03440	Homologous recombination
+b1842	holE	eco03440	Homologous recombination
+b1860	ruvB	eco03440	Homologous recombination
+b1861	ruvA	eco03440	Homologous recombination
+b1863	ruvC	eco03440	Homologous recombination
+b2565	recO	eco03440	Homologous recombination
+b2699	recA	eco03440	Homologous recombination
+b2819	recD	eco03440	Homologous recombination
+b2820	recB	eco03440	Homologous recombination
+b2822	recC	eco03440	Homologous recombination
+b2892	recJ	eco03440	Homologous recombination
+b3652	recG	eco03440	Homologous recombination
+b3700	recF	eco03440	Homologous recombination
+b3701	dnaN	eco03440	Homologous recombination
+b3863	polA	eco03440	Homologous recombination
+b3935	priA	eco03440	Homologous recombination
+b4059	ssb	eco03440	Homologous recombination
+b4201	priB	eco03440	Homologous recombination
+b4259	holC	eco03440	Homologous recombination
+b4362	dnaT	eco03440	Homologous recombination
+b4372	holD	eco03440	Homologous recombination
+b0009	mog	eco04122	Sulfur relay system
+b0423	thiI	eco04122	Sulfur relay system
+b0781	moaA	eco04122	Sulfur relay system
+b0782	moaB	eco04122	Sulfur relay system
+b0783	moaC	eco04122	Sulfur relay system
+b0784	moaD	eco04122	Sulfur relay system
+b0785	moaE	eco04122	Sulfur relay system
+b0826	moeB	eco04122	Sulfur relay system
+b0969	tusE	eco04122	Sulfur relay system
+b1133	mnmA	eco04122	Sulfur relay system
+b1757	ynjE	eco04122	Sulfur relay system
+b2521	sseA	eco04122	Sulfur relay system
+b2530	iscS	eco04122	Sulfur relay system
+b3343	tusB	eco04122	Sulfur relay system
+b3344	tusC	eco04122	Sulfur relay system
+b3345	tusD	eco04122	Sulfur relay system
+b3470	tusA	eco04122	Sulfur relay system
+b3992	thiF	eco04122	Sulfur relay system
+b4407	thiS	eco04122	Sulfur relay system
+b1136	icd	eco04146	Peroxisome
+b1646	sodC	eco04146	Peroxisome
+b1656	sodB	eco04146	Peroxisome
+b1732	katE	eco04146	Peroxisome
+b1805	fadD	eco04146	Peroxisome
+b3908	sodA	eco04146	Peroxisome
+b3996	nudC	eco04146	Peroxisome
+b2917	scpA	eco04980	Cobalamin transport and metabolism
+b2918	argK	eco04980	Cobalamin transport and metabolism
+b4019	metH	eco04980	Cobalamin transport and metabolism
+b0048	folA	eco04981	Folate transport and metabolism
+b0261	mmuM	eco04981	Folate transport and metabolism
+b2551	glyA	eco04981	Folate transport and metabolism
+b2827	thyA	eco04981	Folate transport and metabolism
+b2912	fau	eco04981	Folate transport and metabolism
+b4019	metH	eco04981	Folate transport and metabolism

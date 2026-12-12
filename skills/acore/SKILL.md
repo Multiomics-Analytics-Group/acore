@@ -53,6 +53,7 @@ Load → normalize → impute → test → correct → enrich. Snippets are in
 | Impute (KNN) | `imputation_analysis.imputation_KNN(df, ...)` | §2 |
 | ANOVA | `differential_regulation.run_anova(df, group="group")` | §3 |
 | t-test | `differential_regulation.run_ttest(df, c1, c2)` | §4 |
+| DESeq2 (raw RNA-seq counts) | `differential_regulation.run_deseq2(df, c1, c2)` | — |
 | p-value correction | `multiple_testing.apply_pvalue_correction(pvals, method="fdr_bh")` | §5 |
 | UniProt annotations | `io.uniprot.fetch_annotations(ids, ...)` | §6 |
 | Up/down enrichment | `enrichment_analysis.run_up_down_regulation_enrichment(...)` | §7 |

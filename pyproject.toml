@@ -26,7 +26,7 @@ dependencies = [
   "pandas<3.0.0", # ToDo: update to remove upper limit. Related to pinned pingouin version.
   "dsp-pandas",   # https://github.com/biosustain/dsp_pandas  (import dsp_pandas)
   # scientific computing
-  "scipy>=1.10.0",     # PR 111 for lower bound on fisher exact test odds ratio.
+  "scipy>=1.11.0",     # PR 111: fisher exact test odds ratio CI (1.10); deseq2 uses stats.false_discovery_control (1.11).
   "scikit-learn>=1.5",
   # enrichment analysis dependencies
   "gseapy!=1.1.5",
@@ -67,6 +67,7 @@ dev = [
   "ipykernel",
   "pre-commit",
   "snfpy", # reference implementation, tests check acore.network_analysis.snfpy against it
+  "pydeseq2", # reference implementation, tests check acore.differential_regulation.deseq2 against it
 ]
 
 all = [ # Optional dependencies for all non-core analysis modules

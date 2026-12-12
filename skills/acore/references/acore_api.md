@@ -47,6 +47,12 @@ you want main effects and the interaction.
 
 - `run_anova(df, alpha=0.05, drop_cols=None, subject=None, group="group", permutations=0, correction="fdr_bh", is_logged=True, non_par=False)`
 - `run_ttest(df, condition1='condition1', condition2='condition2', alpha=0.05, drop_cols=None, subject="subject", group="group", correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
+- `run_deseq2(df, condition1=None, condition2=None, alpha=0.05, drop_cols=None, group="group", shrink_lfc=False, reference=None, cooks_filter=True, refit_cooks=True, min_replicates=7, independent_filter=True)`
+  — DESeq2 Wald test (numpy/scipy port of pyDESeq2, `~group` design) on raw integer
+  counts, not normalized or logged data: round salmon estimated counts first. All groups
+  in `df` are used for the dispersion fit. Returns `baseMean`, `log2FC`, `lfcSE`, `stat`,
+  `pvalue`, `padj` plus the shared t-test columns; `shrink_lfc=True` gives apeGLM-shrunken
+  `log2FC`/`lfcSE` with unchanged p-values.
 - `run_ancova(...)`, `run_repeated_measurements_anova(...)`, `run_mixed_anova(...)`,
   `run_two_way_anova(...)`, `run_diff_analysis(...)` (deprecated, use `run_ttest`)
 - underlying tests (`acore.differential_regulation.tests`): `calculate_ttest`, `calculate_anova`,

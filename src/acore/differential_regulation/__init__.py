@@ -20,14 +20,16 @@ from acore.types.differential_analysis import (
     AncovaSchema,
     AnovaSchema,
     AnovaSchemaMultiGroup,
+    Deseq2Schema,
     TtestSchema,
 )
 
-from . import effect_sizes, format_test_table, tests
+from . import deseq2, effect_sizes, format_test_table, tests
 
 __all__ = [
     "run_ancova",
     "run_anova",
+    "run_deseq2",
     "run_mixed_anova",
     "run_repeated_measurements_anova",
     "run_ttest",
@@ -698,6 +700,127 @@ def run_ttest(
     scores = scores.reset_index()
 
     return TtestSchema.validate(scores)
+
+
+def run_deseq2(
+    df: pd.DataFrame,
+    condition1: str | None = None,
+    condition2: str | None = None,
+    alpha: float = 0.05,
+    drop_cols: list[str] | None = None,
+    group: str = "group",
+    shrink_lfc: bool = False,
+    reference: str | None = None,
+    cooks_filter: bool = True,
+    refit_cooks: bool = True,
+    min_replicates: int = 7,
+    independent_filter: bool = True,
+) -> DataFrame[Deseq2Schema]:
+    """
+    Runs the DESeq2 Wald test on raw counts for each gene, comparing ``condition1``
+    with ``condition2``, followed by independent filtering and Benjamini/Hochberg
+    multiple hypothesis correction.
+
+    A numpy/scipy port of the default pyDESeq2 pipeline (``DeseqDataSet.deseq2()``
+    followed by ``DeseqStats.summary()``) for one categorical factor (``~group``); see
+    :mod:`acore.differential_regulation.deseq2` for the steps.
+
+    Note: Unlike :func:`run_ttest`, all groups in ``df`` are used to estimate size
+    factors and dispersions, only the reported contrast is ``condition1`` vs.
+    ``condition2``. Drop other groups from ``df`` first to fit on the two conditions
+    only.
+
+    :param pd.DataFrame df: Pandas DataFrame with samples as rows and gene identifiers
+        as columns of raw counts (non-negative integers, not normalized or logged), plus
+        a ``group`` column and the columns listed in ``drop_cols``.
+    :param str condition1: first of two conditions of the independent variable. If
+        ``None`` (together with ``condition2``), the two groups are inferred from the
+        ``group`` column. ``log2FC`` is the log2 fold change of ``condition1`` over
+        ``condition2``, so a positive ``log2FC`` means ``condition1`` is higher.
+    :param str condition2: second of two conditions of the independent variable
+        (the reference in the comparison)
+    :param float alpha: significance level of the independent filtering and of the
+        ``rejected`` column
+    :param list drop_cols: column labels to be dropped from the DataFrame, e.g.
+        ``['sample', 'subject']``. Pass ``None`` or ``[]`` to drop no columns.
+    :param str group: column with group identifiers (independent variable)
+    :param bool shrink_lfc: report apeGLM-shrunken ``log2FC`` and ``lfcSE``; ``stat``,
+        ``pvalue`` and ``padj`` stay those of the unshrunken test. Shrinkage acts on a
+        coefficient of the design, so ``condition2`` has to be the reference level.
+    :param str reference: reference level of the design. Default: ``condition2`` if
+        ``shrink_lfc``, otherwise the first group in sort order (pyDESeq2's default).
+    :param bool cooks_filter: set p-values of genes with Cook's distance outliers to NaN
+    :param bool refit_cooks: replace outlier counts and refit those genes, for groups
+        with at least ``min_replicates`` samples
+    :param int min_replicates: minimum number of samples of a group for the outlier
+        replacement
+    :param bool independent_filter: filter genes on their mean normalized count
+        (``baseMean``) to maximize the number of rejections before the correction
+
+    :raises ValueError: if conditions are not given and the ``group`` column does not
+        contain exactly two unique groups, if only one condition is given, or if the
+        counts are not non-negative integers.
+
+    :return: Pandas DataFrame with columns 'identifier', 'group1', 'group2',
+        'baseMean', 'log2FC', 'lfcSE', 'stat', 'pvalue', 'padj', 'rejected', 'FC',
+        '-log10 pvalue', 'correction' and 'Method'.
+
+    Example::
+
+        result = run_deseq2(df,
+                            condition1='treatment', condition2='control', alpha=0.05,
+                            drop_cols=['sample', 'subject'], group='group',
+                            shrink_lfc=True,
+                 )
+    """
+    acore.utils.check_columns_in_data(df, group=group)
+
+    if (condition1 is None) != (condition2 is None):
+        raise ValueError(
+            "Provide both condition1 and condition2, or neither to infer them from "
+            f"column '{group}'."
+        )
+    if condition1 is None:
+        available = sorted(str(c) for c in df[group].dropna().unique())
+        if len(available) != 2:
+            raise ValueError(
+                f"Found {len(available)} groups in column '{group}': {available}. "
+                "Please choose two to compare using 'condition1' and 'condition2'."
+            )
+        condition1, condition2 = available
+    drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
+    df = df.drop(columns=drop_cols)
+
+    counts = df.drop(columns=[group])
+    is_count = counts.apply(
+        lambda col: (
+            pd.api.types.is_numeric_dtype(col)
+            and bool((col.dropna() >= 0).all() and (col.dropna() % 1 == 0).all())
+        )
+    )
+    if not is_count.all() or counts.isna().any().any():
+        not_counts = is_count.index[~is_count].tolist()[:5]
+        raise ValueError(
+            "DESeq2 needs raw counts: non-negative integers without missing values. "
+            f"Check the columns {not_counts} (first five shown) or columns with "
+            "missing values; round estimated counts (e.g. from salmon) and drop "
+            "non-count columns with 'drop_cols'."
+        )
+
+    res = deseq2.run_deseq2_wald(
+        df,
+        condition1=str(condition1),
+        condition2=str(condition2),
+        alpha=alpha,
+        group=group,
+        cooks_filter=cooks_filter,
+        independent_filter=independent_filter,
+        shrink_lfc=shrink_lfc,
+        reference=reference,
+        refit_cooks=refit_cooks,
+        min_replicates=min_replicates,
+    )
+    return Deseq2Schema.validate(res)
 
 
 def run_two_way_anova(

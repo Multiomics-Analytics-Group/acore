@@ -1,3 +1,4 @@
+import numpy as np
 from pandera.pandas import DataFrameModel, Field
 
 
@@ -81,3 +82,37 @@ class AncovaSchema(DataFrameModel):
     std_err: float = Field(alias="std err")
     conf_int_low: float = Field(alias="Conf. Int. Low")
     conf_int_upp: float = Field(alias="Conf. Int. Upp.")
+
+
+class Deseq2Schema(DataFrameModel):
+    """
+    Schema for the output of :func:`acore.differential_regulation.run_deseq2`.
+
+    One row per gene (``identifier``) comparing ``group1`` and ``group2`` with the
+    DESeq2 Wald test on raw counts. Shares the identifier, group, fold change, p-value
+    and correction columns with :class:`TtestSchema`; ``baseMean``, ``lfcSE`` and
+    ``stat`` are the DESeq2 specific columns. Statistics are missing (NaN) for genes
+    with only zero counts, and ``pvalue``/``padj`` for genes removed by Cook's distance
+    or independent filtering.
+    """
+
+    identifier: str = Field(nullable=False)
+    group1: str = Field(nullable=False)
+    group2: str = Field(nullable=False)
+    # mean of the normalized counts over all samples
+    baseMean: float = Field(ge=0, nullable=False)
+    # log2 fold change of group1 over group2 and its standard error
+    log2FC: float = Field(nullable=True)
+    lfcSE: float = Field(ge=0, nullable=True)
+    # Wald statistic: log2FC / lfcSE of the unshrunken fit
+    stat: float = Field(nullable=True)
+    pvalue: float = Field(ge=0, le=1, nullable=True)
+    padj: float = Field(ge=0, le=1, nullable=True)
+    rejected: bool = Field(nullable=False)
+    FC: float = Field(ge=0, nullable=True)
+    # finite: a pvalue of 0 (underflow) is capped at about 307.65
+    neg_log10_p_value: float = Field(
+        alias="-log10 pvalue", ge=0, le=-np.log10(np.finfo(float).tiny), nullable=True
+    )
+    correction: str = Field()
+    Method: str = Field()
