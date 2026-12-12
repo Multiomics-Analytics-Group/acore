@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 import acore.differential_regulation as dr
+from acore.differential_regulation import deseq2
 from acore.differential_regulation.deseq2 import run_deseq2_wald
 from acore.types.differential_analysis import Deseq2Schema
 
@@ -286,3 +287,65 @@ def test_run_deseq2_compares_two_of_three_groups(synthetic_data):
     expected = run_deseq2_wald(df, "C", "B")
     pd.testing.assert_frame_equal(result, expected, check_dtype=False)
     Deseq2Schema.validate(result)
+
+
+def test_run_deseq2_keeps_minus_log10_pvalue_finite(course_df):
+    # Given a gene whose p-value underflows to 0 (Wald statistic of about -40)
+    result = dr.run_deseq2(
+        course_df, "treatment", "control", drop_cols=["sample", "subject"]
+    )
+    assert (result["pvalue"] == 0).any()
+
+    # Then -log10 pvalue is capped instead of infinite
+    minus_log10 = result["-log10 pvalue"].dropna()
+    assert np.isfinite(minus_log10).all()
+    assert minus_log10.max() == pytest.approx(-np.log10(np.finfo(float).tiny))
+
+
+# size factors, normalized counts and VST (acore.differential_regulation.deseq2)
+
+
+def pydeseq2_vst(counts, groups, use_design, fit_type="parametric"):
+    dds = pydeseq2_dds.DeseqDataSet(
+        counts=counts,
+        metadata=pd.DataFrame({"group": groups}, index=counts.index),
+        design="~group",
+        quiet=True,
+        n_cpus=1,
+    )
+    dds.vst(use_design=use_design, fit_type=fit_type)
+    return dds
+
+
+def test_size_factors_and_normalized_counts_match_pydeseq2(course_data):
+    counts, groups = course_data
+    dds = pydeseq2_vst(counts, groups, use_design=False)
+
+    size_factors = deseq2.estimate_size_factors(counts)
+    normalized = deseq2.normalize_counts(counts)
+
+    np.testing.assert_allclose(size_factors, dds.obs["size_factors"], rtol=RTOL)
+    np.testing.assert_allclose(normalized, dds.layers["normed_counts"], rtol=RTOL)
+    assert list(normalized.columns) == list(counts.columns)
+
+
+@pytest.mark.parametrize("use_design", [False, True])
+def test_vst_matches_pydeseq2(course_data, use_design):
+    counts, groups = course_data
+    dds = pydeseq2_vst(counts, groups, use_design=use_design)
+
+    vst = deseq2.variance_stabilizing_transformation(
+        counts, group=groups if use_design else None
+    )
+
+    np.testing.assert_allclose(vst, dds.layers["vst_counts"], rtol=RTOL)
+    assert vst.index.equals(counts.index) and vst.columns.equals(counts.columns)
+
+
+def test_vst_with_mean_trend_matches_pydeseq2(synthetic_data):
+    counts, groups = synthetic_data
+    dds = pydeseq2_vst(counts, groups, use_design=False, fit_type="mean")
+
+    vst = deseq2.variance_stabilizing_transformation(counts, fit_type="mean")
+
+    np.testing.assert_allclose(vst, dds.layers["vst_counts"], rtol=RTOL)

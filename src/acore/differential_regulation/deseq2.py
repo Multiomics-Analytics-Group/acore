@@ -1,8 +1,8 @@
 """DESeq2 Wald test re-implemented with numpy and scipy.
 
 A port of the default pyDESeq2 pipeline (``DeseqDataSet.deseq2()`` followed by
-``DeseqStats.summary()``) for a single categorical factor (``~group``), written so that
-it can later move to ``acore.differential_regulation``. Only numpy, pandas and scipy are
+``DeseqStats.summary()``) for a single categorical factor (``~group``). Use it through
+:func:`acore.differential_regulation.run_deseq2`. Only numpy, pandas and scipy are
 needed.
 
 Pipeline (same order and defaults as pyDESeq2 0.5):
@@ -21,6 +21,13 @@ Pipeline (same order and defaults as pyDESeq2 0.5):
 11. Optional apeGLM shrinkage of one coefficient (``DeseqStats.lfc_shrink``): MAP fit of
     the NB GLM with a Cauchy prior on the LFC; p-values are left unchanged.
 
+For quality control of counts the module also provides the median-of-ratios size
+factors (:func:`~acore.differential_regulation.deseq2.estimate_size_factors`),
+normalized counts (:func:`~acore.differential_regulation.deseq2.normalize_counts`) and
+the variance stabilizing transformation
+(:func:`~acore.differential_regulation.deseq2.variance_stabilizing_transformation`,
+pyDESeq2's ``DeseqDataSet.vst``).
+
 Not included: the iterative and poscounts size factors, continuous covariates and the
 alternative hypotheses (``lfc_null`` / ``alt_hypothesis``).
 
@@ -36,7 +43,7 @@ Method:
 - log2FoldChange and lfcSE are replaced by the MAP estimate. The SE comes from the
   inverse Hessian at the optimum.
 - stat, pvalue and padj stay those of the unshrunken Wald test.
-- So shrinkage only affects ranking, plots, and filters like |LFC| ≥ 1.
+- So shrinkage only affects ranking, plots, and filters like ``|LFC| ≥ 1``.
 
 What apeGLM shrinkage does
 
@@ -45,7 +52,7 @@ What apeGLM shrinkage does
 The ordinary maximum-likelihood log fold change (LFC) is unreliable for
 genes with low counts or high dispersion. With 3 vs 3 samples, a gene with counts like 0,
 1, 0 vs 4, 2, 5 gets a large LFC that is mostly noise. Ranking or filtering genes by
-|LFC| then favours exactly these genes. The Wald test already handles this for p-values,
+``|LFC|`` then favours exactly these genes. The Wald test already handles this for p-values,
 through a large standard error, but the LFC itself stays inflated.
 
 The fix: penalize low-count genes with a prior on the LFC, then a MAP fit. For each gene
@@ -81,7 +88,16 @@ from scipy.special import gammaln, polygamma
 from scipy.stats import f as f_dist
 from scipy.stats import false_discovery_control, norm, trim_mean
 
-__all__ = ["DeseqFit", "fit_deseq2", "lfc_shrink", "run_deseq2_wald", "wald_test"]
+__all__ = [
+    "DeseqFit",
+    "estimate_size_factors",
+    "fit_deseq2",
+    "lfc_shrink",
+    "normalize_counts",
+    "run_deseq2_wald",
+    "variance_stabilizing_transformation",
+    "wald_test",
+]
 
 RIDGE = 1e-6
 
@@ -620,6 +636,104 @@ def _dispersions_and_lfc(counts, design, sf, trend_fn, prior, opts, normed_means
     }
 
 
+def _median_of_ratios(Y: np.ndarray) -> np.ndarray:
+    """Median-of-ratios size factors of a samples x genes count array."""
+    with np.errstate(divide="ignore"):
+        log_counts = np.log(Y)
+    logmeans = log_counts.mean(axis=0)
+    usable = np.isfinite(logmeans)
+    if not usable.any():
+        raise ValueError("Every gene has a zero count: median-of-ratios is undefined.")
+    return np.exp(np.median(log_counts[:, usable] - logmeans[usable], axis=1))
+
+
+def estimate_size_factors(counts: pd.DataFrame) -> pd.Series:
+    """Size factors of the samples with the median-of-ratios method of DESeq2.
+
+    Each sample's size factor is the median, over the genes without a zero count in
+    any sample, of the ratio of its count to the gene's geometric mean across samples.
+    Same as ``estimateSizeFactors`` in DESeq2 and ``DeseqDataSet.fit_size_factors`` in
+    pyDESeq2.
+
+    :param pd.DataFrame counts: samples x genes raw counts (non-negative integers).
+    :return: size factor per sample (index of ``counts``), named ``'size_factor'``.
+
+    Example::
+
+        size_factors = estimate_size_factors(counts)
+        normalized = counts.div(size_factors, axis=0)
+    """
+    sf = _median_of_ratios(counts.to_numpy().astype(int))
+    return pd.Series(sf, index=counts.index, name="size_factor")
+
+
+def normalize_counts(counts: pd.DataFrame) -> pd.DataFrame:
+    """Counts divided by the median-of-ratios size factors of their sample.
+
+    Same as ``counts(dds, normalized=TRUE)`` in DESeq2 and the ``normed_counts`` layer
+    of pyDESeq2. The result is not log-transformed.
+
+    :param pd.DataFrame counts: samples x genes raw counts (non-negative integers).
+    :return: samples x genes normalized counts.
+    """
+    return counts.div(estimate_size_factors(counts), axis=0)
+
+
+def variance_stabilizing_transformation(
+    counts: pd.DataFrame,
+    group: pd.Series | None = None,
+    fit_type: str = "parametric",
+) -> pd.DataFrame:
+    """Variance stabilizing transformation (VST) of raw counts as in DESeq2.
+
+    Normalized counts are transformed with the dispersion-mean trend
+    ``a0 + a1 / mean`` so that their variance no longer depends on the mean. The values
+    are on a log2-like scale and are meant for distances, PCA, clustering and heatmaps,
+    not for differential testing. Same as ``varianceStabilizingTransformation`` in
+    DESeq2 and ``DeseqDataSet.vst`` in pyDESeq2.
+
+    :param pd.DataFrame counts: samples x genes raw counts (non-negative integers).
+    :param pd.Series group: group per sample (index of ``counts``) to fit the
+        dispersions with the design ``~group``. If ``None`` (default, ``blind=TRUE`` in
+        DESeq2) an intercept-only design is used, so the transformation does not know
+        the groups.
+    :param str fit_type: ``'parametric'`` (default) or ``'mean'`` dispersion trend.
+        If the parametric trend cannot be fitted the mean is used, as in
+        :func:`fit_deseq2`.
+    :return: samples x genes VST values; NaN for genes with only zero counts if the
+        mean trend is used.
+    """
+    if group is None:
+        design = pd.DataFrame({"Intercept": 1.0}, index=counts.index)
+    else:
+        group = group.loc[counts.index].astype(str)
+        levels = sorted(group.unique())
+        design = pd.DataFrame({"Intercept": 1.0}, index=counts.index)
+        for lv in levels[1:]:
+            design[f"group[T.{lv}]"] = (group == lv).astype(float)
+    fit = fit_deseq2(counts, design, fit_type=fit_type, refit_cooks=False)
+    normed = counts.to_numpy(float) / fit.size_factors[:, None]
+    if fit.trend_coeffs is not None:
+        a0, a1 = fit.trend_coeffs
+        vst = np.log2(
+            (
+                1
+                + a1
+                + 2 * a0 * normed
+                + 2 * np.sqrt(a0 * normed * (1 + a1 + a0 * normed))
+            )
+            / (4 * a0)
+        )
+    else:
+        genewise = fit.genewise_dispersions
+        genewise = genewise[np.isfinite(genewise)]
+        mean_disp = trim_mean(genewise[genewise > 10 * 1e-8], 0.001)
+        vst = (
+            2 * np.arcsinh(np.sqrt(mean_disp * normed)) - np.log(mean_disp) - np.log(4)
+        ) / np.log(2)
+    return pd.DataFrame(vst, index=counts.index, columns=counts.columns)
+
+
 def fit_deseq2(
     counts: pd.DataFrame,
     design: pd.DataFrame,
@@ -652,13 +766,7 @@ def fit_deseq2(
     }
 
     # 1. size factors (median of ratios)
-    with np.errstate(divide="ignore"):
-        log_counts = np.log(Y)
-    logmeans = log_counts.mean(axis=0)
-    usable = np.isfinite(logmeans)
-    if not usable.any():
-        raise ValueError("Every gene has a zero count: median-of-ratios is undefined.")
-    sf = np.exp(np.median(log_counts[:, usable] - logmeans[usable], axis=1))
+    sf = _median_of_ratios(Y)
 
     # 2.-7. on non-zero genes
     nz = ~(Y == 0).all(axis=0)
@@ -1086,7 +1194,8 @@ def run_deseq2_wald(
     :param fit_kwargs: passed to :func:`fit_deseq2` (``refit_cooks``, ``min_replicates``, ...).
     :return: one row per gene with 'identifier', 'group1', 'group2', 'baseMean',
         'log2FC', 'lfcSE', 'stat', 'pvalue', 'padj', 'rejected', 'FC',
-        '-log10 pvalue', 'correction' and 'Method'.
+        '-log10 pvalue', 'correction' and 'Method'. A ``pvalue`` of 0 (underflow) gives
+        a finite '-log10 pvalue' of about 307.65.
     """
     drop_cols = drop_cols or []
     df = df.drop(columns=drop_cols)
@@ -1134,8 +1243,9 @@ def run_deseq2_wald(
     res.insert(2, "group2", condition2)
     res["rejected"] = (res["padj"] < alpha).fillna(False).astype(bool)
     res["FC"] = np.power(2, res["log2FC"])
-    with np.errstate(divide="ignore"):
-        res["-log10 pvalue"] = -np.log10(res["pvalue"])
+    # p-values below the smallest positive double underflow to 0: cap -log10 pvalue
+    # (at about 307.65) so that it stays finite for plots
+    res["-log10 pvalue"] = -np.log10(res["pvalue"].clip(lower=np.finfo(float).tiny))
     res["correction"] = (
         "independent filtering + FDR BH" if independent_filter else "FDR correction BH"
     )

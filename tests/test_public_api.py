@@ -52,3 +52,16 @@ def test_the_differential_regulation_module_lists_run_deseq2():
 
     # Then the DESeq2 Wald test is among them
     assert "run_deseq2" in public_names
+
+
+def test_the_deseq2_module_lists_its_count_qc_functions():
+    # Given the deseq2 module of differential_regulation
+    # When its public names are read from __all__
+    public_names = acore.differential_regulation.deseq2.__all__
+
+    # Then the size factor, normalization and VST functions are among them
+    assert {
+        "estimate_size_factors",
+        "normalize_counts",
+        "variance_stabilizing_transformation",
+    } <= set(public_names)
