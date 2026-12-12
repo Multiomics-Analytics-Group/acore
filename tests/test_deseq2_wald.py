@@ -13,9 +13,7 @@ from acore.types.differential_analysis import Deseq2Schema
 pydeseq2_dds = pytest.importorskip("pydeseq2.dds")
 pydeseq2_ds = pytest.importorskip("pydeseq2.ds")
 
-DATA_DIR = (
-    Path(__file__).resolve().parents[1] / "docs" / "example_data" / "nf-core_rnaseq"
-)
+DATA_DIR = Path(__file__).resolve().parents[1] / "example_data" / "PRJNA1158806"
 COLUMNS = ["baseMean", "log2FoldChange", "lfcSE", "stat", "pvalue", "padj"]
 RTOL = 1e-6
 
