@@ -59,6 +59,7 @@ method_discussions/index_enrichment
 example_data/overview.md
 example_data/index_proteomics.md
 example_data/index_metabolomics.md
+example_data/index_transcriptomics.md
 example_data/index_multiomics.md
 ```
 
