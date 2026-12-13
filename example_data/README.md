@@ -65,7 +65,8 @@ in API recipe:
 ## Transcriptomics
 
 - [PRJNA1158806](PRJNA1158806/README.md) - RNA-seq of _Escherichia coli_ K-12 MG1655
-  treated with saccharin vs. control (3 vs. 3), gene counts from nf-core/rnaseq (salmon).
+  treated with saccharin vs. control (3 vs. 3), gene counts from nf-core/rnaseq (salmon),
+  [article](https://doi.org/10.1038/s44321-025-00219-1)
   Used in the DESeq2 API example (`docs/api/diff_reg/differential_regulation_two_groups_deseq2.py`),
   the [transcriptomics analysis](../docs/analyses/PRJNA1158806_transcriptomics.py) and
   the DESeq2 tests
