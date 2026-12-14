@@ -474,27 +474,49 @@ fig
 
 # %% [markdown]
 # ### MA plot
-# Shrunken log2 fold changes against the mean of the normalized counts. Shrinkage pulls
-# the noisy fold changes of genes with low counts towards zero, so the cloud narrows
-# on the left.
+# Log2 fold changes against the mean of the normalized counts, without (left) and with
+# (right) apeGLM shrinkage. Without shrinkage, genes with low counts show large but
+# noisy fold changes, so the cloud widens on the left. Shrinkage pulls these fold
+# changes towards zero, while the well-measured genes with high counts keep theirs.
+# The unshrunken fold changes come from the same test without `shrink_lfc`; the
+# p-values are the same in both.
 
 # %%
+log2fc_unshrunken = ad.run_deseq2(
+    counts_filtered.join(groups),
+    condition1=condition1,
+    condition2=condition2,
+    group=group,
+    alpha=alpha,
+).set_index("identifier")["log2FC"]
+ma = pd.concat(
+    {
+        "unshrunken (MLE)": tested.assign(
+            log2FC=lambda d: d["identifier"].map(log2fc_unshrunken)
+        ),
+        "shrunken (apeGLM)": tested,
+    },
+    names=["log2FC estimate"],
+).reset_index(level=0)
+ma[f"padj < {alpha}"] = ma["padj"] < alpha
 fig = px.scatter(
-    tested.assign(**{f"padj < {alpha}": tested["padj"] < alpha}),
+    ma,
     x="baseMean",
     y="log2FC",
     color=f"padj < {alpha}",
+    facet_col="log2FC estimate",
     color_discrete_map={True: "#d7191c", False: "lightgrey"},
     log_x=True,
     hover_data=["identifier", "gene_name", "padj"],
-    title=f"MA plot: {condition1} vs. {condition2} (shrunken log2FC)",
+    title=f"MA plot: {condition1} vs. {condition2}",
     labels={"baseMean": "mean of normalized counts", "log2FC": "log2 fold change"},
     template="plotly_white",
-    width=800,
+    width=1100,
     height=550,
 )
 for y in (-lfc_cutoff, lfc_cutoff):
     fig.add_hline(y=y, line_dash="dash", line_width=1)
+fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1]))
 fig
 
 # %% [markdown]
