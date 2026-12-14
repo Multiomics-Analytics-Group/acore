@@ -54,8 +54,10 @@ tested by `.github/workflows/api_notebooks.yml`.
   DESeq2); check them before bumping.
 - `differential_regulation/deseq2.py` is a numpy/scipy port of pyDESeq2's Wald test
   (`~group` designs only); `run_deseq2` in `differential_regulation/__init__.py` is its
-  public entry point. `tests/test_deseq2_wald.py` checks it against `pydeseq2` (a `dev`
-  dependency only) on `docs/example_data/nf-core_rnaseq/`.
+  public entry point, `estimate_size_factors`, `normalize_counts` and
+  `variance_stabilizing_transformation` in `deseq2.py` serve count QC.
+  `tests/test_deseq2_wald.py` checks it against `pydeseq2` (a `dev` dependency only) on
+  `example_data/PRJNA1158806/` (E. coli RNA-seq counts).
 - `skills/acore/` contains an agent skill (SKILL.md + references) describing the acore
   API; keep it consistent when public API changes. `docs/skills.md` documents it.
 - `docs/` is Sphinx (myst-nb); `docs/reference` is API reference, `docs/api` and
