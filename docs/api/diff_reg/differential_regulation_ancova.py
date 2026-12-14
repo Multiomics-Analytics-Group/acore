@@ -32,11 +32,11 @@
 # %% tags=["hide-input"]
 import dsp_pandas
 import pandas as pd
-import sklearn.impute
 import vuecore.plots.basic.scatter
 from vuecore.interactive import get_differential_regulation_plot
 
 import acore.differential_regulation as ad
+import acore.imputation_analysis
 
 dsp_pandas.format.set_pandas_options(
     max_columns=9,
@@ -65,12 +65,11 @@ omics_and_meta = (
     pd.read_csv(f"{BASE}/{fname}", index_col=subject_col)
     .convert_dtypes()
     .dropna(subset=factor_and_covars)
-    .drop(columns=drop_cols)
 )
 omics_and_meta
 
 # %% [markdown]
-# Metadata here is of type integer. All floats are proteomics measurements.
+# The metadata include numeric covariates and a text collection site.
 
 # %% tags=["hide-input"]
 omics_and_meta.dtypes.value_counts()
@@ -89,17 +88,8 @@ omics_and_meta[[group, *covariates]]
 
 
 # %%
-# import acore.imputation_analysis
-
-# acore.imputation_analysis.imputation_mixed_norm_KNN(
-#     omics_and_meta,
-#     index_cols=[group, *covariates],
-#     group=group,
-# )
-omics_and_meta = pd.DataFrame(
-    sklearn.impute.KNNImputer(n_neighbors=3).fit_transform(omics_and_meta),
-    index=omics_and_meta.index,
-    columns=omics_and_meta.columns,
+omics_and_meta = acore.imputation_analysis.imputation_KNN(
+    omics_and_meta, drop_cols=drop_cols, cutoff=0, alone=False, n_neighbors=3
 )
 omics_and_meta
 
@@ -112,14 +102,11 @@ omics_and_meta
 #  documentation.
 
 # %%
-# omics_and_meta = omics_and_meta.astype(float)
-# # ? this is no needed for run_ancova (the regex where groups are joined)
 ancova = (
     ad.run_ancova(
-        omics_and_meta.astype({group: str}),  # ! target needs to be of type str
-        # subject=subject_col, # only checks that the data is not paired
-        drop_cols=[],
-        group=group,  # needs to be a string
+        omics_and_meta,
+        drop_cols=[group, *drop_cols],
+        group=omics_and_meta[group].astype(str),
         covariates=covariates,
     )
     .set_index("identifier")

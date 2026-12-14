@@ -11,6 +11,8 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
+from acore.utils import columns_to_drop
+
 logger = logging.getLogger(__name__)
 
 
@@ -39,7 +41,12 @@ def check_missingness(df: pd.DataFrame, rows_to_check: list) -> bool:
 
 
 def run_cpca_drift_correction(
-    df: pd.DataFrame, sample_rows: list, qc_rows: list, n_comps: int = 1
+    df: pd.DataFrame,
+    sample_rows: list,
+    qc_rows: list,
+    n_comps: int = 1,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     Corrects technical drift using Common Principal Components Analysis (CPCA).
@@ -52,11 +59,14 @@ def run_cpca_drift_correction(
     qc_rows     : list of QC row indices
     n_comps     : number of common principal components to remove (default 1)
 
+    drop_cols   : metadata columns to exclude from correction and output
+
     Returns
     -------
-    Full input DataFrame with corrected values applied to the intensity rows
+    Input features with corrected values applied to the intensity rows
     (sample_rows + qc_rows). Rows outside those arguments are returned unchanged.
     """
+    df = df.drop(columns=columns_to_drop(df, drop_cols, "drop_cols"))
     intensity_rows = sample_rows + qc_rows
 
     X = df.loc[intensity_rows].values.astype(float)  # shape: (n_samples, n_features)

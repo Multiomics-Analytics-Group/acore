@@ -12,6 +12,8 @@ import numpy as np
 import pandas as pd
 from sklearn import cluster, ensemble
 
+from acore.utils import columns_to_drop
+
 
 class MapperResult(NamedTuple):
     simplicial_complex: dict[str, Any]
@@ -21,21 +23,22 @@ class MapperResult(NamedTuple):
 def run_mapper(
     data: pd.DataFrame,
     lenses: list[str] | None = None,
-    n_cubes: int = 15,
-    overlap: float = 0.5,
+    # n_cubes: int = 15,
+    # overlap: float = 0.5,
     n_clusters: int = 3,
     linkage: str = "complete",
     affinity: str = "correlation",
+    *,
+    drop_cols: list[str] | None = None,
 ) -> MapperResult:
     """
 
     :param data:
     :param lenses:
-    :param n_cubes:
-    :param overlap:
     :param n_clusters:
     :param linkage:
     :param affinity:
+    :param drop_cols: metadata columns to exclude before fitting.
     :return: Named tuple with the fields ``simplicial_complex``, the KeplerMapper
         graph (nodes, links and meta data), and ``metadata``, a dictionary with
         ``"labels"`` mapping the row position of each sample to its index label.
@@ -44,7 +47,8 @@ def run_mapper(
 
     if lenses is None:
         lenses = ["l2norm"]
-    X = data._get_numeric_data()
+    X = data.drop(columns=columns_to_drop(data, drop_cols, "drop_cols"))
+    X = X._get_numeric_data()
     labels = {i: data.index[i] for i in range(len(data.index))}
 
     model = ensemble.IsolationForest(random_state=1729)
@@ -63,7 +67,7 @@ def run_mapper(
         lens,
         X,
         clusterer=cluster.AgglomerativeClustering(
-            n_clusters=n_clusters, linkage=linkage, affinity=affinity
+            n_clusters=n_clusters, linkage=linkage, metric=affinity
         ),
     )
 

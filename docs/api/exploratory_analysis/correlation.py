@@ -155,16 +155,23 @@ print(res)
 
 # %%
 correlation = ca.run_correlation(
-    data.iloc[:, :4], alpha=0.05, group="group", method="pearson", correction="fdr_bh"
+    data.iloc[:, :4].assign(group=data["group"]),
+    alpha=0.05,
+    group="group",
+    method="pearson",
+    correction="fdr_bh",
 )
 correlation
 
 # %% [markdown]
+# Pass `drop_cols` to exclude metadata from the feature matrix.
 # The efficient correlation calculation can be used to compute the correlation
 # matrix and p-value matrix for larger datasets.
 
 # %%
-corr, p = ca.run_efficient_correlation(data.iloc[:, :4], method="spearman")
+corr, p = ca.run_efficient_correlation(
+    data.iloc[:, :4].assign(group=data["group"]), method="spearman", drop_cols=["group"]
+)
 pd.DataFrame(p)
 
 # %% [markdown]

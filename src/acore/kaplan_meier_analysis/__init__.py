@@ -13,6 +13,9 @@ except ImportError as e:
     ) from e
 
 
+from acore.utils import bind_metadata, check_columns_in_data, columns_to_drop
+
+
 def get_data_ready_for_km(
     dfs_dict: dict[str, pd.DataFrame], args: dict[str, Any]
 ) -> pd.DataFrame | None:
@@ -81,11 +84,17 @@ def group_data_based_on_marker(
 
 def run_km(
     data: pd.DataFrame | dict[str, pd.DataFrame],
-    time_col: str,
-    event_col: str,
-    group_col: str,
+    time_col: str | pd.Series,
+    event_col: str | pd.Series,
+    group_col: str | pd.Series,
     args: dict[str, Any] | None = None,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> tuple[list[KaplanMeierFitter] | pd.DataFrame, str | None]:
+    """Fit survival curves using columns or sample-indexed Series.
+
+    :param drop_cols: metadata columns to exclude from the survival input.
+    """
     if args is None:
         args = {}
     kmdf = None
@@ -98,7 +107,15 @@ def run_km(
         kmdf = data
 
     if kmdf is not None:
-        kmf, summary = get_km_results(kmdf, group_col, time_col, event_col)
+        excluded = columns_to_drop(kmdf, drop_cols, "drop_cols")
+        kmdf, columns = bind_metadata(
+            kmdf, group_col=group_col, time_col=time_col, event_col=event_col
+        )
+        check_columns_in_data(kmdf, **columns)
+        kmdf = kmdf.drop(
+            columns=[col for col in excluded if col not in columns.values()]
+        )
+        kmf, summary = get_km_results(kmdf, **columns)
 
     return kmf, summary
 
@@ -118,9 +135,7 @@ def get_km_results(
             kmf = KaplanMeierFitter()
             t = grouped_df[time_col]
             e = grouped_df[event_col]
-            kmf.fit(
-                t, event_observed=e, label=name + " (N=" + str(len(t.tolist())) + ")"
-            )
+            kmf.fit(t, event_observed=e, label=f"{name} (N={len(t)})")
             models.append(kmf)
 
         summary_ = multivariate_logrank_test(

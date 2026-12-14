@@ -88,6 +88,8 @@ def run_diff_analysis(
     boolean_array: pd.Series,
     event_names: tuple[str, str] = ("1", "0"),
     ttest_vars: tuple[str, ...] = ("alternative", "p-val", "cohen-d"),
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """Differential analysis procedure between two groups. Calculaes
     mean per group and t-test for each variable in `vars` between two groups.
@@ -102,6 +104,9 @@ def run_diff_analysis(
         DeprecationWarning,
         stacklevel=2,
     )
+    if isinstance(boolean_array, pd.Series):
+        boolean_array = acore.utils.resolve_metadata(df, boolean_array, "boolean_array")
+    df = df.drop(columns=acore.utils.columns_to_drop(df, drop_cols, "drop_cols"))
     ret = tests.calc_means_between_groups(
         df, boolean_array=boolean_array, event_names=event_names
     )
@@ -115,13 +120,12 @@ def run_anova(
     df: pd.DataFrame,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str | None = FIRST_COLUMN,
-    group: str = "group",
+    subject: str | pd.Series | None = FIRST_COLUMN,
+    group: str | pd.Series = "group",
     permutations: int = 0,
     correction: str = "fdr_bh",
     is_logged: bool = True,
     non_par: bool = False,
-    sample_id_col: str | None = None,
 ) -> DataFrame[AnovaSchema] | DataFrame[AnovaSchemaMultiGroup]:
     """
     Compares two or more groups for each protein (t-test for two, one-way ANOVA for more).
@@ -157,16 +161,15 @@ def run_anova(
                            'age' would be tested like a protein. There is one column per
                            protein, so no 'protein' or 'protein_id' column exists to drop.
                            For example ``drop_cols=['sample', 'subject']``.
-    :param str subject: column with subject identifiers which is used to determine
-        whether the data is paired or unpaired. If ``None``, the data is treated as
-        unpaired.
+    :param subject: subject column or Series indexed by samples which is used to
+        determine whether the data is paired or unpaired. If ``None``, the data is
+        treated as unpaired.
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param str group: name of the column that holds the group labels, as written in the
-                      table header. The default is 'group'; pass another name when the
-                      labels are in a differently named column, for example 'strain' or
-                      'arm'.
+    :param group: group column or Series indexed by samples. The default is the column
+                  'group'; pass another name when the labels are in a differently
+                  named column, for example 'strain' or 'arm'.
     :param int permutations: number of permutations used to estimate false discovery
         rates. Only supported for unpaired data, see above.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
@@ -178,11 +181,6 @@ def run_anova(
                          and non-parametric test Mann Whitney U test if not passed. Only
                          used for two groups; ignored (with a warning) for more than two
                          groups.
-    :param str sample_id_col: name of the column that holds the sample IDs, for a table
-                              read from a file, such as a CSV, whose sample IDs are a
-                              column rather than the index. It is never tested as a
-                              protein and need not be listed in ``drop_cols``. Default
-                              None: the sample IDs are the index.
     :return: DataFrame adhering to AnovaSchema or AnovaSchemaMultiGroup. For more than
              two groups, ``posthoc comparison`` labels each pair as ``group1~~group2``.
     :rtype: DataFrame[AnovaSchema] | DataFrame[AnovaSchemaMultiGroup]
@@ -203,26 +201,26 @@ def run_anova(
                            drop_cols=['sample', 'subject', 'group', 'age']
                 )
     """
-    df = acore.utils.use_sample_ids_as_index(df, sample_id_col)
-    # the sample ID column is now the index, so there is nothing to drop for it
-    drop_cols = [column for column in drop_cols or [] if column != sample_id_col]
-    df, subject = _resolve_subject(df, subject, group)
+    df, metadata = acore.utils.bind_metadata(df, group=group, subject=subject)
+    group = metadata["group"]
+    df, subject = _resolve_subject(df, metadata["subject"], group)
     acore.utils.check_columns_in_data(df, group=group, subject=subject)
-    drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
+    drop_cols = [
+        col
+        for col in acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
+        if col != group
+    ]
     res = pd.DataFrame()
     paired = _is_paired(df, subject, group)
 
     if len(df[group].unique()) == 2:
         groups = df[group].unique()
-        # subject must not be in drop_cols when passed to run_ttest because run_ttest
-        # handles subject separately (drops it only when not paired)
-        ttest_drop_cols = [d for d in drop_cols if d != subject]
         res = run_ttest(
             df,
             groups[0],
             groups[1],
             alpha=alpha,
-            drop_cols=ttest_drop_cols,
+            drop_cols=drop_cols,
             subject=subject,
             group=group,
             correction=correction,
@@ -249,13 +247,10 @@ def run_anova(
                     UserWarning,
                     stacklevel=2,
                 )
-            # subject must not be in drop_cols because run_repeated_measurements_anova
-            # needs the subject column in the DataFrame
-            rm_drop_cols = [d for d in drop_cols if d != subject]
             res = run_repeated_measurements_anova(
                 df,
                 alpha=alpha,
-                drop_cols=rm_drop_cols,
+                drop_cols=drop_cols,
                 subject=subject,
                 within=group,
                 correction=correction,
@@ -307,8 +302,8 @@ def run_ancova(
     covariates: list[str],
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str | None = FIRST_COLUMN,
-    group: str = "group",
+    subject: str | pd.Series | None = FIRST_COLUMN,
+    group: str | pd.Series = "group",
     correction: str = "fdr_bh",
     is_logged: bool = True,
     non_par: bool = False,
@@ -338,8 +333,8 @@ def run_ancova(
                             called ``covariates``, not ``covariate``. A covariate is a
                             column of the table, so do not also list it in ``drop_cols``.
     :param float alpha: error rate for multiple hypothesis correction
-    :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None`` or ``[]``
-                           to drop no columns.
+    :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
+                           or ``[]`` to drop no columns.
                            List every column that is
                            not a measurement, except ``group`` and the covariates: a text
                            column such as 'sample', 'subject' or another label column
@@ -347,17 +342,16 @@ def run_ancova(
                            with multiple columns``, and a numeric one that is not a
                            covariate would be tested like a protein. For example
                            ``drop_cols=['sample', 'subject']``.
-    :param str subject: column with subject identifiers, only used to check that the
-        data is not paired. It is not used as a feature.
+    :param subject: subject column or Series indexed by samples, only used to check that
+        the data is not paired. It is not used as a feature.
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param str group: name of the column that holds the group labels, as written in the
-                      table header. The default is 'group'; pass another name when the
-                      labels are in a differently named column, for example 'strain' or
-                      'arm'.
-    :param str correction: method of pvalue correction see apply_pvalue_correction for methods,
-                           use methods available in acore.multiple_testing
+    :param group: group column or Series indexed by samples. The default is the column
+                  'group'; pass another name when the labels are in a differently
+                  named column, for example 'strain' or 'arm'.
+    :param str correction: method of pvalue correction see apply_pvalue_correction for
+                           methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed. Only affects how fold changes
         (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
         always computed on the data as given and the data is never transformed
@@ -384,7 +378,9 @@ def run_ancova(
                             drop_cols=['sample', 'subject', 'group']
                 )
     """
-    df, subject = _resolve_subject(df, subject, group)
+    df, metadata = acore.utils.bind_metadata(df, group=group, subject=subject)
+    group = metadata["group"]
+    df, subject = _resolve_subject(df, metadata["subject"], group)
     acore.utils.check_columns_in_data(df, group=group, covariates=covariates)
     if non_par:
         warnings.warn(
@@ -397,8 +393,8 @@ def run_ancova(
             "Paired data (subjects measured in more than one group) is not supported "
             "by run_ancova. Use run_repeated_measurements_anova or run_mixed_anova."
         )
-    drop_cols = drop_cols or []
     drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
+    drop_cols = [col for col in drop_cols if col not in [group, *covariates]]
     df = df.drop(
         list(dict.fromkeys(drop_cols + ([subject] if subject else []))),
         axis=1,
@@ -445,8 +441,8 @@ def run_repeated_measurements_anova(
     df: pd.DataFrame,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str | None = FIRST_COLUMN,
-    within: str = "group",
+    subject: str | pd.Series | None = FIRST_COLUMN,
+    within: str | pd.Series = "group",
     correction: str = "fdr_bh",
     is_logged: bool = True,
 ) -> pd.DataFrame:
@@ -461,24 +457,22 @@ def run_repeated_measurements_anova(
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
     :param float alpha: error rate for multiple hypothesis correction
-    :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None`` or ``[]``
-                           to drop no columns. The ``subject`` column must not be included here as
-                           it is required for the analysis.
+    :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
+                           or ``[]`` to drop no columns. The ``subject`` and ``within``
+                           columns are kept even if listed here, as the test needs them.
                            List every other column
-                           that is not a measurement, except ``within``: a text column
+                           that is not a measurement: a text column
                            such as 'sample' or 'arm' left in the table fails with
                            ``DV must be numeric``, and a numeric one such as 'age' would
                            be tested like a protein. For example
                            ``drop_cols=['sample', 'arm', 'age']``.
-    :param str subject: column with subject identifiers, as written in the table header
-                        (for example 'subject', not 'subject_id' unless the table has it).
-                        Every subject has several rows, one per level of ``within``.
+    :param subject: subject column or Series indexed by samples. Every subject has
+        several rows, one per level of ``within``.
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param str within: name of the column that holds the repeated conditions, such as
-                       the visits or time points T0, T1, T2. It must be a column of the
-                       table.
+    :param within: within-factor column or Series indexed by samples, holding the
+                   repeated conditions, such as the visits or time points T0, T1, T2.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed. Only affects how fold changes
@@ -496,7 +490,9 @@ def run_repeated_measurements_anova(
                                                  within='group'
                 )
     """
-    df, subject = _resolve_subject(df, subject, within)
+    df, metadata = acore.utils.bind_metadata(df, subject=subject, within=within)
+    within = metadata["within"]
+    df, subject = _resolve_subject(df, metadata["subject"], within)
     acore.utils.check_columns_in_data(df, subject=subject, within=within)
     if not _is_paired(df, subject, within):
         raise ValueError(
@@ -551,9 +547,9 @@ def run_mixed_anova(
     df: pd.DataFrame,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str | None = FIRST_COLUMN,
-    within: str = "group",
-    between: str = "group2",
+    subject: str | pd.Series | None = FIRST_COLUMN,
+    within: str | pd.Series = "group",
+    between: str | pd.Series = "group2",
     correction: str = "fdr_bh",
 ) -> pd.DataFrame:
     """
@@ -579,12 +575,12 @@ def run_mixed_anova(
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns.
-    :param str subject: column with subject identifiers
+    :param subject: subject column or Series indexed by samples.
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param str within: column with within factor identifiers
-    :param str between: column with between factor identifiers
+    :param within: within-factor column or Series indexed by samples
+    :param between: between-factor column or Series indexed by samples
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :return: Pandas DataFrame
@@ -597,7 +593,11 @@ def run_mixed_anova(
                                  within='group', between='group2',
                 )
     """
-    df, subject = _resolve_subject(df, subject, within)
+    df, metadata = acore.utils.bind_metadata(
+        df, subject=subject, within=within, between=between
+    )
+    within, between = metadata["within"], metadata["between"]
+    df, subject = _resolve_subject(df, metadata["subject"], within)
     acore.utils.check_columns_in_data(
         df, subject=subject, within=within, between=between
     )
@@ -647,8 +647,8 @@ def run_ttest(
     condition2: str | None = None,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str | None = FIRST_COLUMN,
-    group: str = "group",
+    subject: str | pd.Series | None = FIRST_COLUMN,
+    group: str | pd.Series = "group",
     correction: str = "fdr_bh",
     permutations: int = 0,
     is_logged: bool = True,
@@ -689,25 +689,24 @@ def run_ttest(
         ``group`` column.
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
-                           or ``[]`` to drop no columns. The ``subject`` column should
-                           not be included here as it is handled separately.
+                           or ``[]`` to drop no columns. The ``subject`` and ``group``
+                           columns are kept even if listed here, as the test needs them.
                            List every other column
-                           that is not a measurement, except ``group``: a text column such
+                           that is not a measurement: a text column such
                            as 'sample' or 'treatment' left in the table fails with
                            ``ufunc 'divide' not supported``, and a numeric one such as
                            'age' would be tested like a protein. There is one column per
                            protein, so no 'protein' or 'protein_id' column exists to drop.
                            For example ``drop_cols=['sample']``.
-    :param str subject: column with subject identifiers, used to determine whether the
-        samples are paired. If ``None``, the samples are treated as unpaired.
+    :param subject: subject column or Series indexed by samples, used to determine
+        whether the samples are paired. If ``None``, the samples are treated as unpaired.
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param str group: name of the column that holds the group labels (independent
-                      variable), as written in the table header. The default is 'group';
-                      pass another name when the labels are in a differently named
-                      column, for example 'strain' or 'genotype'. ``condition1`` and
-                      ``condition2`` are values in this column.
+    :param group: group column or Series indexed by samples (independent variable).
+                  The default is the column 'group'; pass another name when the labels
+                  are in a differently named column, for example 'strain' or
+                  'genotype'. ``condition1`` and ``condition2`` are values of it.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
         methods
     :param int permutations: number of permutations used to estimate false discovery
@@ -750,7 +749,9 @@ def run_ttest(
                            drop_cols=['sample']
                 )
     """
-    df, subject = _resolve_subject(df, subject, group)
+    df, metadata = acore.utils.bind_metadata(df, group=group, subject=subject)
+    group = metadata["group"]
+    df, subject = _resolve_subject(df, metadata["subject"], group)
     acore.utils.check_columns_in_data(df, group=group, subject=subject)
 
     if (condition1 is None) != (condition2 is None):
@@ -758,17 +759,23 @@ def run_ttest(
             "Provide both condition1 and condition2, or neither to infer them from "
             f"column '{group}'."
         )
+    available = pd.Index(df[group].dropna().unique())
     if condition1 is None:
-        available = [str(c) for c in df[group].dropna().unique().sort_values()]
+        available = available.sort_values()
         if len(available) != 2:
             raise ValueError(
-                f"Found {len(available)} groups in column '{group}': {available}. "
+                f"Found {len(available)} groups in column '{group}': {available.tolist()}. "
                 "A t-test needs exactly two: please choose two using "
                 "'condition1' and 'condition2'."
             )
         condition1, condition2 = available
-    in_conditions = df[group].astype(str).isin([str(condition1), str(condition2)])
-    df = df.loc[in_conditions]
+    else:
+        labels = {str(value): value for value in available}
+        if condition1 not in available:
+            condition1 = labels.get(str(condition1), condition1)
+        if condition2 not in available:
+            condition2 = labels.get(str(condition2), condition2)
+    df = df.loc[df[group].isin([condition1, condition2])]
     paired = _is_paired(df, subject, group)
     if paired and permutations > 0:
         # the permutation null is a between-group one-way ANOVA, which ignores the
@@ -780,7 +787,6 @@ def run_ttest(
             stacklevel=2,
         )
         permutations = 0
-    drop_cols = drop_cols or []
     drop_cols = acore.utils.columns_to_drop(df, drop_cols, "drop_cols")
     columns = [
         "T-Statistics",
@@ -793,7 +799,7 @@ def run_ttest(
         "test",
     ]
     df = df.set_index(group)
-    df = df.drop(drop_cols, axis=1)
+    df = df.drop(columns=[col for col in drop_cols if col not in [group, subject]])
     method = "Unpaired t-test"
     if non_par:
         method = "Unpaired t-Test and Mann-Whitney U test"
@@ -841,15 +847,11 @@ def run_ttest(
         )
         scores["correction"] = correction
         scores["padj"] = padj
-        scores["rejected"] = rejected.astype(bool)
+        scores["rejected"] = pd.Series(rejected).fillna(False).to_numpy(dtype=bool)
         corrected = True
 
-    scores["group1"] = (
-        condition1.astype(str) if not isinstance(condition1, str) else condition1
-    )
-    scores["group2"] = (
-        condition2.astype(str) if not isinstance(condition2, str) else condition2
-    )
+    scores["group1"] = str(condition1)
+    scores["group2"] = str(condition2)
     if is_logged:
         scores["FC"] = np.power(2, scores["log2FC"])
     else:
@@ -860,6 +862,7 @@ def run_ttest(
         scores["pvalue"].where(scores["pvalue"] != 0, alpha)
     )
     scores["Method"] = method
+    scores.index = scores.index.map(str)
     scores.index.name = "identifier"
     scores = scores.reset_index()
 
@@ -869,8 +872,8 @@ def run_ttest(
 def run_two_way_anova(
     df: pd.DataFrame,
     drop_cols: list[str] | None = None,
-    subject: str | None = FIRST_COLUMN,
-    group: Iterable[str] = ("group", "secondary_group"),
+    subject: str | pd.Series | None = FIRST_COLUMN,
+    group: Iterable[str | pd.Series] = ("group", "secondary_group"),
 ) -> tuple[pd.DataFrame, dict[str, pd.Series]]:
     """
     Run a 2-way ANOVA when df['secondary_group'] is not empty.
@@ -892,16 +895,15 @@ def run_two_way_anova(
                            columns: a text column such as 'sample' left in the table
                            fails, and a numeric one such as 'age' would be tested like a
                            protein. For example ``drop_cols=['sample']``.
-    :param str subject: column name containing subject identifiers. It must be a column
-                        of the table, because the function uses it as an index.
+    :param subject: subject column or Series indexed by samples. It is needed, because
+        the function uses it as an index.
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param list group: names of the two columns that hold the labels of the two factors
-                       (independent variables), for example ['genotype', 'treatment'].
-                       Defaults to ('group', 'secondary_group'), so name them when
-                       the table calls these columns anything else. Both must be columns
-                       of the table.
+    :param group: two column names or sample-indexed Series for the two factors
+                  (independent variables), for example ['genotype', 'treatment'].
+                  Defaults to ('group', 'secondary_group'), so name them when the
+                  table calls these columns anything else.
     :return: Two DataFrames, anova results and residuals.
 
     Example::
@@ -920,21 +922,23 @@ def run_two_way_anova(
             "exactly two group columns."
         )
 
-    df, subject = _resolve_subject(df, subject, group)
+    df, metadata = acore.utils.bind_metadata(
+        df, subject=subject, factor_a=group[0], factor_b=group[1]
+    )
+    group = [metadata["factor_a"], metadata["factor_b"]]
+    df, subject = _resolve_subject(df, metadata["subject"], group)
     acore.utils.check_columns_in_data(df, subject=subject, group=group)
     if _is_paired(df, subject, group):
         raise ValueError(
             "Paired data (subjects measured in more than one group) is not supported "
             "by run_two_way_anova. Use run_mixed_anova instead."
         )
-    drop_cols = drop_cols or []
     drop_cols = acore.utils.columns_to_drop(
         df, drop_cols, "drop_cols", required={"subject": subject, "group": group}
     )
-    df = df.copy()
     factor_a, factor_b = group
     df = df.set_index([subject] + group)
-    df = df.drop(drop_cols, axis=1)
+    df = df.drop(columns=[col for col in drop_cols if col not in [subject, *group]])
     df.columns = df.columns.str.replace(r"-", "_")
 
     aov_result = []

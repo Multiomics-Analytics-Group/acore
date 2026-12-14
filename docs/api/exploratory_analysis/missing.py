@@ -43,7 +43,7 @@ data.drop(columns=clinic_cols + [group]).isna().mean().describe()
 
 # %%
 keep = ea.missing.extract_number_missing(
-    data, min_valid=170, drop_cols=clinic_cols, group=None
+    data, min_valid=170, drop_cols=[*clinic_cols, group], group=None
 )
 msg = "{} features have at least {} valid values across all samples ( {} were dropped)."
 print(
@@ -61,7 +61,7 @@ print(
 keep = ea.missing.extract_number_missing(
     data, min_valid=80, drop_cols=clinic_cols, group=group
 )
-print(msg.format(len(keep), 170, data.shape[1] - len(clinic_cols) - 1 - len(keep)))
+print(f"{len(keep)} features have at least 80 valid values in at least one group.")
 
 
 # %% [markdown]
@@ -70,7 +70,7 @@ print(msg.format(len(keep), 170, data.shape[1] - len(clinic_cols) - 1 - len(keep
 
 # %%
 keep = ea.missing.extract_percentage_missing(
-    data, missing_max=0.1, drop_cols=clinic_cols, group=None
+    data, missing_max=0.1, drop_cols=[*clinic_cols, group], group=None
 )
 msg = (
     "{} features have at most {:.1%} missing values across"
@@ -82,11 +82,13 @@ print(msg.format(len(keep), 0.1, data.shape[1] - len(clinic_cols) - 1 - len(keep
 # %% [markdown]
 # Per group, `how="all"` keeps a feature if it passes the threshold in at least one
 # group, whereas `how="any"` requires that it passes in all groups.
+# Pass the labels as a Series when the metadata are stored separately.
 
 # %%
+groups = data[group]
 for how in ["all", "any"]:
     keep = ea.missing.extract_percentage_missing(
-        data, missing_max=0.1, drop_cols=clinic_cols, group=group, how=how
+        data, missing_max=0.1, drop_cols=clinic_cols, group=groups, how=how
     )
     print(how, len(keep))
 

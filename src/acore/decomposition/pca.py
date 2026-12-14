@@ -1,10 +1,15 @@
 import pandas as pd
 import sklearn.decomposition
 
+from acore.utils import columns_to_drop
+
 
 # ! also a version in exploratory analysis
 def run_pca(
-    df_wide: pd.DataFrame, n_components: int = 2
+    df_wide: pd.DataFrame,
+    n_components: int = 2,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> tuple[pd.DataFrame, sklearn.decomposition.PCA]:
     """Run PCA on DataFrame using :class:`sklearn.decomposition.PCA`.
 
@@ -15,6 +20,9 @@ def run_pca(
     n_components : int, optional
         Number of Principal Components to fit, by default 2
 
+    drop_cols : list of str, optional
+        Metadata columns to exclude before fitting.
+
     Returns
     -------
     Tuple[pd.DataFrame, sklearn.decomposition.PCA]
@@ -22,6 +30,7 @@ def run_pca(
         and fitted PCA model of sklearn
     """
 
+    df_wide = df_wide.drop(columns=columns_to_drop(df_wide, drop_cols, "drop_cols"))
     n_comp_max = None
     if n_components is not None:
         n_comp_max = min(df_wide.shape)

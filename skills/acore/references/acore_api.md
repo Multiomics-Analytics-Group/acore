@@ -8,11 +8,11 @@ capability from its submodule; `import acore` alone exposes nothing but `__versi
 
 **`acore.normalization`**
 
-- `normalize_data(data, method="median", normalize=None)` — method ∈ {`median`, `median_polish`,
+- `normalize_data(data, method="median", normalize=None, drop_cols=None)` — method ∈ {`median`, `median_polish`,
   `median_zero`, `quantile`, `linear`, `zscore`}. `normalize` is an axis (`"samples"` rows or
   `"features"` columns), not a column subset; it normalizes every numeric column, so pass only the
   feature columns.
-- `normalize_data_per_group(data, group, method="median", normalize=None)`
+- `normalize_data_per_group(data, group, method="median", normalize=None, drop_cols=None)`
 - strategies (`acore.normalization.strategies`): `median_normalization`, `median_zero_normalization`,
   `zscore_normalization`, `median_polish_normalization`, `quantile_normalization`, `linear_normalization`.
 
@@ -24,7 +24,7 @@ capability from its submodule; `import acore` alone exposes nothing but `__versi
 
 **`acore.batch_correction`**
 
-- `combat_batch_correction(data, batch_col)` — ComBat via inmoose.
+- `combat_batch_correction(data, batch_col, *, drop_cols=None, keep_batch_col=False)` — ComBat via inmoose; `keep_batch_col=True` keeps the batch labels in the result (e.g. to colour a later PCA).
 
 ## Differential regulation / expression — `acore.differential_regulation`
 
@@ -45,10 +45,13 @@ factor, for example timepoints, and also differ on a between-subject factor such
 treatment. Use `run_two_way_anova` when every sample is an independent observation and
 you want main effects and the interaction.
 
-- `run_anova(df, alpha=0.05, drop_cols=None, subject=None, group="group", permutations=0, correction="fdr_bh", is_logged=True, non_par=False)`
-- `run_ttest(df, condition1='condition1', condition2='condition2', alpha=0.05, drop_cols=None, subject="subject", group="group", correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
+- `run_anova(df, alpha=0.05, drop_cols=None, subject="first_column", group="group", permutations=0, correction="fdr_bh", is_logged=True, non_par=False)`
+- `run_ttest(df, condition1=None, condition2=None, alpha=0.05, drop_cols=None, subject="first_column", group="group", correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
 - `run_ancova(...)`, `run_repeated_measurements_anova(...)`, `run_mixed_anova(...)`,
   `run_two_way_anova(...)`, `run_diff_analysis(...)` (deprecated, use `run_ttest`)
+- `subject`/`group` (and `within`/`between`) take a column name or a Series indexed like
+  `df`. The `subject` default `"first_column"` uses the named index, else a non-numeric
+  first column that is not a group column, else no subject; pass `None` for no subject.
 - underlying tests (`acore.differential_regulation.tests`): `calculate_ttest`, `calculate_anova`,
   `calculate_ancova`, `calculate_thsd`, `calculate_pairwise_ttest`,
   `calculate_repeated_measures_anova`, `eta_squared`.
@@ -80,9 +83,9 @@ you want main effects and the interaction.
 
 ## Correlation — `acore.correlation_analysis`
 
-- `run_correlation(df, alpha=0.05, subject=None, group="group", method="pearson", correction="fdr_bh", numeric_only=True, dropna=True)`
-- `run_multi_correlation(...)`, `run_rm_correlation(df, alpha=0.05, subject="subject", correction="fdr_bh")`,
-  `run_efficient_correlation(data, method="pearson")`, `calculate_correlations(x, y, method="pearson")`
+- `run_correlation(df, alpha=0.05, subject=None, group="group", method="pearson", correction="fdr_bh", numeric_only=True, dropna=True, drop_cols=None)`
+- `run_multi_correlation(...)`, `run_rm_correlation(df, alpha=0.05, subject="subject", correction="fdr_bh", drop_cols=None)`,
+  `run_efficient_correlation(data, method="pearson", drop_cols=None)`, `calculate_correlations(x, y, method="pearson")`
 
 ## Other domains
 

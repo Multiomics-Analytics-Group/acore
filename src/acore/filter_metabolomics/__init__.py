@@ -4,11 +4,27 @@ import logging
 
 import pandas as pd
 
-from acore.utils import restore_sample_id_column, use_sample_ids_as_index
+from acore.utils import (
+    columns_to_drop,
+    resolve_metadata,
+    restore_sample_id_column,
+    use_sample_ids_as_index,
+)
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["filter_blanks", "filter_by_missingness", "filter_cv"]
+
+
+def _feature_table(
+    data: pd.DataFrame, drop_cols: list[str] | None, sample_id_col: str | None
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return the features to filter and the full table, both indexed by sample IDs."""
+    indexed = use_sample_ids_as_index(data, sample_id_col)
+    excluded = columns_to_drop(
+        data, drop_cols, "drop_cols", required={"sample_id_col": sample_id_col}
+    )
+    return indexed.drop(columns=excluded), indexed
 
 
 def filter_by_missingness(
@@ -16,7 +32,9 @@ def filter_by_missingness(
     percent: int = 80,
     method: str = "classic",
     samples: list | None = None,
-    groups: dict | str | None = None,
+    groups: dict | str | pd.Series | None = None,
+    *,
+    drop_cols: list[str] | None = None,
     sample_id_col: str | None = None,
 ) -> pd.DataFrame:
     """
@@ -39,6 +57,7 @@ def filter_by_missingness(
     :param samples: list of row index labels (from data.index) identifying the biological
         sample rows, e.g. ["S1", "S2", "S3"]. Required when method="classic". Should not
         include control or QC samples.
+    :param drop_cols: metadata columns to exclude from filtering and output.
     :param groups: required when method="modified", ignored otherwise. Can be either:
 
         - A dict mapping condition name to a list of row index labels belonging to that
@@ -47,8 +66,8 @@ def filter_by_missingness(
         - A str naming a column in ``data`` whose values define the condition for each row,
           e.g. ``"sample collection"`` if rows carry values like ``"Berlin"``, ``"Copenhagen"``, ``"London"``.
           Every unique value in that column becomes a condition group containing all rows
-          with that value. When using this option, make sure to not include any other metadata
-          columns in the data frame.
+          with that value.
+        - A Series indexed by samples, assigning one condition to each row.
     :param sample_id_col: name of the column that holds the sample IDs, for a table read
         from a file, such as a CSV, whose sample IDs are a column rather than the index.
         ``samples`` and ``groups`` then name values of that column. The column is kept in
@@ -59,7 +78,7 @@ def filter_by_missingness(
             f"The percentage value must be between 0 and 100. User input: {percent}"
         )
 
-    df = use_sample_ids_as_index(data, sample_id_col).copy()
+    df, indexed = _feature_table(data, drop_cols, sample_id_col)
 
     threshold = percent / 100
 
@@ -70,16 +89,15 @@ def filter_by_missingness(
     elif method == "modified":
         if groups is None:
             raise ValueError("groups must be provided when method='modified'")
-        if isinstance(groups, str):
-            col = df[groups]
-            groups = {
-                condition: list(col[col == condition].index)
-                for condition in col.unique()
-            }
-        keep = pd.Series(False, index=df.columns)
-        for condition_samples in groups.values():
-            group_data = df.loc[condition_samples]
-            keep |= group_data.notna().mean() >= threshold
+        if isinstance(groups, (str, pd.Series)):
+            labels = resolve_metadata(indexed, groups, "groups")
+            proportions = df.notna().groupby(labels, observed=True).mean()
+            keep = proportions.ge(threshold).any(axis=0)
+        else:
+            keep = pd.Series(False, index=df.columns)
+            for condition_samples in groups.values():
+                group_data = df.loc[condition_samples]
+                keep |= group_data.notna().mean() >= threshold
     else:
         raise ValueError(f"method must be 'classic' or 'modified', got '{method}'")
 
@@ -90,6 +108,8 @@ def filter_cv(
     data: pd.DataFrame,
     samples: list,
     qcs: list,
+    *,
+    drop_cols: list[str] | None = None,
     sample_id_col: str | None = None,
 ) -> pd.DataFrame:
     """
@@ -98,6 +118,7 @@ def filter_cv(
     Features are removed when their CV across biological samples is smaller than their CV
     across QC samples, meaning analytical noise exceeds biological variability.
 
+    :param drop_cols: metadata columns to exclude from filtering and output.
     :param data: pandas data frame with samples as rows and features as columns.
     :param samples: list of row index labels (from data.index) identifying the
         biological sample rows, e.g. ["S1", "S2", "S3"].
@@ -118,7 +139,7 @@ def filter_cv(
             f"You need more than 1 QC sample to apply this filtering method. Got {len(qcs)}."
         )
 
-    df = use_sample_ids_as_index(data, sample_id_col).copy()
+    df, _ = _feature_table(data, drop_cols, sample_id_col)
     cv_qcs = cv(df.loc[qcs])
 
     undefined = cv_qcs.isna() | cv_qcs.isin([float("inf"), float("-inf")])
@@ -141,6 +162,8 @@ def filter_blanks(
     blanks: list,
     samples: list,
     threshold: float = 0.5,
+    *,
+    drop_cols: list[str] | None = None,
     sample_id_col: str | None = None,
 ) -> pd.DataFrame:
     """
@@ -152,6 +175,7 @@ def filter_blanks(
     gets removed. It is assumed to have potentially contaminated the instrument, so
     the measurements in the samples cannot be trusted to be biologically relevant.
 
+    :param drop_cols: metadata columns to exclude from filtering and output.
     :param data: pandas DataFrame containing data with samples as rows and features as columns
     :param blanks: list of row index labels (from data.index) identifying the blanks
         measurement rows, e.g. ["Blank1", "Blank2"]
@@ -165,7 +189,7 @@ def filter_blanks(
         ``blanks`` and ``samples`` then name values of that column. The column is kept in
         the result, in its place. Default None: the sample IDs are the index.
     """
-    df = use_sample_ids_as_index(data, sample_id_col).copy()
+    df, _ = _feature_table(data, drop_cols, sample_id_col)
 
     mean_blank = df.loc[blanks].mean(axis=0)
     mean_sample = df.loc[samples].mean(axis=0)

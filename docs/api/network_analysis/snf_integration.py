@@ -120,10 +120,11 @@ pd.DataFrame(
 # ## Run SNF
 #
 # [`run_snf`](acore.network_analysis.snfpy.run_snf) is the main entry point. It takes one
-# DataFrame per layer and aligns the samples of all layers on an identifier column
+# DataFrame per layer and aligns samples on an identifier column or on the existing index
 # (keeping the samples present in every layer, in the order of the first one). It then
 # builds a similarity network per layer, fuses the networks, clusters the patients and
-# ranks every feature.
+# ranks every feature. Use `drop_cols` if a layer includes metadata columns that should
+# be excluded from the similarity calculation.
 #
 # Two parameters control the networks: `k_affinity`, the number of nearest neighbours
 # used to scale similarities (well below the number of samples), and `mu_affinity`, the
@@ -139,12 +140,9 @@ pd.DataFrame(
 
 # %%
 K, MU = 15, 0.5
-layer_tables = {
-    name: layer.rename_axis("sample").reset_index() for name, layer in layers.items()
-}
 
 result_auto = acore.network_analysis.run_snf(
-    layer_tables, index="sample", k_affinity=K, mu_affinity=MU, random_state=42
+    layers, k_affinity=K, mu_affinity=MU, random_state=42
 )
 print(f"Estimated number of clusters: {result_auto.clusters['cluster'].nunique()}")
 print(f"Silhouette score: {result_auto.silhouette:.3f}")
@@ -210,8 +208,11 @@ fig.tight_layout()
 # patients.
 
 # %%
+layers_not_indexed = {
+    name: layer.rename_axis("sample").reset_index() for name, layer in layers.items()
+}
 result = acore.network_analysis.run_snf(
-    layer_tables,
+    layers_not_indexed,
     index="sample",
     num_clusters=2,
     k_affinity=K,
