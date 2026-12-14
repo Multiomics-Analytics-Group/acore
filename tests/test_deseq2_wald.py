@@ -64,6 +64,37 @@ def assert_same_results(ours, theirs, rtol=RTOL):
     assert sig_ours == sig_theirs
 
 
+@pytest.mark.parametrize("prior_disp_var", [None, 0.25])
+def test_dispersion_grid_fallback_matches_pydeseq2(monkeypatch, prior_disp_var):
+    from scipy.optimize import OptimizeResult
+
+    grid_search = pytest.importorskip("pydeseq2.grid_search")
+    counts = np.array([10, 15, 20, 50, 60, 70])
+    design = np.column_stack([np.ones(6), [0, 0, 0, 1, 1, 1]])
+    mu = np.array([15, 15, 15, 60, 60, 60], dtype=float)
+    alpha_hat, min_disp, max_disp = 0.5, 1e-8, 10.0
+    expected = np.exp(
+        grid_search.grid_fit_alpha(
+            counts,
+            design,
+            mu,
+            alpha_hat,
+            min_disp,
+            max_disp,
+            prior_disp_var=prior_disp_var,
+            prior_reg=prior_disp_var is not None,
+        )
+    )
+    monkeypatch.setattr(
+        deseq2, "minimize", lambda *args, **kwargs: OptimizeResult(success=False)
+    )
+    result, converged = deseq2.fit_alpha_mle(
+        counts, design, mu, alpha_hat, min_disp, max_disp, prior_disp_var
+    )
+    assert not converged
+    assert result == pytest.approx(expected, rel=1e-12)
+
+
 @pytest.fixture(scope="module")
 def course_data():
     counts_raw = pd.read_csv(DATA_DIR / "salmon.merged.gene_counts.tsv", sep="\t")

@@ -241,14 +241,18 @@ def fit_moments_dispersions(normed_counts: np.ndarray, size_factors: np.ndarray)
     return np.nan_to_num((sigma - s_mean_inv * mu) / mu**2)
 
 
-def grid_fit_alpha(counts, X, mu, alpha_hat, min_disp, max_disp, grid_length=100):
-    """Two-pass 1D grid search for log(alpha) (Cox-Reid adjusted, no prior)."""
+def grid_fit_alpha(
+    counts, X, mu, alpha_hat, min_disp, max_disp, grid_length=100, prior_disp_var=None
+):
+    """Two-pass 1D grid search for Cox-Reid adjusted log(alpha)."""
     grid = np.linspace(np.log(min_disp), np.log(max_disp), grid_length)
 
     def loss(log_alpha):
         alpha = np.exp(log_alpha)
         W = mu[:, None] / (1 + mu[:, None] * alpha)
         reg = 0.5 * np.linalg.slogdet((X.T[:, :, None] * W).transpose(2, 0, 1) @ X)[1]
+        if prior_disp_var is not None:
+            reg += (np.log(alpha) - np.log(alpha_hat)) ** 2 / (2 * prior_disp_var)
         return vec_nb_nll(counts, mu, alpha) + reg
 
     idx = np.argmin(loss(grid))
@@ -301,9 +305,20 @@ def fit_alpha_mle(
     )
     if res.success:
         return float(np.exp(res.x[0])), True
-    # pyDESeq2 falls back to the grid without the prior term, also for MAP fits.
     return (
-        float(np.exp(grid_fit_alpha(counts, X, mu, alpha_hat, min_disp, max_disp))),
+        float(
+            np.exp(
+                grid_fit_alpha(
+                    counts,
+                    X,
+                    mu,
+                    alpha_hat,
+                    min_disp,
+                    max_disp,
+                    prior_disp_var=prior_disp_var,
+                )
+            )
+        ),
         False,
     )
 
