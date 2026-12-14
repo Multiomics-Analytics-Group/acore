@@ -34,7 +34,8 @@ phage-resistant enterotoxigenic _Escherichia coli_ (MetaboLights
 ## Saccharin-treated _E. coli_ RNA-seq
 
 [Quality control, DESeq2 and KEGG enrichment](PRJNA1158806_transcriptomics.ipynb) of
-_Escherichia coli_ K-12 MG1655 grown with saccharin vs. control (GEO
+_Escherichia coli_ K-12 MG1655 treated with saccharin vs. control from [de Dios et al.
+(2025)](https://doi.org/10.1038/s44321-025-00219-1) (GEO
 [GSE276752](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE276752)), following
 the R scripts of the [DSP transcriptomics
 training](https://github.com/biosustain/dsp_transcriptomics_training) with acore.

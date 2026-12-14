@@ -16,10 +16,19 @@
 # %% [markdown]
 # # Saccharin-treated _E. coli_: RNA-seq quality control, DESeq2 and enrichment
 #
-# An RNA-seq analysis of _Escherichia coli_ K-12 MG1655 grown with saccharin
-# (`treatment`) or without (`control`), three biological replicates each
-# (GEO [GSE276752](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE276752),
-# BioProject [PRJNA1158806](https://www.ebi.ac.uk/ena/browser/view/PRJNA1158806)). The
+# An RNA-seq analysis of _Escherichia coli_ K-12 MG1655 treated with saccharin
+# (`treatment`) or water (`control`), three biological replicates each, from
+#
+# > de Dios R, Gadar K, Proctor CR, et al. (2025). Saccharin disrupts bacterial cell
+# > envelope stability and interferes with DNA replication dynamics. _EMBO Molecular
+# > Medicine_ 17(5):993-1017.
+# > [doi:10.1038/s44321-025-00219-1](https://doi.org/10.1038/s44321-025-00219-1)
+#
+# The authors grew the cultures in LB to early exponential phase (OD600 0.3) and added
+# 1.4% saccharin or water for one hour (GEO
+# [GSE276752](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE276752),
+# BioProject [PRJNA1158806](https://www.ebi.ac.uk/ena/browser/view/PRJNA1158806)). They
+# report that saccharin inhibits cell division and damages the cell envelope. Here the
 # reads were processed with [nf-core/rnaseq](https://nf-co.re/rnaseq) (salmon). See the
 # [dataset description](../example_data/PRJNA1158806.md) for the files.
 #
@@ -701,6 +710,66 @@ print(
     f"GSEA only: {(~comparison['ORA'] & comparison['GSEA']).sum()}"
 )
 comparison.sort_values(["ORA", "GSEA"], ascending=False)
+
+# %% [markdown]
+# ## Comparison with the publication
+# de Dios et al. (2025) mapped the reads with HISAT2 and used DESeq. They report 724
+# differentially regulated genes with an absolute log fold change above 1 (419 down,
+# 305 up with saccharin), with the outer membrane porin _ompF_ as the most
+# downregulated gene, and an upregulation of O-antigen LPS and peptidoglycan
+# biosynthesis and of the KEGG pathway "beta-Lactam resistance".
+
+# %%
+most_down = significant.nsmallest(1, "log2FC").iloc[0]
+pd.DataFrame(
+    {
+        "publication": [724, 419, 305, "ompF"],
+        "this analysis": [
+            len(significant),
+            (significant["log2FC"] < 0).sum(),
+            (significant["log2FC"] > 0).sum(),
+            most_down["gene_name"],
+        ],
+    },
+    index=[
+        "regulated genes",
+        "down with saccharin",
+        "up with saccharin",
+        "most downregulated gene",
+    ],
+)
+
+# %% [markdown]
+# The numbers of regulated genes are similar, and _ompF_ is the most downregulated gene
+# in both analyses. The pathways named by the authors in this analysis:
+
+# %%
+envelope = "Lipopolysaccharide|O-Antigen|Peptidoglycan|beta-Lactam|Exopolysaccharide"
+pd.concat(
+    {
+        "ORA": ora.loc[
+            ora["terms"].str.contains(envelope, case=False),
+            ["terms", "direction", "foreground", "padj"],
+        ].set_index("terms"),
+        "GSEA": gsea.loc[
+            gsea["Term"].str.contains(envelope, case=False),
+            ["Term", "NES", "NOM p-val", "padj (BH)"],
+        ].set_index("Term"),
+    },
+    axis=1,
+)
+
+# %% [markdown]
+# Lipopolysaccharide and peptidoglycan biosynthesis are not enriched here,
+# and the KEGG pathway "beta-Lactam resistance" (`eco01501`) is not part of the KEGG
+# pathways cached by the DSP workshop training on transcriptomics, so it cannot be tested
+# with this annotation (you could pull the information again from UNIPROT or KEGG).
+# Exopolysaccharide biosynthesis, in _E. coli_ K-12 the synthesis of colanic acid, is
+# enriched among the upregulated genes (ORA) and the most activated pathway in the GSEA;
+# colanic acid is produced in response to cell envelope stress, which fits the envelope
+# damage reported by the authors. Different read mapping (HISAT2 vs. salmon), cutoffs and
+# pathway enrichment methods (limma's `kegga` in the publication) contribute to the
+# differences.
 
 # %% [markdown]
 # ## Summary
