@@ -53,6 +53,11 @@ you want main effects and the interaction.
   in `df` are used for the dispersion fit. Returns `baseMean`, `log2FC`, `lfcSE`, `stat`,
   `pvalue`, `padj` plus the shared t-test columns; `shrink_lfc=True` gives apeGLM-shrunken
   `log2FC`/`lfcSE` with unchanged p-values.
+- DESeq2 helpers for QC of raw counts (`acore.differential_regulation.deseq2`, samples x
+  genes counts): `estimate_size_factors(counts)` (median of ratios),
+  `normalize_counts(counts)`, `variance_stabilizing_transformation(counts, group=None)`
+  (VST, `blind=TRUE` without `group`) for distances, PCA and heatmaps. Full example:
+  `docs/analyses/PRJNA1158806_transcriptomics.py`.
 - `run_ancova(...)`, `run_repeated_measurements_anova(...)`, `run_mixed_anova(...)`,
   `run_two_way_anova(...)`, `run_diff_analysis(...)` (deprecated, use `run_ttest`)
 - underlying tests (`acore.differential_regulation.tests`): `calculate_ttest`, `calculate_anova`,

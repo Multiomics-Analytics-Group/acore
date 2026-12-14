@@ -67,7 +67,7 @@ dev = [
   "ipykernel",
   "pre-commit",
   "snfpy", # reference implementation, tests check acore.network_analysis.snfpy against it
-  "pydeseq2==0.5.4", # reference version for acore.differential_regulation.deseq2 parity tests
+  "pydeseq2==0.7.0", # reference version for acore.differential_regulation.deseq2 parity tests
 ]
 
 all = [ # Optional dependencies for all non-core analysis modules

@@ -5,7 +5,7 @@ A port of the default pyDESeq2 pipeline (``DeseqDataSet.deseq2()`` followed by
 :func:`acore.differential_regulation.run_deseq2`. Only numpy, pandas and scipy are
 needed.
 
-Pipeline (same order and defaults as pyDESeq2 0.5):
+Pipeline (same order and defaults as pyDESeq2 0.7):
 
 1. Size factors with the median-of-ratios method.
 2. Initial dispersions: min of a rough (linear model) and a method-of-moments estimate.
@@ -84,7 +84,7 @@ import numpy as np
 import pandas as pd
 from scipy.linalg import lstsq, solve
 from scipy.optimize import minimize, root_scalar
-from scipy.special import gammaln, polygamma
+from scipy.special import expit, gammaln, polygamma
 from scipy.stats import f as f_dist
 from scipy.stats import false_discovery_control, norm, trim_mean
 
@@ -415,13 +415,14 @@ def irls_solver(
         beta_hat = solve(H, X.T @ (W * z), assume_a="pos")
         i += 1
         if (np.abs(beta_hat) > max_beta).sum() > 0 or i >= maxiter:
-
+            # pyDESeq2 >= 0.6: no min_mu floor inside the optimizer objective, and
+            # the bounds are on the log2 scale (converted to natural log)
             def f(b):
-                mu_ = np.maximum(size_factors * np.exp(X @ b), min_mu)
+                mu_ = size_factors * np.exp(X @ b)
                 return nb_nll(counts, mu_, disp) + 0.5 * (ridge @ b**2).sum()
 
             def df(b):
-                mu_ = np.maximum(size_factors * np.exp(X @ b), min_mu)
+                mu_ = size_factors * np.exp(X @ b)
                 return (
                     -X.T @ counts
                     + ((1 / disp + counts) * mu_ / (1 / disp + mu_)) @ X
@@ -433,7 +434,7 @@ def irls_solver(
                 beta_init,
                 jac=df,
                 method="L-BFGS-B",
-                bounds=[(min_beta, max_beta)] * p,
+                bounds=[(min_beta * np.log(2), max_beta * np.log(2))] * p,
             )
             beta = res.x
             mu = np.maximum(size_factors * np.exp(X @ beta), min_mu)
@@ -546,6 +547,7 @@ class DeseqFit:
     new_all_zero: np.ndarray
     prior_disp_var: float
     trend_coeffs: np.ndarray | None
+    min_mu: float = 0.5
 
 
 def _dispersions_and_lfc(counts, design, sf, trend_fn, prior, opts, normed_means=None):
@@ -576,6 +578,8 @@ def _dispersions_and_lfc(counts, design, sf, trend_fn, prior, opts, normed_means
         _, mu_hat, _, _ = _irls_all(
             counts, sf, X, alpha_hat, opts["min_mu"], opts["beta_tol"]
         )
+        # pyDESeq2 >= 0.6 floors the starting means here as well
+        mu_hat = np.maximum(mu_hat, opts["min_mu"])
     genewise, _ = _alpha_mle_all(
         counts, X, mu_hat, alpha_hat, opts["min_disp"], opts["max_disp"]
     )
@@ -837,9 +841,12 @@ def fit_deseq2(
     layer = replace_cooks if replace_cooks is not None else cooks
     with np.errstate(invalid="ignore"):
         outlier = (layer[use_for_max, :] > cutoff).any(axis=0)
-    pos = cooks[:, outlier].argmax(0)
-    Yo = Y[:, outlier]
-    outlier[outlier] = (Yo > Yo[pos, np.arange(len(pos))]).sum(axis=0) < 3
+    if design.shape[1] == 2 and len(design.value_counts()) == 2:
+        # two-level design only (pyDESeq2 >= 0.6): drop the flag if the max-Cook's
+        # sample is not among the 3 largest counts
+        pos = cooks[:, outlier].argmax(0)
+        Yo = Y[:, outlier]
+        outlier[outlier] = (Yo > Yo[pos, np.arange(len(pos))]).sum(axis=0) < 3
 
     return DeseqFit(
         genes=genes,
@@ -855,6 +862,7 @@ def fit_deseq2(
         new_all_zero=new_all_zero,
         prior_disp_var=float(fit["prior"][1]),
         trend_coeffs=fit["trend_coeffs"],
+        min_mu=min_mu,
     )
 
 
@@ -914,7 +922,10 @@ def wald_test(
 
     ok = np.isfinite(fit.lfc).all(axis=1) & np.isfinite(fit.dispersions)
     lfc = fit.lfc[ok]
-    mu = np.exp(X @ lfc.T) * fit.size_factors[:, None]  # samples x genes
+    # floored at min_mu like pyDESeq2 >= 0.6
+    mu = np.maximum(
+        np.exp(X @ lfc.T) * fit.size_factors[:, None], fit.min_mu
+    )  # samples x genes
     W = mu / (1 + mu * fit.dispersions[ok][None, :])
     M = np.einsum("ni,ng,nj->gij", X, W, X)
     H = np.linalg.inv(M + np.diag(np.repeat(RIDGE, p))[None])
@@ -974,7 +985,8 @@ def nbinom_fn(
         (beta * no_shrink_mask) ** 2 / (2 * prior_no_shrink_scale**2)
     ).sum() + np.log1p((beta[shrink_index] / prior_scale) ** 2)
     nll = (
-        counts * xbeta - (counts + size) * np.logaddexp(xbeta + offset, np.log(size))
+        counts * xbeta
+        - (counts + size) * np.logaddexp(0, xbeta + offset - np.log(size))
     ).sum(axis=0)
     return prior - nll
 
@@ -1065,26 +1077,26 @@ def nbinom_glm_shrink(
             beta * no_shrink_mask / prior_no_shrink_scale** 2
             + 2 * beta * shrink_mask / (prior_scale**2 + beta[shrink_index] ** 2)
         )
-        d_nll = (counts - (counts + size) / (1 + size * np.exp(-xbeta - offset))) @ X
+        d_nll = (counts - (counts + size) * expit(xbeta + offset - np.log(size))) @ X
         return (d_neg_prior - d_nll) / cnst
 
     def ddf(beta, cnst=scale_cnst):
         xbeta = X @ beta
-        e = np.exp(xbeta + offset)
-        frac = (counts + size) * size * e / (size + e) ** 2
+        prob = expit(xbeta + offset - np.log(size))
+        frac = (counts + size) * prob * (1 - prob)
         h11 = 1 / prior_no_shrink_scale**2
         h22 = (
             2
             * (prior_scale**2 - beta[shrink_index] ** 2)
             / (prior_scale**2 + beta[shrink_index] ** 2) ** 2
         )
-        h = no_shrink_mask * h11 + shrink_mask * h22
-        # pyDESeq2 adds the prior curvature as ``matrix + vector`` (broadcast over
-        # rows), not on the diagonal only. Kept for parity: it changes the reported SE.
+        # prior curvature on the diagonal only (pyDESeq2 >= 0.6; 0.5.x broadcast it
+        # over the rows, which changed the reported SE)
+        h = np.diag(no_shrink_mask * h11 + shrink_mask * h22)
         return 1 / cnst * ((X.T * frac) @ X + h)
 
     res = minimize(
-        f, beta_init, jac=df, method="L-BFGS-B", options={"ftol": 1e-8, "gtol": 1e-8}
+        f, beta_init, jac=df, method="L-BFGS-B", options={"ftol": 1e-12, "gtol": 1e-8}
     )
     beta, converged = res.x, res.success
     if not converged and p == 2:
