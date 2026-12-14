@@ -239,10 +239,12 @@ _ = (
 
 # %% [markdown]
 # ## More than two groups
-# If `df` contains more than two groups, all of them are used to estimate size factors
-# and dispersions (`~group`), and the result reports the contrast `condition1` vs.
-# `condition2`. Pass the conditions explicitly in that case. To fit the model on the
-# two conditions only, filter the rows of `df` first.
+# If the input contains more than two groups, `condition1` and `condition2` are required
+# (otherwise a `ValueError` lists the groups). We already do this for good practice
+# above. All groups are still used to estimate size factors and dispersions (`~group`);
+# only the reported contrast is `condition1` vs. `condition2`. To fit the model on the
+# two conditions only, filter the rows first, e.g. `df[df[group].isin([condition1,
+# condition2])]`.
 
 # %% [markdown]
 # ## Volcano plot
