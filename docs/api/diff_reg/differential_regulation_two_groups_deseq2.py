@@ -31,7 +31,8 @@
 # which matters with few replicates.
 #
 # The example data are saccharin-treated _Escherichia coli_ K-12 MG1655 vs. controls,
-# three replicates each ([PRJNA1158806](../../example_data/PRJNA1158806.md)).
+# three replicates each ([PRJNA1158806](../../example_data/PRJNA1158806.md); de Dios et
+# al., 2025, [doi:10.1038/s44321-025-00219-1](https://doi.org/10.1038/s44321-025-00219-1)).
 
 # %% tags=["hide-output"]
 # %pip install acore vuecore
