@@ -157,9 +157,9 @@ def run_correlation(
 
 def run_multi_correlation(
     df_dict: dict[str, pd.DataFrame],
+    on: str | list[str],
     alpha: float = 0.05,
     subject: str | pd.Series | None = None,
-    on: str | list[str] | None = None,
     group: str | pd.Series | None = None,
     method: str = "pearson",
     correction: str = "fdr_bh",
@@ -167,29 +167,30 @@ def run_multi_correlation(
     drop_cols: list[str] | None = None,
 ) -> pd.DataFrame | None:
     """
-    This function merges all input dataframes and calculates pairwise correlations for all columns.
+    This function merges all input dataframes and calculates pairwise correlations for
+    all columns.
 
-    :param dict df_dict: dictionary of pandas dataframes with samples as rows and features as columns.
-    :param subject: subject column or Series indexed by the join keys in ``on``.
-        ``None`` (the default) for a plain correlation, see :func:`run_correlation`.
+    :param dict df_dict: dictionary of pandas dataframes with samples as rows and
+        features as columns.
+    :param on: column name or list of columns to join dataframes on and exclude from the
+        feature matrix, for example ['subject', 'biological_sample'].
+    :param float alpha: error rate. Values velow alpha are considered significant.
+    :param subject: subject column or Series indexed by the join keys in ``on``. ``None``
+        (the default) for a plain correlation, see :func:`run_correlation`.
     :param group: group column or Series indexed by the join keys in ``on``. Required
         when ``subject`` is set.
-    :param drop_cols: columns of the merged table to exclude from correlation.
-    :param on: column name or list of columns to join dataframes on and exclude from
-        the feature matrix. Defaults to ['subject', 'biological_sample'] for `None`.
     :param str method: method to use for correlation calculation ('pearson', 'spearman').
-    :param float alpha: error rate. Values velow alpha are considered significant.
     :param str correction: type of correction see apply_pvalue_correction for methods
-    :return: Pandas dataframe with columns: 'node1', 'node2', 'weight', 'padj' and 'rejected'.
+    :param drop_cols: columns of the merged table to exclude from correlation.
+    :return: Pandas dataframe with columns: 'node1', 'node2', 'weight', 'padj' and
+        'rejected'.
 
     Example::
 
-        result = run_multi_correlation(df_dict, alpha=0.05, subject='subject',
-            on=['subject', 'biological_sample'],
+        result = run_multi_correlation(df_dict,
+            on=['subject', 'biological_sample'], alpha=0.05, subject='subject',
             group='group', method='pearson', correction='fdr_bh')
     """
-    if on is None:
-        on = ["subject", "biological_sample"]
     multidf = pd.DataFrame()
     correlation = None
     for dtype_df in df_dict.values():

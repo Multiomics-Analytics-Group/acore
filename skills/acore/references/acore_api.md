@@ -83,9 +83,12 @@ you want main effects and the interaction.
 
 ## Correlation — `acore.correlation_analysis`
 
-- `run_correlation(df, alpha=0.05, subject=None, group=None, method="pearson", correction="fdr_bh", numeric_only=True, dropna=True, drop_cols=None)`
-- `run_multi_correlation(...)`, `run_rm_correlation(df, subject, alpha=0.05, correction="fdr_bh", drop_cols=None)`,
-  `run_efficient_correlation(data, method="pearson", drop_cols=None)`, `calculate_correlations(x, y, method="pearson")`
+- `run_correlation(df, alpha=0.05, subject=None, group=None, method="pearson",
+correction="fdr_bh", numeric_only=True, dropna=True, drop_cols=None)`
+- `run_multi_correlation(df_dict, on, alpha=0.05, subject=None, group=None,
+- method="pearson", correction="fdr_bh", drop_cols=None)`, `run_rm_correlation(df,
+- subject, alpha=0.05, correction="fdr_bh", drop_cols=None)`,
+`run_efficient_correlation(data, method="pearson", drop_cols=None)`, `calculate_correlations(x, y, method="pearson")`
 
 ## Other domains
 
