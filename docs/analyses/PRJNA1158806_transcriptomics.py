@@ -41,7 +41,8 @@
 # 2. **Differential expression** with DESeq2 (Wald test, apeGLM-shrunken log2 fold
 #    changes), volcano and MA plots and a heatmap of the regulated genes.
 # 3. **Functional enrichment** of KEGG pathways: over-representation analysis (ORA)
-#    with an empirical FDR (as in mulea) and gene set enrichment analysis (GSEA).
+#    with Benjamini-Hochberg adjusted p-values and gene set enrichment analysis
+#    (GSEA).
 #
 # The single functions are documented in the API guide under [differential regulation
 # with DESeq2](../api/diff_reg/differential_regulation_two_groups_deseq2.ipynb) and
@@ -87,7 +88,7 @@ alpha: float = 0.05  # FDR threshold
 lfc_cutoff: float = 1.0  # minimal absolute (shrunken) log2 fold change
 n_top_pca: int = 500  # most variable genes used for the PCA (DESeq2's plotPCA)
 n_top_heatmap: int = 50
-permutations: int = 1000  # ORA eFDR and GSEA
+permutations: int = 1000  # GSEA
 seed: int = 42
 colors: dict[str, str] = {"control": "#2c7bb6", "treatment": "#d7191c"}
 
@@ -574,12 +575,13 @@ kegg.head()
 
 # %% [markdown]
 # ### Over-representation analysis (ORA)
-# Fisher's exact test of whether the up- (and separately the down-) regulated genes
-# are over-represented in a pathway, compared to all tested genes. As in the training
-# (mulea), the p-values are corrected with an empirical FDR (eFDR) from
-# `permutations` random gene sets of the same size, which accounts for the overlap of
-# pathways. See the [enrichment API example](../api/enrichment_analysis.ipynb) for
-# details.
+# Fisher's exact test of whether the up- (and separately the down-) regulated genes are
+# over-represented in a pathway, compared to all tested genes. The p-values are adjusted
+# with the Benjamini-Hochberg (BH) procedure, the standard FDR control and the same as
+# for the GSEA below, so that both methods can be compared. (The workshop uses mulea's
+# empirical FDR from permutations of random gene sets, which accounts for the overlap of
+# pathways and is less stringent; it is available with `correction="efdr"`.) See the
+# [enrichment API example](../api/enrichment_analysis.ipynb) for details.
 
 # %%
 ora = ae.run_up_down_regulation_enrichment(
@@ -588,9 +590,7 @@ ora = ae.run_up_down_regulation_enrichment(
     pval_col="padj",
     correction_alpha=alpha,
     lfc_cutoff=lfc_cutoff,
-    correction="efdr",
-    permutations=permutations,
-    seed=seed,
+    correction="fdr_bh",
 )
 ora_significant = ora.query("rejected").sort_values(["direction", "padj"])
 print(
@@ -613,17 +613,17 @@ ora_significant[
 spurious = "pinene|camphor|caprolactam"
 ora_clean = ora_significant[
     ~ora_significant["terms"].str.contains(spurious, case=False)
-].assign(**{"-log10 eFDR": lambda d: -np.log10(d["padj"].clip(lower=1e-10))})
+].assign(**{"-log10 padj": lambda d: -np.log10(d["padj"].clip(lower=1e-10))})
 fig = px.bar(
-    ora_clean.sort_values("-log10 eFDR"),
-    x="-log10 eFDR",
+    ora_clean.sort_values("-log10 padj"),
+    x="-log10 padj",
     y="terms",
     color="direction",
     facet_row="direction",
     text="foreground",
     orientation="h",
     color_discrete_sequence=["#C1666B", "#406E8E"],
-    title=f"ORA: enriched KEGG pathways (eFDR < {alpha}); "
+    title=f"ORA: enriched KEGG pathways (BH padj < {alpha}); "
     "labels: number of regulated genes",
     labels={"terms": ""},
     template="plotly_white",
@@ -708,8 +708,10 @@ px.bar(
 # ### Comparing ORA and GSEA
 # ORA tests only the genes passing the cutoffs, GSEA uses the full ranking. Pathways
 # found by both are the most robust; pathways only found by GSEA are often shifted
-# consistently by many genes with small fold changes. For GSEA the pathways with a
-# nominal p-value below `alpha` are used here.
+# consistently by many genes with small fold changes. Both methods report
+# Benjamini-Hochberg adjusted p-values (ORA `padj`, GSEA `padj (BH)`), but as no GSEA
+# pathway passes `alpha` after the adjustment, the GSEA pathways with a nominal p-value
+# below `alpha` are used here; their `GSEA_padj (BH)` is shown alongside.
 
 # %%
 ora_terms = set(ora_clean["terms"])
@@ -725,6 +727,11 @@ comparison = pd.DataFrame(
         ora_clean.groupby("terms")["direction"].agg(", ".join)
     ),
     GSEA_NES=lambda d: d["pathway"].map(gsea_nominal.set_index("Term")["NES"]),
+    **{
+        "GSEA_padj (BH)": lambda d: d["pathway"].map(
+            gsea_nominal.set_index("Term")["padj (BH)"]
+        )
+    },
 )
 print(
     f"both: {(comparison['ORA'] & comparison['GSEA']).sum()}, "
@@ -802,7 +809,7 @@ pd.concat(
 # | Variance stabilization | `varianceStabilizingTransformation` | `deseq2.variance_stabilizing_transformation` |
 # | Sample QC, PCA | `dist`, `plotPCA`, `prcomp` | `qc.sample_qc`, `decomposition.run_pca` |
 # | Differential expression | `DESeq`, `results`, `lfcShrink(type="apeglm")` | `run_deseq2(..., shrink_lfc=True)` |
-# | ORA with eFDR | mulea | `run_up_down_regulation_enrichment(..., correction="efdr")` |
+# | ORA | mulea (eFDR) | `run_up_down_regulation_enrichment` (BH; eFDR with `correction="efdr"`) |
 # | GSEA | fgsea | `run_gsea` (gseapy prerank) |
 #
 # Saccharin changes the expression of a large part of the _E. coli_ genome: the
