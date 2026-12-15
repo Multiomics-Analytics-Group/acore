@@ -275,7 +275,7 @@ px.scatter(
     hover_data=["identifier", "baseMean", "lfcSE", "padj"],
     title=f"{condition1} vs. {condition2} (apeGLM-shrunken log2FC)",
     template="plotly_white",
-    width=800,
+    width=790,
     height=600,
 )
 
