@@ -361,10 +361,10 @@ def run_ancova(
 
 def run_repeated_measurements_anova(
     df: pd.DataFrame,
+    subject: str | pd.Series,
+    within: str | pd.Series,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str | pd.Series = "subject",
-    within: str | pd.Series = "group",
     correction: str = "fdr_bh",
     is_logged: bool = True,
 ) -> pd.DataFrame:
@@ -378,12 +378,12 @@ def run_repeated_measurements_anova(
 
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
+    :param subject: subject column or Series indexed by samples
+    :param within: within-factor column or Series indexed by samples
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns. The subject and factor columns
                            are available to the test even if listed here.
-    :param subject: subject column or Series indexed by samples
-    :param within: within-factor column or Series indexed by samples
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed. Only affects how fold changes
