@@ -12,6 +12,7 @@ import os
 import re
 
 import gseapy as gp
+import numpy as np
 import pandas as pd
 from pandera.typing.pandas import DataFrame
 from scipy.stats.contingency import odds_ratio as _scipy_odds_ratio
@@ -360,7 +361,11 @@ def run_regulation_enrichment(
         correction_alpha=correction_alpha,
         permutations=permutations,
         seed=seed,
-    ).convert_dtypes(convert_boolean=False)
+    )
+    # an infinite odds ratio (all detected features of a set are in the foreground)
+    # makes pandas warn while it checks whether the column can be cast to integers
+    with np.errstate(invalid="ignore"):
+        result = result.convert_dtypes(convert_boolean=False)
     return result
 
 

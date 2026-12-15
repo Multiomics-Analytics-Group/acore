@@ -147,7 +147,7 @@ fig = get_embedding_plot(
     res,
     annotation=annotations,
     title="PCA of study and QC samples",
-    width=800,
+    width=790,
     height=600,
 )
 fig.update_traces(marker_size=7, selector={"showlegend": False})
