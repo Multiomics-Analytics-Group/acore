@@ -439,10 +439,10 @@ def run_ancova(
 
 def run_repeated_measurements_anova(
     df: pd.DataFrame,
+    subject: str | pd.Series,
+    within: str | pd.Series,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
-    subject: str | pd.Series | None = FIRST_COLUMN,
-    within: str | pd.Series = "group",
     correction: str = "fdr_bh",
     is_logged: bool = True,
 ) -> pd.DataFrame:
@@ -456,23 +456,20 @@ def run_repeated_measurements_anova(
 
     :param pd.DataFrame df: Pandas DataFrame with samples as rows and protein identifiers
                as columns (with additional columns 'group', 'sample' and 'subject').
+    :param subject: subject column or Series indexed by samples. Every subject has
+        several rows, one per level of ``within``.
+     :param within: within-factor column or Series indexed by samples, holding the
+                   repeated conditions, such as the visits or time points T0, T1, T2.
+    :param within: within-factor column or Series indexed by samples
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
-                           or ``[]`` to drop no columns. The ``subject`` and ``within``
-                           columns are kept even if listed here, as the test needs them.
-                           List every other column
-                           that is not a measurement: a text column
+                           or ``[]`` to drop no columns. The subject and factor columns
+                           are available to the test even if listed here.
+                           List every other column that is not a measurement: a text column
                            such as 'sample' or 'arm' left in the table fails with
                            ``DV must be numeric``, and a numeric one such as 'age' would
                            be tested like a protein. For example
                            ``drop_cols=['sample', 'arm', 'age']``.
-    :param subject: subject column or Series indexed by samples. Every subject has
-        several rows, one per level of ``within``.
-        Default ``'first_column'``: the named index of the table if it has one, else its
-        first column if that is not numeric and not a group column, else no subject.
-        Pass ``None`` for no subject.
-    :param within: within-factor column or Series indexed by samples, holding the
-                   repeated conditions, such as the visits or time points T0, T1, T2.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed. Only affects how fold changes
@@ -484,10 +481,10 @@ def run_repeated_measurements_anova(
 
         # columns: sample, subject, group (T0, T1, T2), arm, age and the proteins
         result = run_repeated_measurements_anova(df,
+                                                 subject='subject', within='group',
                                                  alpha=0.05,
-                                                 drop_cols=['sample', 'arm', 'age'],
-                                                 subject='subject',
-                                                 within='group'
+                                                 drop_cols=['sample', 'arm', 'age']
+
                 )
     """
     df, metadata = acore.utils.bind_metadata(df, subject=subject, within=within)
