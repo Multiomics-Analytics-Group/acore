@@ -153,7 +153,7 @@ def calculate_ttest(
     return (t, pvalue, mean1, mean2, std1, std2, fc, test)
 
 
-def calculate_thsd(df, column, group="group", alpha=0.05, is_logged=True):
+def calculate_thsd(df, column, group, alpha=0.05, is_logged=True):
     """
     Pairwise Tukey-HSD posthoc test using pingouin.pairwise_tukey_.
 
@@ -195,8 +195,8 @@ def calculate_thsd(df, column, group="group", alpha=0.05, is_logged=True):
 def calculate_pairwise_ttest(
     df: pd.DataFrame,
     column: str,
-    subject: str = "subject",
-    group: str = "group",
+    group: str,
+    subject: str | None = None,
     correction: str = "none",
     is_logged: bool = True,
     paired: bool = False,
@@ -210,9 +210,10 @@ def calculate_pairwise_ttest(
 
     :param df: pandas dataframe with subject and group as rows and protein identifier as column.
     :param str column: column label containing the dependant variable
-    :param str subject: column label containing subject identifiers
     :param str group: column label containing the between factor, or the within
                       factor if ``paired`` is True
+    :param subject: column label containing subject identifiers. Required if
+                    ``paired`` is True, not used otherwise.
     :param str correction: method used for testing and adjustment of p-values.
     :param bool paired: if True, ``group`` holds repeated measurements of each
                         subject and the t-tests are paired by ``subject``; subjects
@@ -228,7 +229,6 @@ def calculate_pairwise_ttest(
 
         result = calculate_pairwise_ttest(df,
                                           'protein a',
-                                          subject='subject',
                                           group='group',
                                           correction='none'
                 )
@@ -267,6 +267,8 @@ def calculate_pairwise_ttest(
         "posthoc BF10",
         "posthoc effsize",
     ]
+    if paired and subject is None:
+        raise ValueError("A paired t-test needs the subject column: pass subject.")
     # pingouin pairs the samples of one subject only for a within factor
     factor = {"within": group} if paired else {"between": group}
     # equivalent to calling `pg.pairwise_tests(data=df, ...)`
@@ -308,7 +310,7 @@ def complement_posthoc(posthoc, identifier, is_logged):
     return posthoc
 
 
-def calculate_anova(df: pd.DataFrame, column: str, group: str = "group"):
+def calculate_anova(df: pd.DataFrame, column: str, group: str):
     """
     Calculates one-way ANOVA using pingouin.
 
@@ -327,7 +329,7 @@ def calculate_anova(df: pd.DataFrame, column: str, group: str = "group"):
 def calculate_ancova(
     data: pd.DataFrame,
     column: str,
-    group: str = "group",
+    group: str,
     covariates: list[str] | None = None,
 ):
     """
@@ -361,7 +363,7 @@ def calculate_ancova(
 
 
 def calculate_repeated_measures_anova(
-    df: pd.DataFrame, column: str, subject: str = "subject", within: str = "group"
+    df: pd.DataFrame, column: str, subject: str, within: str
 ):
     """
     One-way and two-way repeated measures ANOVA using pingouin stats.
@@ -408,9 +410,9 @@ def calculate_repeated_measures_anova(
 def calculate_mixed_anova(
     df: pd.DataFrame,
     column: str,
-    subject: str = "subject",
-    within: str = "group",
-    between: str = "group2",
+    subject: str,
+    within: str,
+    between: str,
 ):
     """
     One-way and two-way repeated measures ANOVA using pingouin stats.

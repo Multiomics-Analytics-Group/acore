@@ -161,7 +161,7 @@ def apply_pvalue_permutation_fdrcorrection(
 
 
 def calculate_anova(
-    df: pd.DataFrame, column: str, group: str = "group"
+    df: pd.DataFrame, column: str, group: str
 ) -> tuple[str, float, float, float, float]:
     """
     Calculates one-way ANOVA using pingouin.
@@ -274,7 +274,7 @@ def compute_efdr(
     return rejected, efdr
 
 
-def get_max_permutations(df: pd.DataFrame, group: str = "group") -> float:
+def get_max_permutations(df: pd.DataFrame, group: str) -> float:
     """
     Get maximum number of permutations according to number of samples.
 

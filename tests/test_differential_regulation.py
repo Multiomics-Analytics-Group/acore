@@ -189,6 +189,7 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
     def test_fc_and_log2fc_columns_present(self):
         result = dr.run_ttest(
             self.df,
+            group="group",
             condition1="A",
             condition2="B",
             drop_cols=None,
@@ -205,6 +206,7 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
     def test_fc_is_ratio_of_means(self):
         result = dr.run_ttest(
             self.df,
+            group="group",
             condition1="B",
             condition2="A",
             drop_cols=None,
@@ -224,6 +226,7 @@ class TestRunTtestUnloggedFoldChange(unittest.TestCase):
 
         result = dr.run_ttest(
             df,
+            group="group",
             condition1="A",
             condition2="B",
             drop_cols=["subject"],
@@ -519,14 +522,16 @@ class TestDropColsOptional(unittest.TestCase):
                 ]
             )
 
-        result = dr.run_ttest(make(False), "A", "B", subject="subject", permutations=20)
+        result = dr.run_ttest(
+            make(False), "group", "A", "B", subject="subject", permutations=20
+        )
         self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
         self.assertEqual(result["Method"].iloc[0], "Unpaired t-test")
         self.assertTrue((result["padj"] <= 1).all())
 
         with self.assertWarns(UserWarning):
             result = dr.run_ttest(
-                make(True), "A", "B", subject="subject", permutations=20
+                make(True), "group", "A", "B", subject="subject", permutations=20
             )
         self.assertTrue(result["correction"].eq("fdr_bh").all())
         self.assertEqual(result["Method"].iloc[0], "Paired t-test")
@@ -552,9 +557,11 @@ class TestDropColsOptional(unittest.TestCase):
         df_ab = df[df["group"].isin(["A", "B"])]
 
         np.random.seed(0)  # sklearn.utils.shuffle uses the global numpy state
-        result = dr.run_ttest(df, "A", "B", subject="subject", permutations=20)
+        result = dr.run_ttest(df, "group", "A", "B", subject="subject", permutations=20)
         np.random.seed(0)
-        expected = dr.run_ttest(df_ab, "A", "B", subject="subject", permutations=20)
+        expected = dr.run_ttest(
+            df_ab, "group", "A", "B", subject="subject", permutations=20
+        )
 
         self.assertTrue(result["correction"].str.startswith("permutation FDR").all())
         pd.testing.assert_frame_equal(result, expected)
@@ -587,8 +594,8 @@ if __name__ == "__main__":
     unittest.main()
 
 
-def test_run_two_way_anova_default_group():
-    """The default ``group`` (a tuple) must work, as must any iterable."""
+def test_run_two_way_anova_group_iterable():
+    """``group`` can be a tuple or any other iterable."""
     rng = np.random.default_rng(0)
     df = pd.DataFrame(
         {
@@ -599,6 +606,6 @@ def test_run_two_way_anova_default_group():
             "P2": rng.normal(size=12),
         }
     )
-    expected, _ = dr.run_two_way_anova(df)
+    expected, _ = dr.run_two_way_anova(df, group=("group", "secondary_group"))
     actual, _ = dr.run_two_way_anova(df, group=iter(["group", "secondary_group"]))
     pd.testing.assert_frame_equal(actual, expected)

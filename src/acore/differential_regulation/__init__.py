@@ -118,10 +118,10 @@ def run_diff_analysis(
 # ckg based:
 def run_anova(
     df: pd.DataFrame,
+    group: str | pd.Series,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
     subject: str | pd.Series | None = FIRST_COLUMN,
-    group: str | pd.Series = "group",
     permutations: int = 0,
     correction: str = "fdr_bh",
     is_logged: bool = True,
@@ -167,9 +167,8 @@ def run_anova(
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param group: group column or Series indexed by samples. The default is the column
-                  'group'; pass another name when the labels are in a differently
-                  named column, for example 'strain' or 'arm'.
+    :param group: group column or Series indexed by samples, for example 'group',
+                  'strain' or 'arm'.
     :param int permutations: number of permutations used to estimate false discovery
         rates. Only supported for unpaired data, see above.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
@@ -217,12 +216,12 @@ def run_anova(
         groups = df[group].unique()
         res = run_ttest(
             df,
-            groups[0],
-            groups[1],
+            group=group,
+            condition1=groups[0],
+            condition2=groups[1],
             alpha=alpha,
             drop_cols=drop_cols,
             subject=subject,
-            group=group,
             correction=correction,
             permutations=permutations,
             is_logged=is_logged,
@@ -299,11 +298,11 @@ def run_anova(
 
 def run_ancova(
     df: pd.DataFrame,
+    group: str | pd.Series,
     covariates: list[str],
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
     subject: str | pd.Series | None = FIRST_COLUMN,
-    group: str | pd.Series = "group",
     correction: str = "fdr_bh",
     is_logged: bool = True,
     non_par: bool = False,
@@ -347,9 +346,8 @@ def run_ancova(
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param group: group column or Series indexed by samples. The default is the column
-                  'group'; pass another name when the labels are in a differently
-                  named column, for example 'strain' or 'arm'.
+    :param group: group column or Series indexed by samples, for example 'group',
+                  'strain' or 'arm'.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
                            methods, use methods available in acore.multiple_testing
     :param bool is_logged: whether data is log-transformed. Only affects how fold changes
@@ -458,9 +456,8 @@ def run_repeated_measurements_anova(
                as columns (with additional columns 'group', 'sample' and 'subject').
     :param subject: subject column or Series indexed by samples. Every subject has
         several rows, one per level of ``within``.
-     :param within: within-factor column or Series indexed by samples, holding the
+    :param within: within-factor column or Series indexed by samples, holding the
                    repeated conditions, such as the visits or time points T0, T1, T2.
-    :param within: within-factor column or Series indexed by samples
     :param float alpha: error rate for multiple hypothesis correction
     :param list drop_cols: column labels to be dropped from the DataFrame. Pass ``None``
                            or ``[]`` to drop no columns. The subject and factor columns
@@ -542,11 +539,11 @@ def run_repeated_measurements_anova(
 
 def run_mixed_anova(
     df: pd.DataFrame,
+    within: str | pd.Series,
+    between: str | pd.Series,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
     subject: str | pd.Series | None = FIRST_COLUMN,
-    within: str | pd.Series = "group",
-    between: str | pd.Series = "group2",
     correction: str = "fdr_bh",
 ) -> pd.DataFrame:
     """
@@ -640,12 +637,12 @@ def run_mixed_anova(
 
 def run_ttest(
     df: pd.DataFrame,
+    group: str | pd.Series,
     condition1: str | None = None,
     condition2: str | None = None,
     alpha: float = 0.05,
     drop_cols: list[str] | None = None,
     subject: str | pd.Series | None = FIRST_COLUMN,
-    group: str | pd.Series = "group",
     correction: str = "fdr_bh",
     permutations: int = 0,
     is_logged: bool = True,
@@ -700,10 +697,9 @@ def run_ttest(
         Default ``'first_column'``: the named index of the table if it has one, else its
         first column if that is not numeric and not a group column, else no subject.
         Pass ``None`` for no subject.
-    :param group: group column or Series indexed by samples (independent variable).
-                  The default is the column 'group'; pass another name when the labels
-                  are in a differently named column, for example 'strain' or
-                  'genotype'. ``condition1`` and ``condition2`` are values of it.
+    :param group: group column or Series indexed by samples (independent variable),
+                  for example 'strain' or 'genotype'. ``condition1`` and
+                  ``condition2`` are values of it.
     :param str correction: method of pvalue correction see apply_pvalue_correction for
         methods
     :param int permutations: number of permutations used to estimate false discovery
@@ -868,12 +864,12 @@ def run_ttest(
 
 def run_two_way_anova(
     df: pd.DataFrame,
+    group: Iterable[str | pd.Series],
     drop_cols: list[str] | None = None,
     subject: str | pd.Series | None = FIRST_COLUMN,
-    group: Iterable[str | pd.Series] = ("group", "secondary_group"),
 ) -> tuple[pd.DataFrame, dict[str, pd.Series]]:
     """
-    Run a 2-way ANOVA when df['secondary_group'] is not empty.
+    Run a 2-way ANOVA with the two factors named in ``group``.
 
     Use `run_mixed_anova` when the same subjects are measured under several conditions of
     one factor, for example timepoints, and also differ on a between-subject factor such
@@ -899,8 +895,6 @@ def run_two_way_anova(
         Pass ``None`` for no subject.
     :param group: two column names or sample-indexed Series for the two factors
                   (independent variables), for example ['genotype', 'treatment'].
-                  Defaults to ('group', 'secondary_group'), so name them when the
-                  table calls these columns anything else.
     :return: Two DataFrames, anova results and residuals.
 
     Example::

@@ -182,7 +182,7 @@ def imputation_mixed_norm_KNN(
     drop_cols: Iterable[str] | None = None,
     shift: float = 1.8,
     nstd: float = 0.3,
-    group: str | pd.Series = "group",
+    group: str | pd.Series | None = None,
     cutoff: float = 0.6,
     random_state: int = 112736,
     n_neighbors: int = 3,

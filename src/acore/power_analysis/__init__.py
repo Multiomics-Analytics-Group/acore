@@ -9,7 +9,7 @@ from acore import utils
 
 def power_analysis(
     data: pd.DataFrame,
-    group: str | pd.Series = "group",
+    group: str | pd.Series,
     groups: list | None = None,
     alpha: float = 0.05,
     power: float = 0.8,
@@ -19,6 +19,8 @@ def power_analysis(
     drop_cols: list[str] | None = None,
 ) -> tuple[float, pd.DataFrame]:
     """Estimate ANOVA power using a group column or sample-indexed Series.
+
+    :param group: group column or Series indexed by samples.
 
     :param drop_cols: metadata columns to exclude from effect size calculations.
     """

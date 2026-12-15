@@ -64,7 +64,7 @@ def run_correlation(
     df: pd.DataFrame,
     alpha: float = 0.05,
     subject: str | pd.Series | None = None,
-    group: str | pd.Series = "group",
+    group: str | pd.Series | None = None,
     method: str = "pearson",
     correction: str = "fdr_bh",
     numeric_only: bool = True,
@@ -90,7 +90,8 @@ def run_correlation(
         ``KeyError: None of [Index([1.0, 0.0, ...])] are in the [columns]`` (the 1.0
         and 0.0 are the 'rejected' flags of the result).
     :param group: group column or Series indexed by samples. It is only used together
-        with ``subject``, to check whether the samples are paired.
+        with ``subject``, to check whether the samples are paired, and is required
+        when ``subject`` is set.
     :param str method: method to use for correlation calculation: 'pearson' or 'spearman'
         only. Any other name, such as 'kendall', fails with ``cannot access local
         variable 'p'``.
@@ -114,6 +115,11 @@ def run_correlation(
     if group in df.columns:
         excluded.append(group)
     if subject is not None:
+        if group is None:
+            raise ValueError(
+                "subject is set, so group is needed to check whether the samples"
+                " are paired: pass group."
+            )
         utils.check_columns_in_data(df, subject=subject, group=group)
         if utils.check_is_paired(df, subject, group):
             features = df.drop(columns=[col for col in excluded if col != subject])
@@ -152,9 +158,9 @@ def run_correlation(
 def run_multi_correlation(
     df_dict: dict[str, pd.DataFrame],
     alpha: float = 0.05,
-    subject: str | pd.Series | None = "subject",
+    subject: str | pd.Series | None = None,
     on: str | list[str] | None = None,
-    group: str | pd.Series = "group",
+    group: str | pd.Series | None = None,
     method: str = "pearson",
     correction: str = "fdr_bh",
     *,
@@ -165,7 +171,9 @@ def run_multi_correlation(
 
     :param dict df_dict: dictionary of pandas dataframes with samples as rows and features as columns.
     :param subject: subject column or Series indexed by the join keys in ``on``.
-    :param group: group column or Series indexed by the join keys in ``on``.
+        ``None`` (the default) for a plain correlation, see :func:`run_correlation`.
+    :param group: group column or Series indexed by the join keys in ``on``. Required
+        when ``subject`` is set.
     :param drop_cols: columns of the merged table to exclude from correlation.
     :param on: column name or list of columns to join dataframes on and exclude from
         the feature matrix. Defaults to ['subject', 'biological_sample'] for `None`.
@@ -250,8 +258,8 @@ def calculate_rm_correlation(
 
 def run_rm_correlation(
     df: pd.DataFrame,
+    subject: str | pd.Series,
     alpha: float = 0.05,
-    subject: str | pd.Series = "subject",
     correction: str = "fdr_bh",
     *,
     drop_cols: list[str] | None = None,

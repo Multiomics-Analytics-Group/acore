@@ -68,7 +68,7 @@ def _check_components(components: int) -> None:
 def run_pca(
     data: pd.DataFrame,
     drop_cols: list[str] | None = None,
-    group: str | pd.Series | None = "group",
+    group: str | pd.Series | None = None,
     annotation_cols: list[str] | None = None,
     components: int = 2,
     dropna: bool = True,
@@ -89,8 +89,7 @@ def run_pca(
                            text columns are never used as features, so list only
                            numeric columns that are not measurements, such as 'age'.
     :param group: group column or Series indexed by samples. Use None for unlabelled
-                  samples. The default is the column 'group'; use the column's own
-                  name when it is not 'group', for example 'site'.
+                  samples (the default).
                   A table returned by ``combat_batch_correction`` has no batch
                   column unless it was called with ``keep_batch_col=True``.
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
@@ -175,7 +174,7 @@ def run_pca(
 def run_tsne(
     data: pd.DataFrame,
     drop_cols: list[str] | None = None,
-    group: str | pd.Series | None = "group",
+    group: str | pd.Series | None = None,
     annotation_cols: list[str] | None = None,
     components: int = 2,
     perplexity: int = 40,
@@ -199,8 +198,7 @@ def run_tsne(
                            text columns are never used as features, so list only
                            numeric columns that are not measurements, such as 'age'.
     :param group: group column or Series indexed by samples. Use None for unlabelled
-                  samples. The default is the column 'group'; use the column's own
-                  name when it is not 'group', for example 'site'.
+                  samples (the default).
     :param int components: dimension of the embedded space.
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
                                  Default is [] if None. Can be columns or index
@@ -272,7 +270,7 @@ def run_tsne(
 def run_umap(
     data: pd.DataFrame,
     drop_cols: list[str] | None = None,
-    group: str | pd.Series | None = "group",
+    group: str | pd.Series | None = None,
     annotation_cols: list[str] | None = None,
     n_neighbors: int = 10,
     min_dist: float = 0.3,
@@ -293,8 +291,7 @@ def run_umap(
                            text columns are never used as features, so list only
                            numeric columns that are not measurements, such as 'age'.
     :param group: group column or Series indexed by samples. Use None for unlabelled
-                  samples. The default is the column 'group'; use the column's own
-                  name when it is not 'group', for example 'site'.
+                  samples (the default).
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
                                  Default is [] if None. Can be columns or index
                                  level names; missing ones are ignored with a warning.
