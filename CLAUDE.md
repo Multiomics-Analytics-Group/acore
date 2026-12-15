@@ -63,6 +63,8 @@ tested by `.github/workflows/api_notebooks.yml`.
 - use for imports module level assignments. So rather write `import acore.normalization`
   than `from acore.normalization import normalize_data` to use `normalize_data` in the
   notebook.
+- the preferrred width for plotly figures is 790px as it fits nicely in the docs layout.
+  Use `fig.update_layout(width=790)` or `width=790` in `px.scatter` etc. to set it.
 
 ## Conventions
 
