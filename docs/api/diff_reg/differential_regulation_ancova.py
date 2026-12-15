@@ -190,7 +190,7 @@ scatter_plot_adv = vuecore.plots.basic.scatter.create_scatter_plot(
     opacity=1,
     marker_line_width=1,
     marker_line_color="darkgray",
-    width=800,
+    width=790,
     height=600,
 )
 scatter_plot_adv
