@@ -160,7 +160,7 @@ px.bar(
     color_discrete_map=colors,
     title="Library sizes (total counts per sample)",
     template="plotly_white",
-    width=700,
+    width=790,
     height=450,
 )
 
@@ -215,7 +215,7 @@ px.box(
     color_discrete_map=colors,
     title="Normalized count distribution",
     template="plotly_white",
-    width=800,
+    width=790,
     height=450,
 )
 
@@ -238,7 +238,7 @@ vst.iloc[:, :8]
 # Replicates of the same condition should be closer to each other than to samples of
 # the other condition.
 
-# %%
+# %% tags=["hide-input"]
 distances = pd.DataFrame(
     squareform(pdist(vst, metric="euclidean")), index=vst.index, columns=vst.index
 )
@@ -249,7 +249,7 @@ px.imshow(
     color_continuous_scale="Blues_r",
     text_auto=".0f",
     title="Sample-to-sample distances (VST)",
-    width=600,
+    width=790,
     height=550,
 )
 
@@ -266,7 +266,7 @@ qc.sample_qc(vst, group=groups)
 # As DESeq2's `plotPCA`, the PCA uses the `n_top_pca` genes with the highest variance
 # of the VST values.
 
-# %%
+# %% tags=["hide-input"]
 top_var_genes = vst.var().nlargest(n_top_pca).index
 (scores, loadings, explained), pca_annotation = decomposition.run_pca(
     vst[top_var_genes].join(groups), group=group, components=5
@@ -281,7 +281,7 @@ fig = get_embedding_plot(
     (scores, None, explained),
     annotation=pca_annotation,
     title="PCA of the VST counts (top variable genes)",
-    width=700,
+    width=790,
     height=550,
 )
 fig
@@ -305,7 +305,7 @@ fig = get_embedding_plot(
     (scores, loadings.loc[top_pc1], explained),
     annotation=pca_annotation,
     title="Biplot: genes with the largest loadings on PC1",
-    width=800,
+    width=790,
     height=650,
 )
 fig
@@ -339,7 +339,7 @@ pd.concat(
 # (z-score) and clustered on genes and samples.
 
 
-# %%
+# %% tags=["hide-input"]
 def clustered_heatmap(values: pd.DataFrame, title: str, labels: pd.Series):
     """Row-scaled heatmap (genes x samples) clustered on rows and columns."""
     z = values.sub(values.mean(axis=1), axis=0).div(values.std(axis=1), axis=0)
@@ -355,7 +355,7 @@ def clustered_heatmap(values: pd.DataFrame, title: str, labels: pd.Series):
         aspect="auto",
         title=title,
         labels={"color": "z-score"},
-        width=700,
+        width=790,
         height=1000,
     )
 
@@ -416,7 +416,7 @@ pd.Series(
 # Significant genes have an adjusted p-value below `alpha` and an absolute (shrunken)
 # log2 fold change of at least `lfc_cutoff`, i.e. at least a doubling or halving.
 
-# %%
+# %% tags=["hide-input"]
 tested = results.dropna(subset=["padj"])
 significant = tested.query("padj < @alpha and abs(log2FC) >= @lfc_cutoff")
 print(
@@ -434,7 +434,7 @@ significant[
 # Adjusted p-values against the shrunken log2 fold changes; the dashed lines are the
 # cutoffs. The ten genes with the smallest adjusted p-value are labeled.
 
-# %%
+# %% tags=["hide-input"]
 volcano = tested.assign(
     significance=lambda d: np.select(
         [
@@ -457,7 +457,7 @@ fig = px.scatter(
     title=f"Volcano plot: {condition1} vs. {condition2}",
     labels={"log2FC": "log2 fold change (shrunken)", "-log10 padj": "-log10 padj"},
     template="plotly_white",
-    width=800,
+    width=790,
     height=600,
 )
 for x in (-lfc_cutoff, lfc_cutoff):
@@ -490,6 +490,9 @@ log2fc_unshrunken = ad.run_deseq2(
     group=group,
     alpha=alpha,
 ).set_index("identifier")["log2FC"]
+log2fc_unshrunken.head(5)
+
+# %% tags=["hide-input"]
 ma = pd.concat(
     {
         "unshrunken (MLE)": tested.assign(
@@ -512,7 +515,7 @@ fig = px.scatter(
     title=f"MA plot: {condition1} vs. {condition2}",
     labels={"baseMean": "mean of normalized counts", "log2FC": "log2 fold change"},
     template="plotly_white",
-    width=1100,
+    width=790,
     height=550,
 )
 for y in (-lfc_cutoff, lfc_cutoff):
@@ -525,7 +528,7 @@ fig
 # Normalized counts per sample of the gene with the smallest adjusted p-value (DESeq2's
 # `plotCounts`).
 
-# %%
+# %% tags=["hide-input"]
 top_gene = significant["identifier"].iloc[0]
 px.strip(
     normalized[[top_gene]].join(groups).reset_index(),
@@ -538,7 +541,7 @@ px.strip(
     title=f"Normalized counts of {gene_names[top_gene]} ({top_gene})",
     labels={top_gene: "normalized count"},
     template="plotly_white",
-    width=500,
+    width=790,
     height=450,
 ).update_traces(marker_size=12)
 
@@ -563,7 +566,7 @@ clustered_heatmap(
 # Which pathways do the regulated genes belong to? The KEGG pathways of _E. coli_ K-12
 # MG1655 are given in a long table with one row per gene (locus tag) and pathway.
 
-# %%
+# %% tags=["hide-input"]
 kegg = pd.read_csv(f"{base_path}/kegg_pathways.tsv", sep="\t")
 print(
     f"{kegg['annotation'].nunique()} pathways, "
@@ -609,7 +612,7 @@ ora_significant[
 # pathways of plant or industrial compounds (e.g. pinene, camphor, caprolactam) contain
 # _E. coli_ genes of general enzyme classes. These are removed before plotting.
 
-# %%
+# %% tags=["hide-input"]
 spurious = "pinene|camphor|caprolactam"
 ora_clean = ora_significant[
     ~ora_significant["terms"].str.contains(spurious, case=False)
@@ -627,7 +630,7 @@ fig = px.bar(
     "labels: number of regulated genes",
     labels={"terms": ""},
     template="plotly_white",
-    width=900,
+    width=790,
     height=250 + 25 * len(ora_clean),
 )
 fig.update_yaxes(matches=None)
@@ -700,7 +703,7 @@ px.bar(
     title=f"GSEA: KEGG pathways with a nominal p-value < {alpha}",
     labels={"Term": ""},
     template="plotly_white",
-    width=900,
+    width=790,
     height=250 + 25 * len(gsea_nominal),
 )
 
@@ -713,7 +716,7 @@ px.bar(
 # pathway passes `alpha` after the adjustment, the GSEA pathways with a nominal p-value
 # below `alpha` are used here; their `GSEA_padj (BH)` is shown alongside.
 
-# %%
+# %% tags=["hide-input"]
 ora_terms = set(ora_clean["terms"])
 gsea_terms = set(gsea_nominal["Term"])
 comparison = pd.DataFrame(
@@ -748,7 +751,7 @@ comparison.sort_values(["ORA", "GSEA"], ascending=False)
 # downregulated gene, and an upregulation of O-antigen LPS and peptidoglycan
 # biosynthesis and of the KEGG pathway "beta-Lactam resistance".
 
-# %%
+# %% tags=["hide-input"]
 most_down = significant.nsmallest(1, "log2FC").iloc[0]
 pd.DataFrame(
     {
@@ -772,7 +775,7 @@ pd.DataFrame(
 # The numbers of regulated genes are similar, and _ompF_ is the most downregulated gene
 # in both analyses. The pathways named by the authors in this analysis:
 
-# %%
+# %% tags=["hide-input"]
 envelope = "Lipopolysaccharide|O-Antigen|Peptidoglycan|beta-Lactam|Exopolysaccharide"
 pd.concat(
     {
