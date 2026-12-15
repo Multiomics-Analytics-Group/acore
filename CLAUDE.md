@@ -50,13 +50,52 @@ tested by `.github/workflows/api_notebooks.yml`.
   ranked enrichment). The current branch work is on over-representation odds ratios
   (`odds_ratio`, `odds_ratio_lower`; lower bound is for ranking/plotting only).
 - Dependency pins carry ToDo notes in `pyproject.toml` (`pandas<3`, `pingouin<0.6`,
-  `scipy>=1.10` for the Fisher odds-ratio confidence interval); check them before
-  bumping.
+  `scipy>=1.11`: Fisher odds-ratio confidence interval, `false_discovery_control` in
+  DESeq2); check them before bumping.
+- `differential_regulation/deseq2.py` is a numpy/scipy port of pyDESeq2's Wald test
+  (`~group` designs only); `run_deseq2` in `differential_regulation/__init__.py` is its
+  public entry point, `estimate_size_factors`, `normalize_counts` and
+  `variance_stabilizing_transformation` in `deseq2.py` serve count QC.
+  `tests/test_deseq2_wald.py` checks it against `pydeseq2` (a `dev` dependency only) on
+  `example_data/PRJNA1158806/` (E. coli RNA-seq counts).
 - `skills/acore/` contains an agent skill (SKILL.md + references) describing the acore
   API; keep it consistent when public API changes. `docs/skills.md` documents it.
 - `docs/` is Sphinx (myst-nb); `docs/reference` is API reference, `docs/api` and
   `docs/analyses` hold executable example notebooks, `docs/sections_readme` and
   `split_readme.py` derive docs pages from the README.
+
+## Design guidelines for analysis functions
+
+Public analysis functions (`run_ttest`, `run_anova`, `run_deseq2`, ...) share one shape;
+follow it when adding one:
+
+- Input: a wide DataFrame with samples as rows and features as columns, plus metadata
+  columns named by arguments (`group="group"`, `subject=...`) and `drop_cols` for other
+  non-feature columns. Two-group comparisons take `condition1`, `condition2` (both or
+  neither; neither infers them from exactly two groups in sort order, otherwise a
+  `ValueError` listing the groups). `condition2` is the reference: `log2FC` is
+  `condition1` over `condition2`.
+- Validate arguments up front with `acore.utils.check_columns_in_data` (missing columns
+  raise a `ValueError` naming the argument) and resolve `drop_cols` with
+  `acore.utils.columns_to_drop` (missing ones only warn). Check input assumptions (e.g.
+  raw integer counts for DESeq2) and say in the error how to fix the input.
+- Output: one row per feature, long format, with the shared column names `identifier`,
+  `group1`, `group2`, `log2FC`, `FC`, `pvalue`, `padj`, `rejected`, `-log10 pvalue`,
+  `correction`, `Method`; method-specific columns are added to these, not renamed.
+- Every result has a `pandera` schema in `acore/types/` (e.g. `TtestSchema`,
+  `Deseq2Schema` in `types/differential_analysis.py`); annotate the return as
+  `DataFrame[Schema]` and end with `return Schema.validate(result)`.
+- List the function in the module's `__all__`, write a numpy-style docstring
+  (`Parameters`, `Raises` with `ValueError`, `Returns` listing the columns, an
+  `Examples` section), and update `skills/acore/` when the public API changes. Prefer
+  numpy docstrings for new code; existing reST docstrings need not be converted
+  unless the function is otherwise being rewritten.
+- Ported algorithms are tested against their reference implementation (`snfpy`,
+  `pydeseq2`), which goes in the `dev` extra and is imported in the test with
+  `pytest.importorskip`. Example data used by tests and docs lives in the top-level
+  `example_data/<dataset>/` (with a README; `docs/api/example_data` and
+  `docs/analyses/example_data` are symlinks to it). `docs/example_data/` holds the
+  notebooks that download and prepare it.
 
 ## Docs hints
 
