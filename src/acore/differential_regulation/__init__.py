@@ -394,8 +394,9 @@ def run_repeated_measurements_anova(
     Example::
 
         result = run_repeated_measurements_anova(df,
-                                                 alpha=0.05, drop_cols=['sample'],
-                                                 subject='subject', within='group'
+                                                 subject='subject', within='group',
+                                                 alpha=0.05, drop_cols=['sample']
+
                 )
     """
     df, metadata = acore.utils.bind_metadata(df, subject=subject, within=within)
