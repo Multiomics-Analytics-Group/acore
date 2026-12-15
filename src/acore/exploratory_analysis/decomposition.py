@@ -5,13 +5,12 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 
-from acore.utils import check_columns_in_data, columns_to_drop
+from acore.utils import columns_to_drop, metadata_column, resolve_metadata
 
 
-def _get_annotations(data, annotation_cols, group):
+def _get_annotations(data, annotation_cols):
     """Select annotation columns (or index levels) with a positional index and
     return the columns which should not be used as features."""
-    check_columns_in_data(data, group=group)
     index_names = [name for name in data.index.names if name is not None]
     missing_annotation_cols = [
         col
@@ -40,7 +39,24 @@ def _get_annotations(data, annotation_cols, group):
     )
     # annotation columns are not used as features
     non_feature_cols = set(annotation_cols).intersection(data.columns)
-    return annotations, non_feature_cols.difference([group])
+    return annotations, non_feature_cols
+
+
+def _prepare_embedding(data, group, drop_cols, annotation_cols, dropna):
+    groups = (
+        resolve_metadata(data, group, "group")
+        if group is not None
+        else pd.Series(index=data.index, dtype=object)
+    )
+    annotations, non_feature_cols = _get_annotations(data, annotation_cols or [])
+    non_feature_cols.update(columns_to_drop(data, drop_cols, "drop_cols"))
+    group_column = metadata_column(data, groups) if group is not None else None
+    if group_column is not None:
+        non_feature_cols.add(group_column)
+    features = data.drop(columns=list(non_feature_cols)).select_dtypes("number")
+    if dropna:
+        features = features.dropna(axis=1)
+    return features, groups, annotations
 
 
 def _check_components(components: int) -> None:
@@ -52,7 +68,7 @@ def _check_components(components: int) -> None:
 def run_pca(
     data: pd.DataFrame,
     drop_cols: list[str] | None = None,
-    group: str = "group",
+    group: str | pd.Series | None = "group",
     annotation_cols: list[str] | None = None,
     components: int = 2,
     dropna: bool = True,
@@ -68,7 +84,7 @@ def run_pca(
                  (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is [] if None.
-    :param str group: column label containing group identifiers.
+    :param group: group column or Series indexed by samples. Use None for unlabelled samples.
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
                                  Default is [] if None. Can be columns or index
                                  level names; missing ones are ignored with a warning.
@@ -84,60 +100,48 @@ def run_pca(
                          components=2, dropna=True)
     """
 
-    if annotation_cols is None:
-        annotation_cols = []
-    if drop_cols is None:
-        drop_cols = []
     _check_components(components)
     np.random.seed(112736)
-    var_exp = []
-    args = {}
     if data.empty:
         raise ValueError("Dataframe is empty.")
 
-    df = data.copy()
-    annotations, non_feature_cols = _get_annotations(data, annotation_cols, group)
-    drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
-    drop_cols_int = list((set(drop_cols) | non_feature_cols).intersection(df.columns))
-    if len(drop_cols_int) > 0:
-        df = df.drop(drop_cols_int, axis=1)
-
-    y = df[group].tolist()
-    df = df.set_index(group)
-    df = df.select_dtypes(["number"])
-    if dropna:
-        df = df.dropna(axis=1)
+    df, groups, annotations = _prepare_embedding(
+        data, group, drop_cols, annotation_cols, dropna
+    )
     X = df.values
 
-    if X.size > 0 and X.shape[1] > components:
-        pca = PCA(n_components=components)
-        X = pca.fit_transform(X)
-        var_exp = pca.explained_variance_ratio_
-        loadings = pd.DataFrame(pca.components_.transpose())
-        loadings.index = df.columns
-        # ? apply calculation before transposition on columns (for performance)
-        values = {
-            index: np.sqrt(np.power(row, 2).sum()) for index, row in loadings.iterrows()
-        }
-        loadings["value"] = loadings.index.map(values.get)
-        loadings = loadings.sort_values(by="value", ascending=False)
-        args = {
-            "x": "PC1" + f" ({var_exp[0]:.2f})",
-            "y": "PC2" + f" ({var_exp[1]:.2f})",
-            "value": "feature_communality",
-            "group": "group",
-        }
-        if components == 2:
-            pca_cols = ["x", "y"]
-            loadings.columns = ["x", "y", "value"]
-        if components > 2:
-            args.update({"z": "PC3" + f" ({var_exp[2]:.2f})"})
-            pca_cols = ["x", "y", "z"] + [str(i) for i in range(3, components)]
-            loading_cols = [str(i) for i in loadings.columns[3:]]
-            loadings.columns = ["x", "y", "z"] + loading_cols
-        resultDf = pd.DataFrame(X, columns=pca_cols)
-        resultDf.insert(0, "group", y)
-        resultDf = pd.concat([resultDf, annotations], axis=1)
+    if min(X.shape) < components:
+        raise ValueError(f"PCA needs at least {components} samples and features.")
+    pca = PCA(n_components=components)
+    X = pca.fit_transform(X)
+    var_exp = pca.explained_variance_ratio_
+    loadings = pd.DataFrame(pca.components_.transpose())
+    loadings.index = df.columns
+    # ? apply calculation before transposition on columns (for performance)
+    values = {
+        index: np.sqrt(np.power(row, 2).sum()) for index, row in loadings.iterrows()
+    }
+    loadings["value"] = loadings.index.map(values.get)
+    loadings = loadings.sort_values(by="value", ascending=False)
+    args = {
+        "x": "PC1" + f" ({var_exp[0]:.2f})",
+        "y": "PC2" + f" ({var_exp[1]:.2f})",
+        "value": "feature_communality",
+        "group": "group",
+    }
+    if components == 2:
+        pca_cols = ["x", "y"]
+        loadings.columns = ["x", "y", "value"]
+    if components > 2:
+        args.update({"z": "PC3" + f" ({var_exp[2]:.2f})"})
+        pca_cols = ["x", "y", "z"] + [str(i) for i in range(3, components)]
+        loading_cols = [str(i) for i in loadings.columns[3:]]
+        loadings.columns = ["x", "y", "z"] + loading_cols
+    resultDf = pd.DataFrame(X, columns=pca_cols)
+    resultDf.insert(0, "group", groups.to_numpy())
+    resultDf = pd.concat(
+        [resultDf, annotations.drop(columns="group", errors="ignore")], axis=1
+    )
 
     return (resultDf, loadings, var_exp), args
 
@@ -145,7 +149,7 @@ def run_pca(
 def run_tsne(
     data: pd.DataFrame,
     drop_cols: list[str] | None = None,
-    group: str = "group",
+    group: str | pd.Series | None = "group",
     annotation_cols: list[str] | None = None,
     components: int = 2,
     perplexity: int = 40,
@@ -165,7 +169,7 @@ def run_tsne(
                  (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is [] if None.
-    :param str group: column label containing group identifiers.
+    :param group: group column or Series indexed by samples. Use None for unlabelled samples.
     :param int components: dimension of the embedded space.
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
                                  Default is [] if None. Can be columns or index
@@ -201,25 +205,13 @@ def run_tsne(
                         )
     """
 
-    if annotation_cols is None:
-        annotation_cols = []
-    if drop_cols is None:
-        drop_cols = []
     _check_components(components)
     result = {}
     args = {}
-    df = data.copy()
-    annotations, non_feature_cols = _get_annotations(data, annotation_cols, group)
-    drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
-    df = df.drop(
-        list((set(drop_cols) | non_feature_cols).intersection(df.columns)), axis=1
+    df, groups, annotations = _prepare_embedding(
+        data, group, drop_cols, annotation_cols, dropna
     )
-    df = df.set_index(group)
-    if dropna:
-        df = df.dropna(axis=1)
-    df = df.select_dtypes(["number"])
     X = df.values
-    y = df.index
     if X.size > 0:
         tsne = TSNE(
             n_components=components,
@@ -237,8 +229,10 @@ def run_tsne(
             args.update({"z": "t-SNE3"})
             embedding_cols = ["x", "y", "z"] + [str(i) for i in range(3, components)]
         resultDf = pd.DataFrame(X, columns=embedding_cols)
-        resultDf.insert(0, "group", y)
-        resultDf = pd.concat([resultDf, annotations], axis=1)
+        resultDf.insert(0, "group", groups.to_numpy())
+        resultDf = pd.concat(
+            [resultDf, annotations.drop(columns="group", errors="ignore")], axis=1
+        )
         result["tsne"] = resultDf
     return result, args
 
@@ -246,7 +240,7 @@ def run_tsne(
 def run_umap(
     data: pd.DataFrame,
     drop_cols: list[str] | None = None,
-    group: str = "group",
+    group: str | pd.Series | None = "group",
     annotation_cols: list[str] | None = None,
     n_neighbors: int = 10,
     min_dist: float = 0.3,
@@ -263,7 +257,7 @@ def run_umap(
                  (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is [] if None.
-    :param str group: column label containing group identifiers.
+    :param group: group column or Series indexed by samples. Use None for unlabelled samples.
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
                                  Default is [] if None. Can be columns or index
                                  level names; missing ones are ignored with a warning.
@@ -289,26 +283,14 @@ def run_umap(
                           dropna=True
                         )
     """
-    if annotation_cols is None:
-        annotation_cols = []
-    if drop_cols is None:
-        drop_cols = []
     _check_components(components)
     np.random.seed(1145536)
     result = {}
     args = {}
-    df = data.copy()
-    annotations, non_feature_cols = _get_annotations(data, annotation_cols, group)
-    drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
-    df = df.drop(
-        list((set(drop_cols) | non_feature_cols).intersection(df.columns)), axis=1
+    df, groups, annotations = _prepare_embedding(
+        data, group, drop_cols, annotation_cols, dropna
     )
-    df = df.set_index(group)
-    if dropna:
-        df = df.dropna(axis=1)
-    df = df.select_dtypes(["number"])
     X = df.values
-    y = df.index
 
     if not X.size:
         return result, args
@@ -327,8 +309,10 @@ def run_umap(
         args.update({"z": "UMAP3"})
         embedding_cols = ["x", "y", "z"] + [str(i) for i in range(3, components)]
     resultDf = pd.DataFrame(X, columns=embedding_cols)
-    resultDf.insert(0, "group", y)
-    resultDf = pd.concat([resultDf, annotations], axis=1)
+    resultDf.insert(0, "group", groups.to_numpy())
+    resultDf = pd.concat(
+        [resultDf, annotations.drop(columns="group", errors="ignore")], axis=1
+    )
     result["umap"] = resultDf
 
     return result, args

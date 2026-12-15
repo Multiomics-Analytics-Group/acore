@@ -7,18 +7,19 @@ from pandera.typing.pandas import DataFrame
 from acore.exploratory_analysis.variation import calculate_coefficient_variation
 from acore.filter_metabolomics import filter_blanks
 from acore.types.exploratory_analysis import FeatureQCSchema, SampleQCSchema
+from acore.utils import columns_to_drop, metadata_column, resolve_metadata
 
 
 def _split_group(
-    data: pd.DataFrame, group: str | pd.Series
+    data: pd.DataFrame, group: str | pd.Series, drop_cols: list[str] | None
 ) -> tuple[pd.DataFrame, pd.Series]:
-    """Return ``data`` without the group column and the group per sample."""
-    if isinstance(group, str):
-        groups = data[group]
-        data = data.drop(columns=group)
-    else:
-        groups = group.reindex(data.index)
-    return data, groups.rename("group")
+    """Return the features and group per sample after excluding metadata columns."""
+    groups = resolve_metadata(data, group, "group")
+    columns = columns_to_drop(data, drop_cols, "drop_cols")
+    group_column = metadata_column(data, groups)
+    if group_column is not None:
+        columns.append(group_column)
+    return data.drop(columns=columns), groups.rename("group")
 
 
 def sample_qc(
@@ -26,6 +27,8 @@ def sample_qc(
     group: str | pd.Series = "group",
     method: str = "pearson",
     min_shared: float = 0.8,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> DataFrame[SampleQCSchema]:
     """Summarize missingness and within-group profile similarity per sample.
 
@@ -36,6 +39,7 @@ def sample_qc(
 
     :param data: wide DataFrame with samples as rows and features as columns. May contain
         the group column named by ``group``.
+    :param drop_cols: metadata columns to exclude from the calculations.
     :param group: column label in ``data`` holding the group of each sample, or a Series
         with the group per sample, indexed like ``data``.
     :param method: correlation method passed to :meth:`pandas.DataFrame.corr`.
@@ -50,7 +54,7 @@ def sample_qc(
 
         qc_table = sample_qc(np.log2(intensities), group=groups)
     """
-    data, groups = _split_group(data, group)
+    data, groups = _split_group(data, group, drop_cols)
 
     min_periods = int(np.ceil(min_shared * data.shape[1]))
     corr = data.T.corr(method=method, min_periods=min_periods)
@@ -76,6 +80,8 @@ def feature_qc(
     blank: str | None = "Blank",
     missing_max: float = 0.2,
     blank_threshold: float = 0.5,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> DataFrame[FeatureQCSchema]:
     """Summarize missingness, QC repeatability and blank signal per feature.
 
@@ -99,6 +105,7 @@ def feature_qc(
 
     :param data: wide DataFrame with samples as rows and features as columns. May contain
         the group column named by ``group``.
+    :param drop_cols: metadata columns to exclude from the calculations.
     :param group: column label in ``data`` holding the group of each sample, or a Series
         with the group per sample, indexed like ``data``.
     :param qc: group label of the pooled QC samples. If None or absent, the QC columns
@@ -116,7 +123,7 @@ def feature_qc(
 
         feature_table = feature_qc(intensities, group=groups, qc="QC", blank="Blank")
     """
-    data, groups = _split_group(data, group)
+    data, groups = _split_group(data, group, drop_cols)
     is_qc = groups.eq(qc) if qc is not None else pd.Series(False, index=data.index)
     is_blank = (
         groups.eq(blank) if blank is not None else pd.Series(False, index=data.index)

@@ -9,22 +9,34 @@ from acore import utils
 
 def power_analysis(
     data: pd.DataFrame,
-    group: str = "group",
+    group: str | pd.Series = "group",
     groups: list | None = None,
     alpha: float = 0.05,
     power: float = 0.8,
-    dep_var: str = "nobs",
-    figure: bool = False,
+    # dep_var: str = "nobs",
+    # figure: bool = False,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> tuple[float, pd.DataFrame]:
+    """Estimate ANOVA power using a group column or sample-indexed Series.
+
+    :param drop_cols: metadata columns to exclude from effect size calculations.
+    """
+    labels = utils.resolve_metadata(data, group, "group")
+    columns = utils.columns_to_drop(data, drop_cols, "drop_cols")
+    group_column = utils.metadata_column(data, labels)
+    if group_column is not None:
+        columns.append(group_column)
+    features = data.drop(columns=columns)
     quantiles = ["25% qtl es", "mean es", "50% qtl es", "75% qtl es"]
     if groups is None:
-        groups = data[group].unique().tolist()
+        groups = labels.unique().tolist()
     k_groups = len(groups)
     effect_sizes = set()
-    for col in data.drop([group], axis=1).columns:
+    for col in features.columns:
         for g1, g2 in itertools.combinations(groups, 2):
-            sample1 = data.loc[data[group] == g1, col].values
-            sample2 = data.loc[data[group] == g2, col].values
+            sample1 = features.loc[labels == g1, col].values
+            sample2 = features.loc[labels == g2, col].values
             eff_size = np.abs(utils.cohens_d(sample1, sample2, ddof=1))
             effect_sizes.add(eff_size)
 

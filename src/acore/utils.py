@@ -101,6 +101,60 @@ def columns_to_drop(
     return [column for column in columns if column in data.columns]
 
 
+def resolve_metadata(data: pd.DataFrame, column, parameter: str) -> pd.Series:
+    """Resolve a column label or align an external Series to the sample index."""
+    if not isinstance(column, pd.Series):
+        check_columns_in_data(data, **{parameter: column})
+        return data[column]
+    if column.index.equals(data.index):
+        return column
+    if (
+        column.index.nlevels != data.index.nlevels
+        or not column.index.is_unique
+        or not data.index.isin(column.index).all()
+    ):
+        raise ValueError(f"{parameter} must be a Series indexed by the rows of data.")
+    return column.reindex(data.index)
+
+
+def metadata_column(data: pd.DataFrame, values: pd.Series) -> str | None:
+    """Return the input column supplying the aligned metadata, if present."""
+    name = values.name
+    if isinstance(name, str) and name in data.columns and data[name].equals(values):
+        return name
+    return None
+
+
+def bind_metadata(data: pd.DataFrame, **columns) -> tuple[pd.DataFrame, dict]:
+    """Make external Series available as columns for routines that need labels.
+
+    parameters are provided e.g. as group="group" or group=group_series, and the returned
+    columns dict has the column labels that can be used in the data. If a Series is
+    already present in the data, its name is used; otherwise a new column is created with
+    a unique name.
+    """
+    named_columns = {column for column in columns.values() if isinstance(column, str)}
+    for parameter, column in columns.items():
+        if isinstance(column, pd.Series):
+            values = resolve_metadata(data, column, parameter)
+            existing = metadata_column(data, values)
+            if existing is not None:
+                columns[parameter] = existing
+                continue
+            name = column.name
+            if not isinstance(name, str) or not name.isidentifier():
+                name = parameter
+            while (
+                name in data.columns
+                or name in data.index.names
+                or name in named_columns
+            ):
+                name = f"_{name}"
+            data = data.assign(**{name: values})
+            columns[parameter] = name
+    return data, columns
+
+
 # TODO move to dsp_pandas
 def check_is_paired(df: pd.DataFrame, subject: str | None, group: str) -> bool:
     """

@@ -22,10 +22,13 @@ class CorrelationCoefficient(NamedTuple):
         )
 
 
-def corr_lower_triangle(df: pd.DataFrame, **kwargs: Any) -> pd.DataFrame:
+def corr_lower_triangle(
+    df: pd.DataFrame, *, drop_cols: list[str] | None = None, **kwargs: Any
+) -> pd.DataFrame:
     """Compute the correlation matrix, returning only unique values (lower triangle).
     Passes kwargs to [pandas.DataFrame.corr](pandas.DataFrame.corr) method.
     """
+    df = df.drop(columns=utils.columns_to_drop(df, drop_cols, "drop_cols"))
     corr_df = df.corr(**kwargs)
     lower_triangle = pd.DataFrame(np.tril(np.ones(corr_df.shape), -1)).astype(bool)
     lower_triangle.index, lower_triangle.columns = corr_df.index, corr_df.columns
@@ -60,12 +63,14 @@ def calculate_correlations(
 def run_correlation(
     df: pd.DataFrame,
     alpha: float = 0.05,
-    subject: str | None = None,
-    group: str = "group",
+    subject: str | pd.Series | None = None,
+    group: str | pd.Series = "group",
     method: str = "pearson",
     correction: str = "fdr_bh",
     numeric_only: bool = True,
     dropna: bool = True,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     This function calculates pairwise correlations for columns in dataframe,
@@ -73,11 +78,12 @@ def run_correlation(
     and the ajusted p-values.
 
     :param df: pandas dataframe with samples as rows and features as columns.
-    :param str subject: name of column containing subject identifiers.
-    :param str group: name of column containing group identifiers.
+    :param subject: subject column or Series indexed by samples.
+    :param group: group column or Series indexed by samples, used to determine pairing.
     :param str method: method to use for correlation calculation ('pearson', 'spearman').
     :param float alpha: error rate. Values velow alpha are considered significant.
     :param str correction: type of correction see apply_pvalue_correction for methods
+    :param drop_cols: metadata columns to exclude from correlation.
     :param bool numeric_only: if True, only numeric columns are considered
                 for correlation calculation.
     :param bool dropna: if True, columns with NaN values are dropped before
@@ -90,17 +96,23 @@ def run_correlation(
         result = run_correlation(df, alpha=0.05, subject='subject', group='group',
                     method='pearson', correction='fdr_bh')
     """
-    correlation = pd.DataFrame()
-    # The Repeated measurements correlation calculation is too time consuming so it
-    # only runs if the number of features is less than 200
+    excluded = utils.columns_to_drop(df, drop_cols, "drop_cols")
+    df, metadata = utils.bind_metadata(df, subject=subject, group=group)
+    subject, group = metadata["subject"], metadata["group"]
+    if group in df.columns:
+        excluded.append(group)
     if subject is not None:
         utils.check_columns_in_data(df, subject=subject, group=group)
-    if subject is not None and utils.check_is_paired(df, subject, group):
-        if len(df[subject].unique()) > 2 and len(df.columns) < 200:
-            correlation = run_rm_correlation(
-                df, alpha=alpha, subject=subject, correction=correction
-            )
-        return correlation
+        if utils.check_is_paired(df, subject, group):
+            features = df.drop(columns=[col for col in excluded if col != subject])
+            # Repeated measures correlation is expensive on large tables.
+            if df[subject].nunique(dropna=False) > 2 and len(features.columns) < 200:
+                return run_rm_correlation(
+                    features, alpha=alpha, subject=subject, correction=correction
+                )
+            return pd.DataFrame()
+        excluded.append(subject)
+    df = df.drop(columns=excluded)
     if dropna:
         df = df.dropna(axis=1, how="any")
     if numeric_only:
@@ -128,20 +140,23 @@ def run_correlation(
 def run_multi_correlation(
     df_dict: dict[str, pd.DataFrame],
     alpha: float = 0.05,
-    subject: str = "subject",
-    on: list[str] | None = None,
-    group: str = "group",
+    subject: str | pd.Series | None = "subject",
+    on: str | list[str] | None = None,
+    group: str | pd.Series = "group",
     method: str = "pearson",
     correction: str = "fdr_bh",
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame | None:
     """
     This function merges all input dataframes and calculates pairwise correlations for all columns.
 
     :param dict df_dict: dictionary of pandas dataframes with samples as rows and features as columns.
-    :param str subject: name of the column containing subject identifiers.
-    :param str group: name of the column containing group identifiers.
-    :param list on: column names to join dataframes on (must be found in all dataframes),
-                    defaults to ['subject', 'biological_sample'] for `None`.
+    :param subject: subject column or Series indexed by the join keys in ``on``.
+    :param group: group column or Series indexed by the join keys in ``on``.
+    :param drop_cols: columns of the merged table to exclude from correlation.
+    :param on: column name or list of columns to join dataframes on and exclude from
+        the feature matrix. Defaults to ['subject', 'biological_sample'] for `None`.
     :param str method: method to use for correlation calculation ('pearson', 'spearman').
     :param float alpha: error rate. Values velow alpha are considered significant.
     :param str correction: type of correction see apply_pvalue_correction for methods
@@ -165,6 +180,12 @@ def run_multi_correlation(
             if isinstance(dtype_df, pd.DataFrame):
                 multidf = pd.merge(multidf, dtype_df, how="inner", on=on)
     if not multidf.empty:
+        excluded = utils.columns_to_drop(multidf, drop_cols, "drop_cols")
+        join_cols = [on] if isinstance(on, str) else on
+        excluded.extend(col for col in join_cols if col in multidf.columns)
+        if isinstance(group, pd.Series) or isinstance(subject, pd.Series):
+            index = multidf.set_index(on).index
+            multidf = multidf.set_axis(index.set_names([None] * index.nlevels))
         correlation = run_correlation(
             multidf,
             alpha=alpha,
@@ -172,6 +193,7 @@ def run_multi_correlation(
             group=group,
             method=method,
             correction=correction,
+            drop_cols=excluded,
         )
 
     return correlation
@@ -217,8 +239,10 @@ def calculate_rm_correlation(
 def run_rm_correlation(
     df: pd.DataFrame,
     alpha: float = 0.05,
-    subject: str = "subject",
+    subject: str | pd.Series = "subject",
     correction: str = "fdr_bh",
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     Computes pairwise repeated measurements correlations for all columns in dataframe,
@@ -226,7 +250,8 @@ def run_rm_correlation(
     p-values, degrees of freedom and ajusted p-values.
 
     :param df: pandas dataframe with samples as rows and features as columns.
-    :param str subject: name of column containing subject identifiers.
+    :param subject: subject column or Series indexed by samples.
+    :param drop_cols: metadata columns to exclude from correlation.
     :param float alpha: error rate. Values velow alpha are considered significant.
     :param str correction: type of correction type see apply_pvalue_correction for methods
     :return: Pandas dataframe with columns: 'node1', 'node2',
@@ -239,7 +264,12 @@ def run_rm_correlation(
     rows = []
     if df.empty:
         raise ValueError("Input dataframe is empty.")
-    df = df.set_index(subject)._get_numeric_data().dropna(axis=1)
+    excluded = utils.columns_to_drop(df, drop_cols, "drop_cols")
+    df, metadata = utils.bind_metadata(df, subject=subject)
+    subject = metadata["subject"]
+    utils.check_columns_in_data(df, subject=subject)
+    df = df.set_index(subject).drop(columns=[col for col in excluded if col != subject])
+    df = df._get_numeric_data().dropna(axis=1)
     df.columns = df.columns.astype(str)
     combinations = itertools.combinations(df.columns, 2)
     df = df.reset_index()
@@ -334,7 +364,7 @@ def calculate_pvalue_correlation(r: np.ndarray, n_obs: int) -> np.ndarray:
 
 
 def run_efficient_correlation(
-    data: pd.DataFrame, method: str = "pearson"
+    data: pd.DataFrame, method: str = "pearson", *, drop_cols: list[str] | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Calculates pairwise correlations and returns lower triangle of the matrix with
@@ -343,6 +373,7 @@ def run_efficient_correlation(
 
     :param data: pandas dataframe with samples as index and features as columns (numeric data only).
     :param str method: method to use for correlation calculation ('pearson', 'spearman').
+    :param drop_cols: metadata columns to exclude from correlation.
     :return: Two numpy arrays: correlation and p-values.
 
     Example::
@@ -350,14 +381,21 @@ def run_efficient_correlation(
         result = run_efficient_correlation(data, method='pearson')
     """
     matrix = data
+    if drop_cols is not None:
+        matrix = data.drop(columns=utils.columns_to_drop(data, drop_cols, "drop_cols"))
+    if matrix.shape[1] < 2:
+        raise ValueError("At least two feature columns are required for correlation.")
     if method == "pearson":
         r = np.corrcoef(matrix, rowvar=False)
         p = None
     elif method == "spearman":
         r, p = stats.spearmanr(matrix, axis=0)
+        if matrix.shape[1] == 2:
+            r = np.array([[1.0, r], [r, 1.0]])
+            p = np.array([[1.0, p], [p, 1.0]])
 
     if p is None:
-        p = calculate_pvalue_correlation(r, n_obs=data.shape[0])
+        p = calculate_pvalue_correlation(r, n_obs=matrix.shape[0])
 
     diagonal = np.triu_indices(r.shape[0], 1)
     r[diagonal] = np.nan

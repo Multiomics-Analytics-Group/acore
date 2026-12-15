@@ -14,6 +14,8 @@ import pandas as pd
 import sklearn.impute
 from sklearn.impute import KNNImputer
 
+from acore.utils import bind_metadata, columns_to_drop
+
 from . import common
 
 logger = logging.getLogger(__name__)
@@ -22,7 +24,7 @@ logger = logging.getLogger(__name__)
 def median_impute(
     X: pd.DataFrame,
     drop_cols: Iterable[str] | None = None,
-    group: str | None = None,
+    group: str | pd.Series | None = None,
     keep_empty_features: bool = True,
 ) -> pd.DataFrame:
     """Replace missing values with the median of each column.
@@ -31,7 +33,7 @@ def median_impute(
     :param list drop_cols: column labels to be dropped before imputation, e.g.
                            non-numeric metadata columns. All remaining columns
                            must be numeric.
-    :param str group: column label containing group identifiers. If set, the median
+    :param group: group column or Series indexed by samples. If set, the median
                       is computed within each group. Columns that are entirely missing
                       within a group are left as NaN for that group. Rows with a
                       missing group identifier are not imputed. The group column is
@@ -45,6 +47,9 @@ def median_impute(
     :raises ValueError: if columns remaining after dropping `drop_cols` are
                         non-numeric, or `group` is not a column (or is in `drop_cols`).
     """
+    drop_cols = columns_to_drop(X, drop_cols, "drop_cols")
+    X, metadata = bind_metadata(X, group=group)
+    group = metadata["group"]
     df = X.drop(columns=drop_cols) if drop_cols else X
     if group is not None:
         if group not in df.columns:
@@ -83,7 +88,7 @@ def median_impute(
 def imputation_KNN(
     data: pd.DataFrame,
     drop_cols: Iterable[str] | None = None,
-    group: str | None = None,
+    group: str | pd.Series | None = None,
     cutoff: float = 0.6,
     alone: bool = True,
     n_neighbors: int = 3,
@@ -96,7 +101,7 @@ def imputation_KNN(
 
     :param data: pandas dataframe with samples as rows and protein identifiers as
                  columns (with additional columns 'group', 'sample' and 'subject').
-    :param str group: column label containing group identifiers, restricted to be one
+    :param group: group column or Series indexed by samples, restricted to be one
                       single column for now. If present, it is returned as the first
                       column.
     :param list drop_cols: column labels to be dropped. Final dataframe should only
@@ -114,10 +119,9 @@ def imputation_KNN(
                     group='group', cutoff=0.6, alone=True
         )
     """
-    df = data.copy()
-
-    if drop_cols is None:
-        drop_cols = []
+    drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
+    df, metadata = bind_metadata(data, group=group)
+    group = metadata["group"]
 
     # Prefer explicit numeric selection over deprecated/private pandas helpers
     df_numeric = df.select_dtypes(include="number").copy()
@@ -128,7 +132,7 @@ def imputation_KNN(
         c for c in df.columns if c not in df_numeric.columns and c != group
     ]
     logger.debug(f"Non-numeric columns ignored for imputation: {passthrough_cols}")
-    value_cols = [c for c in df_numeric.columns if c not in drop_cols]
+    value_cols = [c for c in df_numeric.columns if c not in drop_cols and c != group]
 
     if group is not None and group in df.columns:
         df_numeric[group] = df[group]
@@ -177,7 +181,7 @@ def imputation_mixed_norm_KNN(
     drop_cols: Iterable[str] | None = None,
     shift: float = 1.8,
     nstd: float = 0.3,
-    group: str = "group",
+    group: str | pd.Series = "group",
     cutoff: float = 0.6,
     random_state: int = 112736,
     n_neighbors: int = 3,
@@ -192,7 +196,7 @@ def imputation_mixed_norm_KNN(
 
     :param data: pandas dataframe with samples as rows and protein identifiers as
                  columns (with additional columns 'group', 'sample' and 'subject').
-    :param str group: column label containing group identifiers. If present, it is
+    :param group: group column or Series indexed by samples. If present, it is
                       returned as the first column.
     :param list drop_cols: list of column labels to be set as dataframe index.
     :param float shift: specifies the amount by which the distribution used for the
@@ -213,8 +217,9 @@ def imputation_mixed_norm_KNN(
                     shift = 1.8, nstd = 0.3, group='group', cutoff=0.6
         )
     """
-    if isinstance(drop_cols, tuple):
-        drop_cols = list(drop_cols)
+    drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
+    data, metadata = bind_metadata(data, group=group)
+    group = metadata["group"]
 
     knn_df = imputation_KNN(
         data,
@@ -226,7 +231,7 @@ def imputation_mixed_norm_KNN(
     )
     df = imputation_normal_distribution(
         knn_df,
-        drop_cols=drop_cols,
+        drop_cols=[col for col in drop_cols if col in knn_df.columns],
         group=group if group in knn_df.columns else None,
         shift=shift,
         nstd=nstd,
@@ -239,7 +244,7 @@ def imputation_mixed_norm_KNN(
 def imputation_normal_distribution(
     data: pd.DataFrame,
     drop_cols: Iterable[str] | None = None,
-    group: str | None = None,
+    group: str | pd.Series | None = None,
     shift: float = 1.8,
     nstd: float = 0.3,
     random_state: int = 112736,
@@ -261,7 +266,7 @@ replacemissingfromgaussian.html
     :param data: pandas dataframe with samples as rows and protein identifiers as
                  columns (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: list of column labels to be dropped from the imputation.
-    :param str group: column label containing group identifiers. It is not used for
+    :param group: group column or Series indexed by samples. It is not used for
                       the imputation, but excluded from it and returned as the first
                       column.
     :param float shift: specifies the amount by which the distribution used for the
@@ -281,8 +286,9 @@ replacemissingfromgaussian.html
                     shift = 1.8, nstd = 0.3
         )
     """
-    if isinstance(drop_cols, tuple):
-        drop_cols = list(drop_cols)
+    drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
+    data, metadata = bind_metadata(data, group=group)
+    group = metadata["group"]
 
     rng = np.random.default_rng(random_state)
 
@@ -293,7 +299,7 @@ replacemissingfromgaussian.html
             raise ValueError(f"`group` column {group!r} not found in columns.")
         labels = df[group]
         df = df.drop(columns=group)
-    if drop_cols is not None and drop_cols:
+    if drop_cols:
         df = df.drop(columns=[c for c in drop_cols if c != group])
 
     # ToDo:  Transposing is expensive
@@ -335,7 +341,7 @@ replacemissingfromgaussian.html
 def imputation_zeros(
     data: pd.DataFrame,
     drop_cols: Iterable[str] | None = None,
-    group: str | None = None,
+    group: str | pd.Series | None = None,
     on_cols: Iterable[str] | None = None,
     on_rows: Iterable[str] | None = None,
 ) -> pd.DataFrame:
@@ -346,7 +352,7 @@ def imputation_zeros(
     :param list drop_cols: columns to permanently drop before imputation. If a column
                            appears in both "on_cols" and "drop_cols" it will be dropped
                            and a warning is emitted.
-    :param str group: column label containing group identifiers. It is not imputed,
+    :param group: group column or Series indexed by samples. It is not imputed,
                       is kept even if listed in "drop_cols", and is returned as the
                       first column.
     :param list on_cols: columns to fill with zeros. If `None`, all numeric columns are filled.
@@ -361,6 +367,8 @@ def imputation_zeros(
         result = imputation_zeros(data, on_cols=['featureA', 'featureB'])
         result = imputation_zeros(data, on_rows=['QC1', 'QC2', 'blank1'])
     """
+    data, metadata = bind_metadata(data, group=group)
+    group = metadata["group"]
     if group is not None and drop_cols:
         drop_cols = [c for c in drop_cols if c != group]
     df, cols, rows = common.select_imputation_targets(
@@ -380,7 +388,7 @@ def imputation_zeros(
 def imputation_half_minimum(
     data: pd.DataFrame,
     drop_cols: Iterable[str] | None = None,
-    group: str | None = None,
+    group: str | pd.Series | None = None,
     on_cols: Iterable[str] | None = None,
     on_rows: Iterable[str] | None = None,
 ) -> pd.DataFrame:
@@ -391,7 +399,7 @@ def imputation_half_minimum(
     :param list drop_cols: columns to permanently drop before imputation. If a column
                            appears in both ``on_cols`` and ``drop_cols`` it will be dropped
                            and a warning is emitted.
-    :param str group: column label containing group identifiers. If set, the minimum is
+    :param group: group column or Series indexed by samples. If set, the minimum is
                       computed within each group (and within ``on_rows``, if given).
                       Columns without observed values in a group are left as NaN for
                       that group. Rows with a missing group identifier are not imputed.
@@ -411,6 +419,8 @@ def imputation_half_minimum(
         result = imputation_half_minimum(data, on_rows=['blank1', 'blank2'])
         result = imputation_half_minimum(data, group='group')
     """
+    data, metadata = bind_metadata(data, group=group)
+    group = metadata["group"]
     df, cols, rows = common.select_imputation_targets(
         data, on_cols, on_rows, drop_cols, group=group
     )

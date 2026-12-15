@@ -86,14 +86,6 @@ omics_and_meta = (
 omics_and_meta
 
 # %% [markdown]
-# Drop unnecessary columns, if there are any specified in `drop_cols`.
-
-# %% tags=["hide-input"]
-if drop_cols:
-    omics_and_meta.drop(columns=drop_cols, inplace=True)
-omics_and_meta
-
-# %% [markdown]
 # Check data types of the columns. Metadata can be numeric, but also strings.
 
 # %% tags=["hide-input"]
@@ -125,7 +117,7 @@ anova = (
     ad.run_anova(
         omics_and_meta,  # .reset_index(),
         subject=None,
-        drop_cols=[],
+        drop_cols=drop_cols,
         group=group,
     ).set_index(["identifier", "group1", "group2"])
     # .sort_values(by="padj")

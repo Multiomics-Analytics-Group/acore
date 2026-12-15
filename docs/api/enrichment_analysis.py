@@ -86,10 +86,9 @@ annotations
 # %%
 group = "Status"
 diff_reg = acore.differential_regulation.run_anova(
-    df_omics.join(df_meta[[group]]),
-    drop_cols=[],
+    df_omics,
     subject=None,
-    group=group,
+    group=df_meta[group],
 )
 diff_reg["rejected"] = diff_reg["rejected"].astype(bool)
 diff_reg.head()

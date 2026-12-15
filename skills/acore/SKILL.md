@@ -30,12 +30,11 @@ from acore.multiple_testing import apply_pvalue_correction
 
 ## DataFrame conventions (read before writing any call)
 
-- **Shape**: wide numeric matrix (rows = samples, columns = features), plus metadata columns.
-  Most `run_*` functions expect metadata columns named `sample`, `subject`, and `group`.
-- **`drop_cols`**: non-numeric/metadata columns to exclude. Defaults to `None` (drop nothing) —
-  **always pass it explicitly**, or metadata columns are treated as features. The `group` column
-  is named separately and does not go in `drop_cols`.
-- **`group`**: the column holding the condition/class label used for comparisons.
+- Use a wide DataFrame with samples as rows and features as columns.
+- Pass `group="condition"` to read a metadata column from the input table, or
+  `group=metadata["condition"]` when the labels are stored separately. Use the same
+  sample identifiers in both indices.
+- Pass other metadata columns in `drop_cols` to exclude them from the analysis.
 - **`correction`**: multiple-testing method; default `"fdr_bh"`. Keep it unless there is a reason.
 - **`is_logged`**: whether values are already log-transformed. Differential functions assume
   `True`; setting it wrong silently corrupts log2FC.
@@ -49,7 +48,7 @@ Load → normalize → impute → test → correct → enrich. Snippets are in
 
 | Step | acore code | Snippet |
 |---|---|---|
-| Normalize | `normalization.normalize_data(features, method="median")` (feature columns only) | §1 |
+| Normalize | `normalization.normalize_data(df, method="median", drop_cols=meta_cols)` | §1 |
 | Impute (KNN) | `imputation_analysis.imputation_KNN(df, ...)` | §2 |
 | ANOVA | `differential_regulation.run_anova(df, group="group")` | §3 |
 | t-test | `differential_regulation.run_ttest(df, c1, c2)` | §4 |

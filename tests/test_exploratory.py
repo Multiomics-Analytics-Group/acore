@@ -266,3 +266,27 @@ class TestFeatureQC(unittest.TestCase):
         )
         self.assertTrue(result["qc_cv_pct"].isna().all())
         self.assertFalse(result["blank_flag"].any())
+
+
+def test_get_coefficient_variation_without_group():
+    data = pd.DataFrame(
+        {"protein_a": [1.0, 2.0, 3.0, 4.0], "protein_b": [4.0, 5.0, 6.0, 7.0]},
+        index=pd.Index(["s1", "s2", "s3", "s4"], name="sample"),
+    )
+    result = ea.variation.get_coefficient_variation(data)
+    assert list(result.columns) == ["name", "mean_log2", "mean", "coef_of_var"]
+    assert result["name"].tolist() == ["protein_a", "protein_b"]
+    expected = ea.variation.calculate_coefficient_variation(data)
+    np.testing.assert_allclose(result["coef_of_var"], expected.values)
+
+    grouped = ea.variation.get_coefficient_variation(
+        data, group=pd.Series(["a", "a", "b", "b"], index=data.index, name="group")
+    )
+    assert list(grouped.columns) == [
+        "name",
+        "mean_log2",
+        "mean",
+        "coef_of_var",
+        "group",
+    ]
+    assert len(grouped) == 4
