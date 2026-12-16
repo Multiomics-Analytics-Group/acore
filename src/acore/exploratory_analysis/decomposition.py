@@ -193,18 +193,17 @@ def run_tsne(
 
     :param data: pandas dataframe with samples as rows and protein identifiers as columns
                  (with additional columns 'group', 'sample' and 'subject').
-    :param list drop_cols: column labels to be dropped from the dataframe.
-                           Default is [] if None.
-                           Names that are not columns are ignored with a warning, and
-                           text columns are never used as features, so list only
-                           numeric columns that are not measurements, such as 'age'.
+    :param list drop_cols: column labels to be dropped from the dataframe. Names that are
+                           not columns are ignored with a warning, and text columns are
+                           never used as features, so list only numeric columns that are
+                           not measurements, such as 'age'. Default is [] if None.
     :param group: group column or Series indexed by samples. Use None for unlabelled
                   samples. The default is the column 'group'; use the column's own
                   name when it is not 'group', for example 'site'.
     :param int components: dimension of the embedded space.
-    :param list annotation_cols: list of columns to be added in the scatter plot annotation.
-                                 Default is [] if None. Can be columns or index
-                                 level names; missing ones are ignored with a warning.
+    :param list annotation_cols: list of columns to be added in the scatter plot
+                                 annotation. Can be columns or index level names; missing
+                                 ones are ignored with a warning. Default is [] if None.
     :param int perplexity: related to the number of nearest neighbors that is used
                            in other manifold learning algorithms.
                            Consider selecting a value between 5 and 50.
