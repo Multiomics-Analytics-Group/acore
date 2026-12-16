@@ -105,7 +105,8 @@ def imputation_KNN(
                       single column for now. If present, it is returned as the first
                       column.
     :param list drop_cols: column labels to be dropped. Final dataframe should only
-                           have gene/protein/etc identifiers as columns.
+                           have gene/protein/etc identifiers as columns. Any iterable
+                           of labels, such as a list or a generator, is read once.
     :param float cutoff: minimum fraction of valid values required to impute
                          a each column.
     :param bool alone: if True removes all columns with any missing values after initial
@@ -198,7 +199,9 @@ def imputation_mixed_norm_KNN(
                  columns (with additional columns 'group', 'sample' and 'subject').
     :param group: group column or Series indexed by samples. If present, it is
                       returned as the first column.
-    :param list drop_cols: list of column labels to be set as dataframe index.
+    :param list drop_cols: list of column labels to be set as dataframe index. Any
+                           iterable of labels, such as a list or a generator, is read
+                           once.
     :param float shift: specifies the amount by which the distribution used for the
                         random numbers is shifted downwards. This is in units of the
                         standard deviation of the valid data.
@@ -285,6 +288,12 @@ replacemissingfromgaussian.html
                     drop_cols=['group', 'sample', 'subject'],
                     shift = 1.8, nstd = 0.3
         )
+
+        # columns: sample, site, group and the proteins, with no 'subject' column
+        result = imputation_normal_distribution(data,
+                    drop_cols=['sample', 'site'],
+                    group='group'
+        )
     """
     drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
     data, metadata = bind_metadata(data, group=group)
@@ -301,6 +310,16 @@ replacemissingfromgaussian.html
         df = df.drop(columns=group)
     if drop_cols:
         df = df.drop(columns=[c for c in drop_cols if c != group])
+
+    # The distribution is fitted to each sample's values across the features, so a
+    # text column, such as the sample names, cannot take part; it is kept as it is.
+    all_columns = list(df.columns)
+    text_columns = df.select_dtypes(exclude="number")
+    if not text_columns.empty:
+        logger.warning(
+            "Non-numeric columns ignored for imputation: %s", list(text_columns.columns)
+        )
+    df = df.select_dtypes(include="number")
 
     # ToDo:  Transposing is expensive
     # data_imputed = df.T.sort_index()
@@ -333,6 +352,8 @@ replacemissingfromgaussian.html
 
         df.loc[r, missing_mask] = fill_values
 
+    if not text_columns.empty:
+        df = pd.concat([df, text_columns], axis=1)[all_columns]
     if labels is not None:
         df.insert(0, group, labels)
     return df
@@ -351,7 +372,8 @@ def imputation_zeros(
     :param data: DataFrame with samples as rows and features as columns.
     :param list drop_cols: columns to permanently drop before imputation. If a column
                            appears in both "on_cols" and "drop_cols" it will be dropped
-                           and a warning is emitted.
+                           and a warning is emitted. Text columns need not be listed,
+                           only numeric columns are filled.
     :param group: group column or Series indexed by samples. It is not imputed,
                       is kept even if listed in "drop_cols", and is returned as the
                       first column.

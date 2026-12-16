@@ -73,14 +73,27 @@ def run_correlation(
     drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """
+    Correlates every pair of numeric columns and returns an edge list of the results.
+
     This function calculates pairwise correlations for columns in dataframe,
     and returns it in the shape of a edge list with 'weight' as correlation score,
-    and the ajusted p-values.
+    and the ajusted p-values. It takes no ``x`` or ``y``: to read off one pair, pick the
+    row of the result whose 'node1' and 'node2' are the two columns.
 
     :param df: pandas dataframe with samples as rows and features as columns.
-    :param subject: subject column or Series indexed by samples.
-    :param group: group column or Series indexed by samples, used to determine pairing.
-    :param str method: method to use for correlation calculation ('pearson', 'spearman').
+    :param subject: subject column or Series indexed by samples. Keep it ``None``
+        (the default) unless you want a repeated measures correlation, used when every
+        subject appears in more than one row. With ``None``, text columns such as
+        'sample' or 'subject' are skipped by ``numeric_only``; list a numeric
+        non-measurement column in ``drop_cols``. Note: with fewer than 200
+        columns and more than two subjects, the repeated measures route fails with
+        ``KeyError: None of [Index([1.0, 0.0, ...])] are in the [columns]`` (the 1.0
+        and 0.0 are the 'rejected' flags of the result).
+    :param group: group column or Series indexed by samples. It is only used together
+        with ``subject``, to check whether the samples are paired.
+    :param str method: method to use for correlation calculation: 'pearson' or 'spearman'
+        only. Any other name, such as 'kendall', fails with ``cannot access local
+        variable 'p'``.
     :param float alpha: error rate. Values velow alpha are considered significant.
     :param str correction: type of correction see apply_pvalue_correction for methods
     :param drop_cols: metadata columns to exclude from correlation.
@@ -93,8 +106,7 @@ def run_correlation(
 
     Example::
 
-        result = run_correlation(df, alpha=0.05, subject='subject', group='group',
-                    method='pearson', correction='fdr_bh')
+        result = run_correlation(df, alpha=0.05, method='pearson', correction='fdr_bh')
     """
     excluded = utils.columns_to_drop(df, drop_cols, "drop_cols")
     df, metadata = utils.bind_metadata(df, subject=subject, group=group)
@@ -373,7 +385,8 @@ def run_efficient_correlation(
 
     :param data: pandas dataframe with samples as index and features as columns (numeric data only).
     :param str method: method to use for correlation calculation ('pearson', 'spearman').
-    :param drop_cols: metadata columns to exclude from correlation.
+    :param drop_cols: metadata columns to exclude from correlation, such as a column
+                      holding the sample IDs of a table read from a file.
     :return: Two numpy arrays: correlation and p-values.
 
     Example::

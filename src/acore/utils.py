@@ -67,18 +67,27 @@ def check_columns_in_data(data: pd.DataFrame, **parameters: Any) -> None:
 
 
 def columns_to_drop(
-    data: pd.DataFrame, columns: Iterable | None, parameter: str
+    data: pd.DataFrame,
+    columns: Iterable | None,
+    parameter: str,
+    required: dict[str, str | list[str] | None] | None = None,
 ) -> list[Hashable]:
     """
     Return the columns to drop that are in the data, warning about the others.
 
     A column that is already missing leaves the data as the caller wants it, so
-    for an argument that only lists columns to drop it is not an error.
+    for an argument that only lists columns to drop it is not an error. A column
+    the function needs, such as its subject column, is not dropped: listing it
+    as "not a measurement" would only make the call fail later on its absence.
 
     :param data: DataFrame the columns are dropped from.
     :param columns: column labels passed to drop, or None.
     :param parameter: argument name, used in the warning.
-    :return: list of the labels that are columns of ``data``, in the order given.
+    :param required: argument name and the column, or list of columns, the function
+                     uses for it, for the columns that must stay. They are kept and
+                     warned about.
+    :return: list of the labels that are columns of ``data``, in the order given,
+             without the required columns.
 
     Example::
 
@@ -98,7 +107,23 @@ def columns_to_drop(
             UserWarning,
             stacklevel=3,
         )
-    return [column for column in columns if column in data.columns]
+    present_columns = [column for column in columns if column in data.columns]
+
+    required_by_column = {}
+    for argument, needed in (required or {}).items():
+        if needed is None:
+            continue
+        for column in [needed] if isinstance(needed, str) else needed:
+            required_by_column[column] = argument
+    for column in present_columns:
+        if column in required_by_column:
+            warnings.warn(
+                f"{parameter} lists {column!r}, which is the column of "
+                f"'{required_by_column[column]}'; it is kept, as it is needed.",
+                UserWarning,
+                stacklevel=3,
+            )
+    return [column for column in present_columns if column not in required_by_column]
 
 
 def resolve_metadata(data: pd.DataFrame, column, parameter: str) -> pd.Series:
