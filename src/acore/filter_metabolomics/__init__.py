@@ -5,10 +5,9 @@ import logging
 import pandas as pd
 
 from acore.utils import (
+    check_columns_in_data,
     columns_to_drop,
     resolve_metadata,
-    restore_sample_id_column,
-    use_sample_ids_as_index,
 )
 
 logger = logging.getLogger(__name__)
@@ -18,13 +17,35 @@ __all__ = ["filter_blanks", "filter_by_missingness", "filter_cv"]
 
 def _feature_table(
     data: pd.DataFrame, drop_cols: list[str] | None, sample_id_col: str | None
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return the features to filter and the full table, both indexed by sample IDs."""
-    indexed = use_sample_ids_as_index(data, sample_id_col)
+) -> pd.DataFrame:
+    """Return the features to filter, indexed by sample IDs.
+
+    The features are copied once: the sample ID column becomes the index without
+    building a second, indexed copy of the whole table.
+    """
     excluded = columns_to_drop(
         data, drop_cols, "drop_cols", required={"sample_id_col": sample_id_col}
     )
-    return indexed.drop(columns=excluded), indexed
+    if sample_id_col is None:
+        return data.drop(columns=excluded)
+    check_columns_in_data(data, sample_id_col=sample_id_col)
+    features = data.drop(columns=[*excluded, sample_id_col])
+    features.index = pd.Index(data[sample_id_col])
+    return features
+
+
+def _kept_columns(
+    data: pd.DataFrame, sample_id_col: str | None, keep: pd.Series
+) -> pd.DataFrame:
+    """Return ``data`` with the features in ``keep`` that are True, in one copy.
+
+    The sample ID column stays in its place and the rows keep the index of ``data``.
+    Columns that were not filtered, such as those in ``drop_cols``, are left out.
+    """
+    columns = data.columns.isin(keep.index[keep.to_numpy(dtype=bool)])
+    if sample_id_col is not None:
+        columns |= data.columns == sample_id_col
+    return data.loc[:, columns]
 
 
 def filter_by_missingness(
@@ -78,30 +99,37 @@ def filter_by_missingness(
             f"The percentage value must be between 0 and 100. User input: {percent}"
         )
 
-    df, indexed = _feature_table(data, drop_cols, sample_id_col)
+    df = _feature_table(data, drop_cols, sample_id_col)
 
     threshold = percent / 100
 
     if method == "classic":
         if samples is None:
             raise ValueError("sample names must be provided when method='classic'")
-        keep = df.loc[samples].notna().mean() >= threshold
+        # the missing-value mask is an eighth of the size of a float copy of the rows
+        keep = df.notna().loc[samples].mean() >= threshold
     elif method == "modified":
         if groups is None:
             raise ValueError("groups must be provided when method='modified'")
         if isinstance(groups, (str, pd.Series)):
-            labels = resolve_metadata(indexed, groups, "groups")
+            if isinstance(groups, str):
+                # a metadata column, possibly one in drop_cols: take only that column
+                check_columns_in_data(data, groups=groups)
+                labels = data[groups].set_axis(df.index)
+            else:
+                labels = resolve_metadata(df, groups, "groups")
             proportions = df.notna().groupby(labels, observed=True).mean()
             keep = proportions.ge(threshold).any(axis=0)
         else:
             keep = pd.Series(False, index=df.columns)
+            present = df.notna()
             for condition_samples in groups.values():
-                group_data = df.loc[condition_samples]
-                keep |= group_data.notna().mean() >= threshold
+                keep |= present.loc[condition_samples].mean() >= threshold
     else:
         raise ValueError(f"method must be 'classic' or 'modified', got '{method}'")
 
-    return restore_sample_id_column(df.loc[:, keep], data, sample_id_col)
+    del df  # free the feature copy before the result is built
+    return _kept_columns(data, sample_id_col, keep)
 
 
 def filter_cv(
@@ -139,7 +167,7 @@ def filter_cv(
             f"You need more than 1 QC sample to apply this filtering method. Got {len(qcs)}."
         )
 
-    df, _ = _feature_table(data, drop_cols, sample_id_col)
+    df = _feature_table(data, drop_cols, sample_id_col)
     cv_qcs = cv(df.loc[qcs])
 
     undefined = cv_qcs.isna() | cv_qcs.isin([float("inf"), float("-inf")])
@@ -154,7 +182,8 @@ def filter_cv(
     cv_samples = cv(df.loc[samples])
     keep = (cv_samples >= cv_qcs) & ~undefined
 
-    return restore_sample_id_column(df.loc[:, keep], data, sample_id_col)
+    del df  # free the feature copy before the result is built
+    return _kept_columns(data, sample_id_col, keep)
 
 
 def filter_blanks(
@@ -189,7 +218,7 @@ def filter_blanks(
         ``blanks`` and ``samples`` then name values of that column. The column is kept in
         the result, in its place. Default None: the sample IDs are the index.
     """
-    df, _ = _feature_table(data, drop_cols, sample_id_col)
+    df = _feature_table(data, drop_cols, sample_id_col)
 
     mean_blank = df.loc[blanks].mean(axis=0)
     mean_sample = df.loc[samples].mean(axis=0)
@@ -197,7 +226,7 @@ def filter_blanks(
     epsilon = 1e-9
     ratio = (mean_blank + epsilon) / (mean_sample + epsilon)
 
-    features_to_remove = df.columns[ratio > threshold]
+    keep = ~(ratio > threshold)  # a feature with an undefined ratio is kept
 
-    filtered = df.drop(columns=features_to_remove)
-    return restore_sample_id_column(filtered, data, sample_id_col)
+    del df  # free the feature copy before the result is built
+    return _kept_columns(data, sample_id_col, keep)
