@@ -131,12 +131,13 @@ def run_anova(
     :param list drop_cols: column labels to be dropped from the dataframe. Pass ``None``
                            or ``[]`` to drop no columns.
                            List every column that is
-                           not a measurement, except ``group``: a text column such as
-                           'sample', 'subject' or 'arm' left in the table fails with
+                           not a measurement, except ``group`` and the column named in
+                           ``subject``, which the test needs: a text column such as
+                           'sample' or 'arm' left in the table fails with
                            ``ufunc 'divide' not supported``, and a numeric one such as
                            'age' would be tested like a protein. There is one column per
                            protein, so no 'protein' or 'protein_id' column exists to drop.
-                           For example ``drop_cols=['sample', 'subject']``.
+                           For example ``drop_cols=['sample']``.
     :param subject: subject column or Series indexed by samples which is used to
         determine whether the data is paired or unpaired. If ``None``, the data is
         treated as unpaired.
@@ -162,7 +163,7 @@ def run_anova(
 
         result = run_anova(df,
                            alpha=0.05,
-                           drop_cols=["sample",'subject'],
+                           drop_cols=["sample"],
                            subject='subject',
                            group='group',
                            permutations=0
