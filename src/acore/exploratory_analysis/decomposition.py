@@ -59,10 +59,26 @@ def _prepare_embedding(data, group, drop_cols, annotation_cols, dropna):
     return features, groups, annotations
 
 
-def _check_components(components: int) -> None:
-    """Embeddings need at least two components (columns "x" and "y")."""
-    if components < 2:
-        raise ValueError(f"At least two components are required, got {components}.")
+def _check_components(
+    components: int, max_components: int | None = None, reason: str = ""
+) -> None:
+    """Check that 1 <= components <= max_components; ``reason`` explains the bound."""
+    if components < 1:
+        raise ValueError(f"At least one component is required, got {components}.")
+    if max_components is not None and components > max_components:
+        raise ValueError(
+            f"components={components} cannot be kept: {reason}, so at most"
+            f" {max_components} components."
+        )
+
+
+def _embedding_columns(components: int, prefix: str) -> tuple[list[str], dict]:
+    """Columns "x", "y", "z", "3", "4", ... and plotly axis titles for an embedding."""
+    columns = ["x", "y", "z"][:components] + [str(i) for i in range(3, components)]
+    args = {
+        axis: f"{prefix}{i}" for i, axis in enumerate(["x", "y", "z"][:components], 1)
+    }
+    return columns, args
 
 
 def run_pca(
@@ -83,16 +99,35 @@ def run_pca(
     :param data: pandas dataframe with samples as rows and protein identifiers as columns
                  (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: column labels to be dropped from the dataframe.
-                           Default is [] if None.
-    :param group: group column or Series indexed by samples. Use None for unlabelled samples.
+                           Default is [] if None. Drop the identifier columns that are
+                           not measurements, such as 'sample' and 'subject'.
+                           Names that are not columns are ignored with a warning, and
+                           text columns are never used as features, so list only
+                           numeric columns that are not measurements, such as 'age'.
+    :param group: group column or Series indexed by samples. Use None for unlabelled
+                  samples. The default is the column 'group'; use the column's own
+                  name when it is not 'group', for example 'site'.
+                  A table returned by ``combat_batch_correction`` has no batch
+                  column unless it was called with ``keep_batch_col=True``.
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
                                  Default is [] if None. Can be columns or index
                                  level names; missing ones are ignored with a warning.
-    :param int components: number of components to keep.
+                                 Columns listed here are kept in the returned components
+                                 table and are not used as features. A column such as
+                                 ``sample`` appears in the result only when listed here;
+                                 listing it in ``drop_cols`` removes it from the result.
+    :param int components: number of components to keep, at least 1 and at most the
+                           number of samples or of numeric features left, whichever
+                           is smaller; a larger number fails with ``ValueError``.
     :param bool dropna: if True removes all columns with any missing values.
-    :return: Tuple of (1) three pandas dataframes: components, loadings and variance, and
-        (2) readable names of the embedding columns ("x", "y" and "z" if
-        more than two components), e.g. for axis titles.
+    :return: tuple: 1) three pandas dataframes: components, loadings and variance; 2)
+             xaxis and yaxis titles with components loadings for plotly. The components
+             table has one row per sample and the columns ``group`` (the labels from the
+             ``group`` column), ``x`` (first component) and ``y`` (second component,
+             absent when ``components=1``, as is the yaxis title), plus
+             ``z`` for a third and the names ``3``, ``4``, ... beyond it, and any
+             ``annotation_cols``. Its columns are not named ``PC1`` or ``PC2``; plot it
+             with ``x='x'`` and ``y='y'``.
 
     Example::
 
@@ -100,7 +135,6 @@ def run_pca(
                          components=2, dropna=True)
     """
 
-    _check_components(components)
     np.random.seed(112736)
     if data.empty:
         raise ValueError("Dataframe is empty.")
@@ -110,8 +144,13 @@ def run_pca(
     )
     X = df.values
 
-    if min(X.shape) < components:
-        raise ValueError(f"PCA needs at least {components} samples and features.")
+    n_samples, n_features = X.shape
+    _check_components(
+        components,
+        min(n_samples, n_features),
+        f"{n_samples} samples and {n_features} numeric features are left to fit",
+    )
+
     pca = PCA(n_components=components)
     X = pca.fit_transform(X)
     var_exp = pca.explained_variance_ratio_
@@ -123,12 +162,13 @@ def run_pca(
     }
     loadings["value"] = loadings.index.map(values.get)
     loadings = loadings.sort_values(by="value", ascending=False)
-    args = {
-        "x": "PC1" + f" ({var_exp[0]:.2f})",
-        "y": "PC2" + f" ({var_exp[1]:.2f})",
-        "value": "feature_communality",
-        "group": "group",
-    }
+    args = {"x": "PC1" + f" ({var_exp[0]:.2f})"}
+    if components >= 2:
+        args["y"] = "PC2" + f" ({var_exp[1]:.2f})"
+    args.update({"value": "feature_communality", "group": "group"})
+    if components == 1:
+        pca_cols = ["x"]
+        loadings.columns = ["x", "value"]
     if components == 2:
         pca_cols = ["x", "y"]
         loadings.columns = ["x", "y", "value"]
@@ -158,7 +198,7 @@ def run_tsne(
     dropna: bool = True,
     method: str = "barnes_hut",
     random_state: int | None = None,
-) -> tuple[dict[str, pd.DataFrame], dict[str, str]]:
+) -> tuple[pd.DataFrame, dict[str, str]]:
     """
     Performs t-distributed Stochastic Neighbor Embedding analysis.
 
@@ -167,13 +207,22 @@ def run_tsne(
 
     :param data: pandas dataframe with samples as rows and protein identifiers as columns
                  (with additional columns 'group', 'sample' and 'subject').
-    :param list drop_cols: column labels to be dropped from the dataframe.
-                           Default is [] if None.
-    :param group: group column or Series indexed by samples. Use None for unlabelled samples.
-    :param int components: dimension of the embedded space.
-    :param list annotation_cols: list of columns to be added in the scatter plot annotation.
-                                 Default is [] if None. Can be columns or index
-                                 level names; missing ones are ignored with a warning.
+    :param list drop_cols: column labels to be dropped from the dataframe. Names that are
+                           not columns are ignored with a warning, and text columns are
+                           never used as features, so list only numeric columns that are
+                           not measurements, such as 'age'. Default is [] if None.
+    :param group: group column or Series indexed by samples. Use None for unlabelled
+                  samples. The default is the column 'group'; use the column's own
+                  name when it is not 'group', for example 'site'.
+    :param int components: dimension of the embedded space, at least 1. The columns
+                           are named "x", "y", "z", "3", "4", ... as for PCA; with
+                           ``components=1`` there is no "y" column and no yaxis title.
+                           At most 3 with ``method='barnes_hut'``, and with
+                           ``init='pca'`` at most the number of samples or of numeric
+                           features left, whichever is smaller.
+    :param list annotation_cols: list of columns to be added in the scatter plot
+                                 annotation. Can be columns or index level names; missing
+                                 ones are ignored with a warning. Default is [] if None.
     :param int perplexity: related to the number of nearest neighbors that is used
                            in other manifold learning algorithms.
                            Consider selecting a value between 5 and 50.
@@ -188,9 +237,10 @@ def run_tsne(
                        slower (quadratic) but reproducible across platforms.
     :param int random_state: seed for reproducible results (used with
                              init='random' and the optimization).
-    :return: Tuple of (1) dictionary with the pandas dataframe of embedding vectors and
-        (2) readable names of the embedding columns ("x", "y" and "z" if
-        more than two components), e.g. for axis titles.
+    :return: A tuple of
+                1) pandas dataframe with the group of each sample and its embedding
+                   vectors (empty when no numeric column is left to embed),
+                2) dictionary with the xaxis and yaxis titles for plotly.
 
     Example::
 
@@ -206,13 +256,25 @@ def run_tsne(
     """
 
     _check_components(components)
-    result = {}
+    result = pd.DataFrame()
     args = {}
     df, groups, annotations = _prepare_embedding(
         data, group, drop_cols, annotation_cols, dropna
     )
     X = df.values
     if X.size > 0:
+        n_samples, n_features = X.shape
+        if method == "barnes_hut":
+            _check_components(
+                components, 3, "method='barnes_hut' supports up to three dimensions"
+            )
+        if isinstance(init, str) and init == "pca":
+            _check_components(
+                components,
+                min(n_samples, n_features),
+                f"init='pca' needs a PCA of the {n_samples} samples and"
+                f" {n_features} numeric features left to fit",
+            )
         tsne = TSNE(
             n_components=components,
             verbose=0,
@@ -223,17 +285,13 @@ def run_tsne(
             random_state=random_state,
         )
         X = tsne.fit_transform(X)
-        args = {"x": "t-SNE1", "y": "t-SNE2"}
-        embedding_cols = ["x", "y"]
-        if components > 2:
-            args.update({"z": "t-SNE3"})
-            embedding_cols = ["x", "y", "z"] + [str(i) for i in range(3, components)]
+        embedding_cols, args = _embedding_columns(components, "t-SNE")
         resultDf = pd.DataFrame(X, columns=embedding_cols)
         resultDf.insert(0, "group", groups.to_numpy())
         resultDf = pd.concat(
             [resultDf, annotations.drop(columns="group", errors="ignore")], axis=1
         )
-        result["tsne"] = resultDf
+        result = resultDf
     return result, args
 
 
@@ -247,7 +305,7 @@ def run_umap(
     metric: str = "cosine",
     dropna: bool = True,
     components: int = 2,
-) -> tuple[dict[str, pd.DataFrame], dict[str, str]]:
+) -> tuple[pd.DataFrame, dict[str, str]]:
     """
     Performs Uniform Manifold Approximation and Projection.
 
@@ -257,7 +315,12 @@ def run_umap(
                  (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is [] if None.
-    :param group: group column or Series indexed by samples. Use None for unlabelled samples.
+                           Names that are not columns are ignored with a warning, and
+                           text columns are never used as features, so list only
+                           numeric columns that are not measurements, such as 'age'.
+    :param group: group column or Series indexed by samples. Use None for unlabelled
+                  samples. The default is the column 'group'; use the column's own
+                  name when it is not 'group', for example 'site'.
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.
                                  Default is [] if None. Can be columns or index
                                  level names; missing ones are ignored with a warning.
@@ -266,11 +329,15 @@ def run_umap(
     :param float min_dist: controls how tightly the embedding is allowed compress points together.
     :param str metric: metric used to measure distance in the input space.
     :param bool dropna: if True removes all columns with any missing values.
-    :param int components: dimension of the embedded space. The columns are named
-                           "x", "y", "z", "3", "4", ... as for PCA and t-SNE.
-    :return: Tuple of (1) dictionary with the pandas dataframe of the embedding of the
-        training data in low-dimensional space and (2) readable names of the embedding
-        columns ("x", "y" and "z" if more than two components), e.g. for axis titles.
+    :param int components: dimension of the embedded space, at least 1 and at most
+                           the number of samples minus two (spectral initialization).
+                           The columns are named "x", "y", "z", "3", "4", ... as for
+                           PCA and t-SNE; with ``components=1`` there is no "y"
+                           column and no yaxis title.
+    :return: A tuple of
+                1) pandas dataframe with the group of each sample and its embedding in
+                   low-dimensional space (empty when no numeric column is left to embed),
+                2) dictionary with the xaxis and yaxis titles for plotly.
 
     Example::
 
@@ -285,7 +352,7 @@ def run_umap(
     """
     _check_components(components)
     np.random.seed(1145536)
-    result = {}
+    result = pd.DataFrame()
     args = {}
     df, groups, annotations = _prepare_embedding(
         data, group, drop_cols, annotation_cols, dropna
@@ -295,6 +362,13 @@ def run_umap(
     if not X.size:
         return result, args
 
+    n_samples = X.shape[0]
+    _check_components(
+        components,
+        n_samples - 2,
+        f"the spectral initialization of UMAP needs more samples than {n_samples}",
+    )
+
     import umap  # slow import (numba compilation), so only import when needed
 
     X = umap.UMAP(
@@ -303,16 +377,12 @@ def run_umap(
         metric=metric,
         n_components=components,
     ).fit_transform(X)
-    args = {"x": "UMAP1", "y": "UMAP2"}
-    embedding_cols = ["x", "y"]
-    if components > 2:
-        args.update({"z": "UMAP3"})
-        embedding_cols = ["x", "y", "z"] + [str(i) for i in range(3, components)]
+    embedding_cols, args = _embedding_columns(components, "UMAP")
     resultDf = pd.DataFrame(X, columns=embedding_cols)
     resultDf.insert(0, "group", groups.to_numpy())
     resultDf = pd.concat(
         [resultDf, annotations.drop(columns="group", errors="ignore")], axis=1
     )
-    result["umap"] = resultDf
+    result = resultDf
 
     return result, args

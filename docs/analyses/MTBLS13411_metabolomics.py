@@ -108,7 +108,7 @@ umap_result, umap_annotation = ea.decomposition.run_umap(
     metric="euclidean",
     dropna=True,
 )
-umap_coords = umap_result["umap"]
+umap_coords = umap_result
 umap_coords.index = omics.index
 umap_coords
 

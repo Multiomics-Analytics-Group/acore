@@ -24,7 +24,7 @@ capability from its submodule; `import acore` alone exposes nothing but `__versi
 
 **`acore.batch_correction`**
 
-- `combat_batch_correction(data, batch_col, drop_cols=None)` — ComBat via inmoose.
+- `combat_batch_correction(data, batch_col, *, drop_cols=None, keep_batch_col=False)` — ComBat via inmoose; `keep_batch_col=True` keeps the batch labels in the result (e.g. to colour a later PCA).
 
 ## Differential regulation / expression — `acore.differential_regulation`
 
@@ -45,8 +45,8 @@ factor, for example timepoints, and also differ on a between-subject factor such
 treatment. Use `run_two_way_anova` when every sample is an independent observation and
 you want main effects and the interaction.
 
-- `run_anova(df, alpha=0.05, drop_cols=None, subject=None, group="group", permutations=0, correction="fdr_bh", is_logged=True, non_par=False)`
-- `run_ttest(df, condition1='condition1', condition2='condition2', alpha=0.05, drop_cols=None, subject="subject", group="group", correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
+- `run_anova(df, alpha=0.05, drop_cols=None, subject="first_column", group="group", permutations=0, correction="fdr_bh", is_logged=True, non_par=False)`
+- `run_ttest(df, condition1=None, condition2=None, alpha=0.05, drop_cols=None, subject="first_column", group="group", correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
 - `run_deseq2(df, condition1=None, condition2=None, alpha=0.05, drop_cols=None, group="group", shrink_lfc=False, reference=None, cooks_filter=True, refit_cooks=True, min_replicates=7, independent_filter=True)`
   — DESeq2 Wald test (numpy/scipy port of pyDESeq2, `~group` design) on raw integer
   counts, not normalized or logged data: round salmon estimated counts first. All groups
@@ -60,6 +60,9 @@ you want main effects and the interaction.
   `docs/analyses/PRJNA1158806_transcriptomics.py`.
 - `run_ancova(...)`, `run_repeated_measurements_anova(...)`, `run_mixed_anova(...)`,
   `run_two_way_anova(...)`, `run_diff_analysis(...)` (deprecated, use `run_ttest`)
+- `subject`/`group` (and `within`/`between`) take a column name or a Series indexed like
+  `df`. The `subject` default `"first_column"` uses the named index, else a non-numeric
+  first column that is not a group column, else no subject; pass `None` for no subject.
 - underlying tests (`acore.differential_regulation.tests`): `calculate_ttest`, `calculate_anova`,
   `calculate_ancova`, `calculate_thsd`, `calculate_pairwise_ttest`,
   `calculate_repeated_measures_anova`, `eta_squared`.
