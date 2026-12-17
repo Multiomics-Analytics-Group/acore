@@ -24,7 +24,7 @@ def _split_group(
 
 def sample_qc(
     data: pd.DataFrame,
-    group: str | pd.Series = "group",
+    group: str | pd.Series,
     method: str = "pearson",
     min_shared: float = 0.8,
     *,
@@ -75,7 +75,7 @@ def sample_qc(
 
 def feature_qc(
     data: pd.DataFrame,
-    group: str | pd.Series = "group",
+    group: str | pd.Series,
     qc: str | None = "QC",
     blank: str | None = "Blank",
     missing_max: float = 0.2,

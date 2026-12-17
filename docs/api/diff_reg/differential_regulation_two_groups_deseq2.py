@@ -116,7 +116,7 @@ counts_and_meta
 
 # %%
 try:
-    ad.run_deseq2(counts.drop(columns="gene_name").T.join(metadata[group]))
+    ad.run_deseq2(counts.drop(columns="gene_name").T.join(metadata[group]), group=group)
 except ValueError as e:
     print(e)
 

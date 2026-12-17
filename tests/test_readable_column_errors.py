@@ -406,16 +406,17 @@ class TestExploratoryAnalysisColumnErrors:
         assert "group='diagnosis'" in message
         assert "Available columns:" in message
 
-    def test_extract_percentage_missing_warns_when_its_default_column_is_missing(
+    def test_extract_percentage_missing_drops_no_column_without_drop_cols(
         self, measurements
     ):
-        # Given a table without a 'sample' column, which drop_cols defaults to
+        # Given a table without a 'sample' column
         table_without_sample = measurements.drop(
             columns=["sample", "subject", "visit", "batch"]
         )
 
-        # When drop_cols is not given
-        with pytest.warns(UserWarning, match=r"drop_cols=\['sample'\]"):
+        # When drop_cols is not given, no column is assumed and nothing warns
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
             kept_columns = missing.extract_percentage_missing(
                 table_without_sample, missing_max=0.3, group="group"
             )

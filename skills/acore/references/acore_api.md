@@ -45,9 +45,11 @@ factor, for example timepoints, and also differ on a between-subject factor such
 treatment. Use `run_two_way_anova` when every sample is an independent observation and
 you want main effects and the interaction.
 
-- `run_anova(df, alpha=0.05, drop_cols=None, subject="first_column", group="group", permutations=0, correction="fdr_bh", is_logged=True, non_par=False)`
-- `run_ttest(df, condition1=None, condition2=None, alpha=0.05, drop_cols=None, subject="first_column", group="group", correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
-- `run_deseq2(df, condition1=None, condition2=None, alpha=0.05, drop_cols=None, group="group", shrink_lfc=False, reference=None, cooks_filter=True, refit_cooks=True, min_replicates=7, independent_filter=True)`
+- `run_anova(df, group, alpha=0.05, drop_cols=None, subject=None, permutations=0,
+correction="fdr_bh", is_logged=True, non_par=False)`
+- `run_ttest(df, group, condition1=None, condition2=None, alpha=0.05, drop_cols=None,
+subject=None, correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
+- `run_deseq2(df, group, condition1=None, condition2=None, alpha=0.05, drop_cols=None, shrink_lfc=False, reference=None, cooks_filter=True, refit_cooks=True, min_replicates=7, independent_filter=True)`
   — DESeq2 Wald test (numpy/scipy port of pyDESeq2, `~group` design) on raw integer
   counts, not normalized or logged data: round salmon estimated counts first. All groups
   in `df` are used for the dispersion fit. Returns `baseMean`, `log2FC`, `lfcSE`, `stat`,
@@ -61,8 +63,10 @@ you want main effects and the interaction.
 - `run_ancova(...)`, `run_repeated_measurements_anova(...)`, `run_mixed_anova(...)`,
   `run_two_way_anova(...)`, `run_diff_analysis(...)` (deprecated, use `run_ttest`)
 - `subject`/`group` (and `within`/`between`) take a column name or a Series indexed like
-  `df`. The `subject` default `"first_column"` uses the named index, else a non-numeric
-  first column that is not a group column, else no subject; pass `None` for no subject.
+  `df`. `subject=None` (the default of `run_anova`, `run_ttest`, `run_ancova` and
+  `run_two_way_anova`) means unpaired samples; `run_repeated_measurements_anova(df,
+subject, within, ...)` and `run_mixed_anova(df, subject, within, between, ...)` require
+  it.
 - underlying tests (`acore.differential_regulation.tests`): `calculate_ttest`, `calculate_anova`,
   `calculate_ancova`, `calculate_thsd`, `calculate_pairwise_ttest`,
   `calculate_repeated_measures_anova`, `eta_squared`.
@@ -85,18 +89,21 @@ you want main effects and the interaction.
 
 **`acore.exploratory_analysis`** — functions live in submodules, not the package namespace.
 
-- `decomposition`: `run_pca(data, drop_cols=None, group="group", annotation_cols=None, components=2, dropna=True)`, `run_tsne(...)`, `run_umap(...)`
+- `decomposition`: `run_pca(data, drop_cols=None, group=None, annotation_cols=None, components=2, dropna=True)`, `run_tsne(...)`, `run_umap(...)`
 - `variation`: `calculate_coefficient_variation(df) -> pd.Series`
-- `qc`: `sample_qc(data, group="group", method="pearson", min_shared=0.8) -> pd.DataFrame` — per-sample `group`, `missing_pct`, `median_peer_r` (median within-group correlation; pairs need `min_shared` of features in common), `peers_compared`. `group` is a column label or a Series indexed like `data`; pass log-transformed intensities. `feature_qc(data, group="group", qc="QC", blank="Blank", missing_max=0.2, blank_threshold=0.5) -> pd.DataFrame` — per-feature `missing_pct_<group>` for each study group (groups other than `qc`/`blank`), `worst_group_missing_pct`, `coverage_flag` (any study group above `missing_max`), `qc_missing_pct`, `qc_cv_pct` (only for features observed in all QC samples), `blanks_observed`, `blank_to_study`, `blank_flag` (as `filter_metabolomics.filter_blanks`). Same `group` handling; pass linear intensities. Flags only mark features, none are dropped.
-- `missing`: `extract_number_missing(data, min_valid, drop_cols=None, group="group")`, `extract_percentage_missing(data, missing_max, drop_cols=None, group="group", how="all")`
+- `qc`: `sample_qc(data, group, method="pearson", min_shared=0.8) -> pd.DataFrame` — per-sample `group`, `missing_pct`, `median_peer_r` (median within-group correlation; pairs need `min_shared` of features in common), `peers_compared`. `group` is a column label or a Series indexed like `data`; pass log-transformed intensities. `feature_qc(data, group, qc="QC", blank="Blank", missing_max=0.2, blank_threshold=0.5) -> pd.DataFrame` — per-feature `missing_pct_<group>` for each study group (groups other than `qc`/`blank`), `worst_group_missing_pct`, `coverage_flag` (any study group above `missing_max`), `qc_missing_pct`, `qc_cv_pct` (only for features observed in all QC samples), `blanks_observed`, `blank_to_study`, `blank_flag` (as `filter_metabolomics.filter_blanks`). Same `group` handling; pass linear intensities. Flags only mark features, none are dropped.
+- `missing`: `extract_number_missing(data, min_valid, drop_cols=None, group=None)`, `extract_percentage_missing(data, missing_max, drop_cols=None, group=None, how="all")`
 
 **`acore.decomposition`** — `pca.py`, `umap.py` (lower-level building blocks).
 
 ## Correlation — `acore.correlation_analysis`
 
-- `run_correlation(df, alpha=0.05, subject=None, group="group", method="pearson", correction="fdr_bh", numeric_only=True, dropna=True, drop_cols=None)`
-- `run_multi_correlation(...)`, `run_rm_correlation(df, alpha=0.05, subject="subject", correction="fdr_bh", drop_cols=None)`,
-  `run_efficient_correlation(data, method="pearson", drop_cols=None)`, `calculate_correlations(x, y, method="pearson")`
+- `run_correlation(df, alpha=0.05, subject=None, group=None, method="pearson",
+correction="fdr_bh", numeric_only=True, dropna=True, drop_cols=None)`
+- `run_multi_correlation(df_dict, on, alpha=0.05, subject=None, group=None,
+- method="pearson", correction="fdr_bh", drop_cols=None)`, `run_rm_correlation(df,
+- subject, alpha=0.05, correction="fdr_bh", drop_cols=None)`,
+`run_efficient_correlation(data, method="pearson", drop_cols=None)`, `calculate_correlations(x, y, method="pearson")`
 
 ## Other domains
 
