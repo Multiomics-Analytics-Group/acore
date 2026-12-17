@@ -5,22 +5,14 @@ results. The individual functions are documented in the [API guide](../api/overv
 the datasets were obtained and prepared is described under [example
 data](../example_data/overview.md).
 
-## Metabolomics quality control
+## Metabolomics and lipidomics
 
-The [quality control analysis](quality_control.ipynb) uses missingness, correlation,
-PCA, pooled QC injections, and blanks to identify samples and features for review.
+### Metabolomics quality control
 
-## Ovarian Cancer Enrichment Analysis
+The [quality control analysis](quality_control.ipynb) uses missingness, correlation, PCA,
+pooled QC injections, and blanks to identify samples and features for review.
 
-[Enrichment analysis](ovarian_cancer_enrichment.ipynb) of the ovarian cancer proteome
-from [Coscia et al. (2018)](https://doi.org/10.1016/j.cell.2018.08.065) (PRIDE
-[PXD010372](https://www.ebi.ac.uk/pride/archive/projects/PXD010372)).
-
-- data: [example_data/PXD010372](../../example_data/PXD010372) (processed tables in
-  [`processed` folder](https://github.com/Multiomics-Analytics-Group/acore/tree/main/example_data/PXD010372/processed))
-- preparation: [ovarian cancer download notebook](../example_data/ovarian_cancer.ipynb)
-
-## Phage-resistant _E. coli_ metabolomics
+### Phage-resistant _E. coli_ metabolomics
 
 [UMAP and differential analysis](MTBLS13411_metabolomics.ipynb) of the metabolome of
 phage-resistant enterotoxigenic _Escherichia coli_ (MetaboLights
@@ -31,7 +23,39 @@ phage-resistant enterotoxigenic _Escherichia coli_ (MetaboLights
   [MTBLS13411_omics_and_meta.csv](../../example_data/MTBLS13411/MTBLS13411_omics_and_meta.csv)
 - description and loading snippet: [MTBLS13411](../example_data/MTBLS13411.md)
 
-## Saccharin-treated _E. coli_ RNA-seq
+### Arabidopsis seedling lipidomics
+
+[Quality control, filtering, drift correction, differential analysis and lipid class
+enrichment](arabidopsis_seedling_lipidomics.ipynb) of 337 lipid species in three groups
+of _Arabidopsis thaliana_ seedlings with pooled QC samples, from [Kehelpannala et al.
+(2021)](https://doi.org/10.1111/tpj.15278).
+
+- data:
+  [example_data/aradopsis_seedling_lipids](../../example_data/aradopsis_seedling_lipids),
+  with an artificial injection order for the drift correction
+
+## Proteomics
+
+### Ovarian Cancer Enrichment Analysis
+
+[Enrichment analysis](ovarian_cancer_enrichment.ipynb) of the ovarian cancer proteome
+from [Coscia et al. (2018)](https://doi.org/10.1016/j.cell.2018.08.065) (PRIDE
+[PXD010372](https://www.ebi.ac.uk/pride/archive/projects/PXD010372)).
+
+- data: [example_data/PXD010372](../../example_data/PXD010372) (processed tables in
+  [`processed`
+  folder](https://github.com/Multiomics-Analytics-Group/acore/tree/main/example_data/PXD010372/processed))
+- preparation: [ovarian cancer download notebook](../example_data/ovarian_cancer.ipynb)
+
+### PXD040621 proteomics reanalysis
+
+[Data analysis](/downloaded/PXD040621_analysis) of PRIDE
+[PXD040621](https://www.ebi.ac.uk/pride/archive/projects/PXD040621), taken from the [DSP
+proteomics course](https://github.com/biosustain/dsp_course_proteomics_intro).
+
+## Transcriptomics
+
+### Saccharin-treated _E. coli_ RNA-seq
 
 [Quality control, DESeq2 and KEGG enrichment](PRJNA1158806_transcriptomics.ipynb) of
 _Escherichia coli_ K-12 MG1655 treated with saccharin vs. control from [de Dios et al.
