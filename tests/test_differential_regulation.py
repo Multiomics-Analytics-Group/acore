@@ -606,6 +606,30 @@ def test_run_two_way_anova_group_iterable():
             "P2": rng.normal(size=12),
         }
     )
-    expected, _ = dr.run_two_way_anova(df, group=("group", "secondary_group"))
-    actual, _ = dr.run_two_way_anova(df, group=iter(["group", "secondary_group"]))
+    expected, _ = dr.run_two_way_anova(
+        df, group=("group", "secondary_group"), subject="subject"
+    )
+    actual, _ = dr.run_two_way_anova(
+        df, group=iter(["group", "secondary_group"]), subject="subject"
+    )
     pd.testing.assert_frame_equal(actual, expected)
+
+
+def test_run_two_way_anova_without_subject():
+    """Without ``subject`` the two factors alone index the samples."""
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(
+        {
+            "group": ["a", "b"] * 6,
+            "secondary_group": ["x"] * 6 + ["y"] * 6,
+            "P1": rng.normal(size=12),
+            "P2": rng.normal(size=12),
+        }
+    )
+    with_subject, _ = dr.run_two_way_anova(
+        df.assign(subject=[f"s{i}" for i in range(12)]),
+        group=["group", "secondary_group"],
+        subject="subject",
+    )
+    without_subject, _ = dr.run_two_way_anova(df, group=["group", "secondary_group"])
+    pd.testing.assert_frame_equal(without_subject, with_subject)

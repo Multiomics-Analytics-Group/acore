@@ -45,13 +45,28 @@ factor, for example timepoints, and also differ on a between-subject factor such
 treatment. Use `run_two_way_anova` when every sample is an independent observation and
 you want main effects and the interaction.
 
-- `run_anova(df, group, alpha=0.05, drop_cols=None, subject="first_column", permutations=0, correction="fdr_bh", is_logged=True, non_par=False)`
-- `run_ttest(df, group, condition1=None, condition2=None, alpha=0.05, drop_cols=None, subject="first_column", correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
+- `run_anova(df, group, alpha=0.05, drop_cols=None, subject=None, permutations=0,
+correction="fdr_bh", is_logged=True, non_par=False)`
+- `run_ttest(df, group, condition1=None, condition2=None, alpha=0.05, drop_cols=None,
+subject=None, correction="fdr_bh", permutations=0, is_logged=True, non_par=False)`
+- `run_deseq2(df, group, condition1=None, condition2=None, alpha=0.05, drop_cols=None, shrink_lfc=False, reference=None, cooks_filter=True, refit_cooks=True, min_replicates=7, independent_filter=True)`
+  — DESeq2 Wald test (numpy/scipy port of pyDESeq2, `~group` design) on raw integer
+  counts, not normalized or logged data: round salmon estimated counts first. All groups
+  in `df` are used for the dispersion fit. Returns `baseMean`, `log2FC`, `lfcSE`, `stat`,
+  `pvalue`, `padj` plus the shared t-test columns; `shrink_lfc=True` gives apeGLM-shrunken
+  `log2FC`/`lfcSE` with unchanged p-values.
+- DESeq2 helpers for QC of raw counts (`acore.differential_regulation.deseq2`, samples x
+  genes counts): `estimate_size_factors(counts)` (median of ratios),
+  `normalize_counts(counts)`, `variance_stabilizing_transformation(counts, group=None)`
+  (VST, `blind=TRUE` without `group`) for distances, PCA and heatmaps. Full example:
+  `docs/analyses/PRJNA1158806_transcriptomics.py`.
 - `run_ancova(...)`, `run_repeated_measurements_anova(...)`, `run_mixed_anova(...)`,
   `run_two_way_anova(...)`, `run_diff_analysis(...)` (deprecated, use `run_ttest`)
 - `subject`/`group` (and `within`/`between`) take a column name or a Series indexed like
-  `df`. The `subject` default `"first_column"` uses the named index, else a non-numeric
-  first column that is not a group column, else no subject; pass `None` for no subject.
+  `df`. `subject=None` (the default of `run_anova`, `run_ttest`, `run_ancova` and
+  `run_two_way_anova`) means unpaired samples; `run_repeated_measurements_anova(df,
+subject, within, ...)` and `run_mixed_anova(df, subject, within, between, ...)` require
+  it.
 - underlying tests (`acore.differential_regulation.tests`): `calculate_ttest`, `calculate_anova`,
   `calculate_ancova`, `calculate_thsd`, `calculate_pairwise_ttest`,
   `calculate_repeated_measures_anova`, `eta_squared`.

@@ -118,7 +118,7 @@ figure = get_embedding_plot_interactive(
     annotation=umap_annotation,
     group=strain,
     title="UMAP of MTBLS13411 metabolite profiles",
-    width=700,
+    width=790,
     height=600,
 )
 figure
@@ -219,7 +219,7 @@ for group1, group2 in anova_three_groups[["group1", "group2"]].drop_duplicates()
         data=anova_three_groups,
         comparison=comparison,
         title="Posthoc volcano plot",
-        width=700,
+        width=790,
         height=500,
     )
 list(figures)
