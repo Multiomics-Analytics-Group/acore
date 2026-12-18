@@ -9,7 +9,6 @@ import pandas as pd
 import pytest
 import requests
 from acore.differential_regulation import tests as dr_tests
-from acore.enrichment_analysis import run_ssgsea
 from acore.io import kegg, pride, uncompress
 from acore.io.download import download_file
 from acore.io.ftp import download_from_ftp
@@ -203,16 +202,6 @@ def test_download_from_ftp_keeps_type_and_adds_url(tmp_path):
     # Then the URL is in the message once, with no boilerplate
     assert "ftp://h.test/a/b.txt" in str(excinfo.value)
     assert "550 nope" in str(excinfo.value)
-
-
-# enrichment
-def test_run_ssgsea_rejects_outdir_none():
-    # Given outdir=None, which has no directory to create
-    data = pd.DataFrame({"a": [1.0]})
-
-    # When running
-    with pytest.raises(ValueError, match="outdir"):
-        run_ssgsea(data, pd.DataFrame(), "annotation", "identifier", outdir=None)
 
 
 # warnings instead of print

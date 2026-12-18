@@ -587,7 +587,7 @@ def run_ssgsea(
     set_index: str | pd.Series | list[str | pd.Series] | None = None,
     annotation_col: str = "annotation",
     identifier_col: str = "identifier",
-    outdir: str = "tmp",
+    outdir: str | None = None,
     min_size: int = 15,
     max_size: int = 500,
     scale: bool = False,
@@ -614,8 +614,8 @@ def run_ssgsea(
     :param drop_cols: metadata columns to exclude from enrichment.
     :param str annotation_col: name of the column containing annotation terms.
     :param str identifier_col: name of column containing dependent variables identifiers.
-    :param str out_dir: directory path where results will be stored
-        (default None, tmp folder is used)
+    :param str | None outdir: directory path where results will be stored
+        (default None, no result files are written)
     :param int min_size: minimum number of features (i.e. proteins) in enriched terms
         (i.e. pathways)
     :param int max_size: maximum number of features (i.e. proteins) in enriched terms
@@ -652,18 +652,14 @@ def run_ssgsea(
             set_index=['group',
             'sample',
             'subject'],
-            outdir='tmp',
+            outdir=None,
             min_size=10,
             scale=False,
             permutations=0
         )
     """
     excluded = columns_to_drop(data, drop_cols, "drop_cols")
-    if outdir is None:
-        raise ValueError(
-            "outdir must be a directory path for the ssGSEA results, got None."
-        )
-    if not os.path.exists(outdir):
+    if outdir is not None and not os.path.exists(outdir):
         os.makedirs(outdir)
 
     if set_index is None:
