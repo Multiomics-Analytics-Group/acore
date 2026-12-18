@@ -99,7 +99,10 @@ def paired_permutation(
     """
     # Validate input
     if cond1.shape != cond2.shape:
-        raise ValueError("Input arrays must have the same shape.")
+        raise ValueError(
+            "Input arrays must have the same shape, got "
+            f"cond1.shape={cond1.shape} and cond2.shape={cond2.shape}."
+        )
 
     if rng is None:
         rng = np.random.default_rng(seed=12345)
@@ -148,7 +151,9 @@ def paired_permutation(
         # postcondition check
         if not (permuted_diff == (new_cond1 - new_cond2)).all():
             raise ArithmeticError(
-                "Postcondition failed: Issue with permuted differences"
+                "Postcondition failed: the permuted conditions do not reproduce "
+                "the sign-flipped paired differences (new_cond1 - new_cond2 != "
+                "permuted_diff). Check the inputs for NaN or non-finite values."
             )
         # prep args and compute permuted metric
         if calculator.__name__ in STATS_PAIRED:

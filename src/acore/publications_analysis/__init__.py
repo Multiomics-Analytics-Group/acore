@@ -1,3 +1,4 @@
+import warnings
 from urllib import error
 
 import pandas as pd
@@ -14,6 +15,15 @@ except ImportError as e:
 
 # TODO: This should probably be changed to the email of the person installing ckg?
 Entrez.email = "kg@dtu.dk"
+
+
+def _warn_entrez_failure(id_list, error_name, exc):
+    warnings.warn(
+        f"{error_name}: Request to Bio.Entrez for PubMed ids {id_list} failed, "
+        f"returning an empty DataFrame. Error: {exc}",
+        RuntimeWarning,
+        stacklevel=3,
+    )
 
 
 def getMedlineAbstracts(idList: list[str]) -> pd.DataFrame:
@@ -47,12 +57,12 @@ def getMedlineAbstracts(idList: list[str]) -> pd.DataFrame:
             results.append(aux)
 
         abstracts = pd.DataFrame.from_dict(results)
-    except error.URLError as e:
-        print(f"URLError: Request to Bio.Entrez failed. Error: {e}")
     except error.HTTPError as e:
-        print(f"HTTPError: Request to Bio.Entrez failed. Error: {e}")
+        _warn_entrez_failure(idList, "HTTPError", e)
+    except error.URLError as e:
+        _warn_entrez_failure(idList, "URLError", e)
     except Exception as e:  # noqa: BLE001
-        print(f"Request to Bio.Entrez failed. Error: {e}")
+        _warn_entrez_failure(idList, type(e).__name__, e)
 
     return abstracts
 

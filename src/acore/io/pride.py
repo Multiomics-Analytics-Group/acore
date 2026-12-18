@@ -39,7 +39,19 @@ def download_PRIDE_data(
     url_pride_api = "http://www.ebi.ac.uk/pride/ws/archive/v3/projects/" + pxd_id
     data = None
     r = requests.get(url_pride_api, timeout=60)
+    try:
+        r.raise_for_status()
+    except requests.HTTPError as error:
+        raise RuntimeError(
+            f"PRIDE request for project {pxd_id!r} failed ({url_pride_api}): {error}"
+        ) from error
     data = r.json()
+    if date_field not in data:
+        raise KeyError(
+            f"PRIDE project {pxd_id!r} has no field {date_field!r}. "
+            f"Available fields: {sorted(data)}. Use date_field='publicationDate' "
+            "or 'submissionDate'."
+        )
     submission_date = data[date_field]
     year, month, _ = submission_date.split("-")
 

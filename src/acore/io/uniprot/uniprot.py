@@ -28,16 +28,32 @@ session.mount("https://", HTTPAdapter(max_retries=retries))
 def check_response(response: requests.Response) -> None:
     try:
         response.raise_for_status()
-    except requests.HTTPError:
-        print(response.json())
-        raise
+    except requests.HTTPError as error:
+        # The body is not always JSON (e.g. proxy or gateway error pages).
+        try:
+            details = response.json()
+        except ValueError:
+            details = response.text[:500]
+        raise requests.HTTPError(
+            f"UniProt request to {response.url} failed: {error}. "
+            f"Response body: {details}",
+            response=response,
+        ) from error
 
 
 def submit_id_mapping(from_db: str, to_db: str, ids: list[str]) -> str:
-    request = requests.post(
-        f"{API_URL}/idmapping/run",
-        data={"from": from_db, "to": to_db, "ids": ",".join(ids)},
-    )
+    url = f"{API_URL}/idmapping/run"
+    try:
+        request = requests.post(
+            url,
+            data={"from": from_db, "to": to_db, "ids": ",".join(ids)},
+            timeout=60,
+        )
+    except requests.RequestException as error:
+        raise RuntimeError(
+            f"Could not submit UniProt id-mapping job ({from_db} -> {to_db}) "
+            f"to {url}: {error}"
+        ) from error
     check_response(request)
     return request.json()["jobId"]
 
@@ -60,7 +76,10 @@ def check_id_mapping_results_ready(job_id: str) -> bool:
                 print(f"Retrying in {POLLING_INTERVAL}s")
                 time.sleep(POLLING_INTERVAL)
             else:
-                raise RuntimeError(j["jobStatus"])
+                raise RuntimeError(
+                    f"UniProt id-mapping job {job_id} ended with status "
+                    f"{j['jobStatus']!r} instead of finishing with results."
+                )
         else:
             return bool(j["results"] or j["failedIds"])
 

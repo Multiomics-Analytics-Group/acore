@@ -102,11 +102,18 @@ def process_annotations(annotations: pd.DataFrame, fields: str) -> pd.DataFrame:
         annotations = annotations.explode("annotation").reset_index(drop=True)
         annotations = annotations.dropna(subset=["annotation"])
         annotations["annotation"] = annotations["annotation"].str.strip().dropna()
-    if annotations["annotation"].isna().sum() > 0:
-        raise ValueError("There are still NaN values in the annotation column.")
-    if not annotations["annotation"].str.contains(";").sum() == 0:
+    n_nan = int(annotations["annotation"].isna().sum())
+    if n_nan > 0:
+        nan_rows = annotations.index[annotations["annotation"].isna()].tolist()
         raise ValueError(
-            "There are still semicolon-separated values in the annotation column."
+            f"There are still {n_nan} NaN values in the annotation column "
+            f"(rows {nan_rows[:10]})."
+        )
+    n_semicolons = int(annotations["annotation"].str.contains(";").sum())
+    if n_semicolons != 0:
+        raise ValueError(
+            f"There are still {n_semicolons} semicolon-separated values in the "
+            "annotation column."
         )
     # if go, go_f, go_c, go_p are all fetched, there will be duplicates. Only keep one.
     annotations = annotations.drop_duplicates(
