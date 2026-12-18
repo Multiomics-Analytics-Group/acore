@@ -474,10 +474,17 @@ def run_repeated_measurements_anova(
     # Missing values are left to pingouin, which drops the subjects that lack a
     # measurement for a feature; dropping columns would drop every such feature.
     df = df.drop(drop_cols, axis=1)
+    index = [within, subject]
+    measurement_columns = df.columns.drop(index).tolist()
+    if not measurement_columns:
+        raise ValueError(
+            "run_repeated_measurements_anova has no measurement columns left to "
+            f"test after dropping 'drop_cols', '{subject}' and '{within}'. Check "
+            "that 'drop_cols' does not list every measurement column."
+        )
     aov_results = []
     pairwise_results = []
-    index = [within, subject]
-    for col in df.columns.drop(index).tolist():
+    for col in measurement_columns:
         cols = index + [col]
         aov = tests.calculate_repeated_measures_anova(
             df[cols], column=col, subject=subject, within=within
