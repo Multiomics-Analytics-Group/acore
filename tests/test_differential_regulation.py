@@ -517,6 +517,38 @@ class TestDropColsOptional(unittest.TestCase):
         # Then the message says that no measurement column is left
         self.assertIn("no measurement columns left", str(error.exception))
 
+    def test_run_anova_no_measurement_columns_raises(self):
+        """Dropping every measurement column is reported, not an UnboundLocalError."""
+        # Given unpaired data with three groups in which drop_cols removes the protein
+        df = self.df_3groups.copy()
+        df["subject"] = range(len(df))
+
+        # When the test is run
+        with self.assertRaises(ValueError) as error:
+            dr.run_anova(df, subject="subject", drop_cols=["protein"])
+
+        # Then the message says that no measurement column is left
+        self.assertIn("no measurement columns left", str(error.exception))
+
+    def test_run_ancova_no_measurement_columns_raises(self):
+        """Dropping every measurement column is reported, not an UnboundLocalError."""
+        # Given data with a covariate in which drop_cols removes the protein
+        df = self.df_3groups.copy()
+        df["subject"] = range(len(df))
+        df["age"] = [20.0 + number for number in range(len(df))]
+
+        # When the test is run
+        with self.assertRaises(ValueError) as error:
+            dr.run_ancova(
+                df,
+                covariates=["age"],
+                subject="subject",
+                drop_cols=["protein"],
+            )
+
+        # Then the message says that no measurement column is left
+        self.assertIn("no measurement columns left", str(error.exception))
+
     def test_permutation_qvalue_capped_at_one(self):
         from acore.multiple_testing import get_counts_permutation_fdr
 

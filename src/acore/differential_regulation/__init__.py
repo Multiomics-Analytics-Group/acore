@@ -237,9 +237,17 @@ def run_anova(
                 axis=1,
                 errors="ignore",
             )
+            measurement_columns = df.columns.drop(group).tolist()
+            if not measurement_columns:
+                raise ValueError(
+                    "run_anova has no measurement columns left to test after "
+                    f"dropping 'drop_cols', '{subject}' and '{group}'. Check that "
+                    "'drop_cols' does not list every measurement column."
+                )
             aov_results = []
             pairwise_results = []
-            for col in df.columns.drop(group).tolist():
+            pairwise_cols = []
+            for col in measurement_columns:
                 aov = tests.calculate_anova(df[[group, col]], column=col, group=group)
                 aov_results.append(aov)
                 pairwise_result = tests.calculate_pairwise_ttest(
@@ -377,7 +385,17 @@ def run_ancova(
             df[cova] = pd.Categorical(df[cova])
             df[cova] = df[cova].cat.codes
 
+    measurement_columns = [
+        col for col in df.columns if col not in covariates and col != group
+    ]
+    if not measurement_columns:
+        raise ValueError(
+            "run_ancova has no measurement columns left to test after dropping "
+            f"'drop_cols', '{subject}', '{group}' and the covariates. Check that "
+            "'drop_cols' does not list every measurement column."
+        )
     pairwise_results = []
+    pairwise_cols = []
     ancova_result = []
     for col in df.columns.tolist():
         if col not in covariates and col != group:
@@ -484,6 +502,7 @@ def run_repeated_measurements_anova(
         )
     aov_results = []
     pairwise_results = []
+    pairwise_cols = []
     for col in measurement_columns:
         cols = index + [col]
         aov = tests.calculate_repeated_measures_anova(
