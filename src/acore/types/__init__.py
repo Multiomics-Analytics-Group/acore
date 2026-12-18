@@ -14,7 +14,7 @@ def check_numeric_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     returns the DataFrame again if it is valid (allowing chaining).
     """
     if not isinstance(df, pd.DataFrame):
-        raise TypeError("Input must be a pandas DataFrame.")
+        raise TypeError(f"Input must be a pandas DataFrame, got {type(df).__name__}.")
     non_numeric_cols = df.select_dtypes(exclude="number").columns
     if not non_numeric_cols.empty:
         raise ValueError(
@@ -26,7 +26,7 @@ def check_numeric_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 def select_numeric_columns(df: pd.DataFrame) -> pd.DataFrame:
     """Select only numeric columns from the DataFrame."""
     if not isinstance(df, pd.DataFrame):
-        raise TypeError("Input must be a pandas DataFrame.")
+        raise TypeError(f"Input must be a pandas DataFrame, got {type(df).__name__}.")
     ret = df.select_dtypes(include="number")
 
     return ret

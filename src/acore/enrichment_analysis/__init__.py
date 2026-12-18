@@ -652,13 +652,17 @@ def run_ssgsea(
             set_index=['group',
             'sample',
             'subject'],
-            outdir=None,
+            outdir='tmp',
             min_size=10,
             scale=False,
             permutations=0
         )
     """
     excluded = columns_to_drop(data, drop_cols, "drop_cols")
+    if outdir is None:
+        raise ValueError(
+            "outdir must be a directory path for the ssGSEA results, got None."
+        )
     if not os.path.exists(outdir):
         os.makedirs(outdir)
 

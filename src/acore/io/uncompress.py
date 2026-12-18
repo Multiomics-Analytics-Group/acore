@@ -48,8 +48,8 @@ def unrar(filepath: str | Path, to: str | Path) -> None:
                 print(f"Extracting files: {opened_rar.namelist()}")
                 opened_rar.extractall(to)
     except subprocess.CalledProcessError as err:
-        print(f"Error: {filepath}. Could not unrar file {err.stderr or err.stdout}")
-        raise
+        raise RuntimeError(
+            f"Could not unrar file {filepath}: {err.stderr or err.stdout}"
+        ) from err
     except Exception as err:
-        print(f"Error: {filepath}. Could not unrar file {err}")
-        raise
+        raise RuntimeError(f"Could not unrar file {filepath}: {err}") from err
