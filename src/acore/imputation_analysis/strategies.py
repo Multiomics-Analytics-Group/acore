@@ -14,7 +14,7 @@ import pandas as pd
 import sklearn.impute
 from sklearn.impute import KNNImputer
 
-from acore.utils import bind_metadata, columns_to_drop
+from acore.utils import bind_metadata, columns_to_drop, numeric_features
 
 from . import common
 
@@ -314,12 +314,9 @@ replacemissingfromgaussian.html
     # The distribution is fitted to each sample's values across the features, so a
     # text column, such as the sample names, cannot take part; it is kept as it is.
     all_columns = list(df.columns)
-    text_columns = df.select_dtypes(exclude="number")
-    if not text_columns.empty:
-        logger.warning(
-            "Non-numeric columns ignored for imputation: %s", list(text_columns.columns)
-        )
-    df = df.select_dtypes(include="number")
+    numeric = numeric_features(df, returned=True)
+    text_columns = df.drop(columns=numeric.columns)
+    df = numeric
 
     # ToDo:  Transposing is expensive
     # data_imputed = df.T.sort_index()

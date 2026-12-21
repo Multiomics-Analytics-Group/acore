@@ -7,19 +7,25 @@ from pandera.typing.pandas import DataFrame
 from acore.exploratory_analysis.variation import calculate_coefficient_variation
 from acore.filter_metabolomics import filter_blanks
 from acore.types.exploratory_analysis import FeatureQCSchema, SampleQCSchema
-from acore.utils import columns_to_drop, metadata_column, resolve_metadata
+from acore.utils import (
+    columns_to_drop,
+    metadata_column,
+    numeric_features,
+    resolve_metadata,
+)
 
 
 def _split_group(
     data: pd.DataFrame, group: str | pd.Series, drop_cols: list[str] | None
 ) -> tuple[pd.DataFrame, pd.Series]:
-    """Return the features and group per sample after excluding metadata columns."""
+    """Return the numeric features and group per sample, without metadata columns."""
     groups = resolve_metadata(data, group, "group")
     columns = columns_to_drop(data, drop_cols, "drop_cols")
     group_column = metadata_column(data, groups)
     if group_column is not None:
         columns.append(group_column)
-    return data.drop(columns=columns), groups.rename("group")
+    features = numeric_features(data.drop(columns=columns), stacklevel=4)
+    return features, groups.rename("group")
 
 
 def sample_qc(
@@ -46,8 +52,9 @@ def sample_qc(
         for their correlation to be used.
     :param drop_cols: columns of ``data`` that are not features, such as the sample id,
         subject, batch or a covariate like age. The ``group`` column is excluded without
-        being listed. Every other column is treated as a feature: a leftover text column
-        makes the call fail, and a leftover numeric one is used as a feature.
+        being listed. Every other column is treated as a feature: a leftover non-numeric
+        column is not used, with a warning, and a leftover numeric one is used as a
+        feature.
     :return: DataFrame indexed by sample with columns ``group``, ``missing_pct``,
         ``median_peer_r`` and ``peers_compared``. ``median_peer_r`` is NaN for samples
         without any valid peer.
@@ -118,8 +125,9 @@ def feature_qc(
     :param blank_threshold: maximum ratio of mean blank to mean study signal.
     :param drop_cols: columns of ``data`` that are not features, such as the sample id,
         subject, batch or a covariate like age. The ``group`` column is excluded without
-        being listed. Every other column is treated as a feature: a leftover text column
-        makes the call fail, and a leftover numeric one is used as a feature.
+        being listed. Every other column is treated as a feature: a leftover non-numeric
+        column is not used, with a warning, and a leftover numeric one is used as a
+        feature.
     :return: DataFrame indexed by feature with columns ``missing_pct_<group>`` per study
         group, ``worst_group_missing_pct``, ``coverage_flag``, ``qc_missing_pct``,
         ``qc_cv_pct``, ``blanks_observed``, ``blank_to_study`` and ``blank_flag``.

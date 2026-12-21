@@ -680,9 +680,9 @@ def run_ttest(
                            or ``[]`` to drop no columns. The ``subject`` and ``group``
                            columns are kept even if listed here, as the test needs them.
                            List every other column
-                           that is not a measurement: a text column such
-                           as 'sample' or 'treatment' left in the table fails with
-                           ``ufunc 'divide' not supported``, and a numeric one such as
+                           that is not a measurement: a non-numeric column such
+                           as 'sample' or 'treatment' left in the table is not tested,
+                           with a warning, and a numeric one such as
                            'age' would be tested like a protein. There is one column per
                            protein, so no 'protein' or 'protein_id' column exists to drop.
                            For example ``drop_cols=['sample']``.
@@ -792,11 +792,11 @@ def run_ttest(
         df = df.reset_index().set_index([group, subject])
         method = "Paired t-test"
     else:
+        # an unpaired test has no use for the subject column
         if subject is not None:
             df = df.drop([subject], axis=1, errors="ignore")
-        # An unpaired test has no use for identifier columns such as a text
-        # subject; keeping them would fail when the means are computed.
-        df = df.select_dtypes(include="number")
+    # relevant metadata is kept in the index
+    df = acore.utils.numeric_features(df)
 
     scores = df.T.apply(
         func=tests.calculate_ttest,

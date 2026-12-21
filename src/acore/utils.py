@@ -126,6 +126,53 @@ def columns_to_drop(
     return [column for column in present_columns if column not in required_by_column]
 
 
+def numeric_features(
+    data: pd.DataFrame,
+    parameter: str = "drop_cols",
+    returned: bool = False,
+    stacklevel: int = 3,
+) -> pd.DataFrame:
+    """
+    Return the numeric columns of the data, warning about the other columns.
+
+    Call it after the metadata columns (``drop_cols``, the group column, ...) are
+    removed: what is left should be features. A text, category or boolean column left
+    there, such as sample names, cannot be a feature, so it is not used and named in a
+    ``UserWarning``, instead of making the analysis fail later on.
+
+    :param data: DataFrame with samples as rows and the features as columns.
+    :param parameter: argument name that excludes columns from the features, used in
+                      the warning.
+    :param returned: True if the caller returns the non-numeric columns unchanged in its
+                     result, which the warning then says.
+    :param stacklevel: passed to :func:`warnings.warn`; the default of 3 points at the
+                       caller of the function that calls this one.
+    :return: the numeric columns of ``data``, in their order.
+
+    Example::
+
+        features = numeric_features(data.drop(columns=drop_cols))
+
+    """
+    features = data.select_dtypes(include="number")
+    non_numeric = data.columns.difference(features.columns, sort=False).tolist()
+    if non_numeric:
+        # message is adapted to the caller logic
+        if returned:
+            message = (
+                f"Non-numeric columns {non_numeric!r} are not used as features and "
+                "are returned unchanged. List them in "
+                f"{parameter} to leave them out of the result."
+            )
+        else:
+            message = (
+                f"Non-numeric columns {non_numeric!r} are not used as features. "
+                f"List them in {parameter} to silence this warning."
+            )
+        warnings.warn(message, UserWarning, stacklevel=stacklevel)
+    return features
+
+
 def resolve_metadata(data: pd.DataFrame, column, parameter: str) -> pd.Series:
     """Resolve a column label or align an external Series to the sample index."""
     if not isinstance(column, pd.Series):

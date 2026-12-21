@@ -3,7 +3,7 @@ from collections.abc import Iterable
 
 import pandas as pd
 
-from acore.utils import columns_to_drop
+from acore.utils import columns_to_drop, numeric_features
 
 logger = logging.getLogger(__name__)
 
@@ -51,12 +51,8 @@ def select_imputation_targets(
                 df[col] = pd.to_numeric(df[col])
             except (ValueError, TypeError):
                 pass
-        cols = [c for c in df.select_dtypes(include="number").columns if c != group]
-        non_numeric = [
-            c for c in df.select_dtypes(exclude="number").columns if c != group
-        ]
-        if non_numeric:
-            logger.warning(f"Non-numeric columns ignored for imputation: {non_numeric}")
+        features = df.drop(columns=group) if group is not None else df
+        cols = numeric_features(features, returned=True, stacklevel=4).columns.tolist()
     else:
         cols = [c for c in on_cols if c in df.columns and c != group]
         non_numeric = [c for c in cols if not pd.api.types.is_numeric_dtype(df[c])]

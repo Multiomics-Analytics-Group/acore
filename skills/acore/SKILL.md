@@ -71,7 +71,11 @@ Where a grouping is optional (PCA/t-SNE/UMAP, missingness filters, `run_correlat
 to `None`, meaning no grouping. `drop_cols=None` drops nothing. `run_anova`/`run_ttest`/
 `run_ancova` default to `subject=None` (unpaired); pass the subject column for a paired
 design. A text column left in the table, such as `sample` or an unused `subject`, belongs
-in `drop_cols`.
+in `drop_cols`. Where acore can tell it is not a feature (QC tables, PCA/t-SNE/UMAP,
+`run_ttest`, `run_correlation`, normalization, ComBat, imputation) it is skipped with a
+`UserWarning` naming it (and kept unchanged in the result by functions that return the
+table); a numeric non-measurement column such as `age` or `temperature` is not detected
+and is analysed as a feature unless listed.
 
 A fuller module→function map (survival, networks, WGCNA, power, ssGSEA, ANCOVA/mixed ANOVA,
 decomposition) is in [`references/acore_api.md`](references/acore_api.md).
