@@ -6,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.2
 # ---
 
 # %% [markdown]
@@ -88,6 +88,7 @@ omics_and_meta[[group, *covariates]]
 
 
 # %%
+# the columns in drop_cols are left out of the result, so they are not dropped again
 omics_and_meta = acore.imputation_analysis.imputation_KNN(
     omics_and_meta, drop_cols=drop_cols, cutoff=0, alone=False, n_neighbors=3
 )
@@ -105,7 +106,9 @@ omics_and_meta
 ancova = (
     ad.run_ancova(
         omics_and_meta,
-        drop_cols=[group, *drop_cols],
+        # group column is an integer, drop orignal and use the converted
+        # string column for analysis
+        drop_cols=[group],
         group=omics_and_meta[group].astype(str),
         covariates=covariates,
     )

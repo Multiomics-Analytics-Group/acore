@@ -3,9 +3,31 @@ from collections.abc import Iterable
 
 import pandas as pd
 
-from acore.utils import columns_to_drop, numeric_features
+from acore.utils import check_columns_in_data, columns_to_drop, numeric_features
 
 logger = logging.getLogger(__name__)
+
+
+def check_group(data: pd.DataFrame, group: str | None, drop_cols: list) -> None:
+    """Raise a ValueError if the group column is missing or also listed in `drop_cols`.
+
+    The group column is returned as the first column of an imputation result, so it
+    cannot be dropped as well.
+
+    :param data: DataFrame the group column is looked up in.
+    :param group: label of the group column, after it is bound to the data, or None.
+    :param drop_cols: column labels to drop, as returned by
+                      :func:`acore.utils.columns_to_drop`.
+    :raises ValueError: if `group` is not a column of `data`, or is in `drop_cols`.
+    """
+    if group is None:
+        return
+    check_columns_in_data(data, group=group)
+    if group in drop_cols:
+        raise ValueError(
+            f"group={group!r} is also listed in drop_cols, but the group column is "
+            "returned as the first column of the result. Remove it from drop_cols."
+        )
 
 
 def select_imputation_targets(
@@ -21,12 +43,14 @@ def select_imputation_targets(
                      to impute and the row labels found in the index (`None` if `on_rows`
                      is `None`).
     :raises TypeError: if `on_cols` contains non-numeric columns.
-    :raises ValueError: if `group` is not a column of `data` after dropping `drop_cols`.
+    :raises ValueError: if `group` is not a column of `data`, or is listed in
+                        `drop_cols`.
     """
     # on_cols is read twice when it overlaps drop_cols, which would exhaust an iterator
     if on_cols is not None:
         on_cols = [on_cols] if isinstance(on_cols, str) else list(on_cols)
     drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
+    check_group(data, group, drop_cols)
     if drop_cols:
         if on_cols is not None:
             overlap = set(on_cols) & set(drop_cols)
@@ -37,11 +61,6 @@ def select_imputation_targets(
         df = data.drop(columns=drop_cols)  # already a copy
     else:
         df = data.copy()
-
-    if group is not None and group not in df.columns:
-        raise ValueError(
-            f"`group` column {group!r} not found in columns (or in `drop_cols`)."
-        )
 
     if on_cols is None:
         for col in df.columns[df.dtypes == object]:

@@ -519,6 +519,31 @@ def test_median_impute_group_errors():
         median_impute(df, group="group", drop_cols=["group"])
 
 
+@pytest.mark.parametrize(
+    "impute",
+    [
+        median_impute,
+        imputation_KNN,
+        imputation_mixed_norm_KNN,
+        imputation_normal_distribution,
+        imputation_zeros,
+        imputation_half_minimum,
+    ],
+)
+@pytest.mark.parametrize("as_series", [False, True])
+def test_group_listed_in_drop_cols_raises(impute, as_series):
+    df = pd.DataFrame(
+        {
+            "group": ["a", "a", "b", "b"],
+            "sample": ["s1", "s2", "s3", "s4"],
+            "A": [1.0, nan, 3.0, 4.0],
+        }
+    )
+    group = df["group"] if as_series else "group"
+    with pytest.raises(ValueError, match=r"group='group' is also listed in drop_cols"):
+        impute(df, drop_cols=["group", "sample"], group=group)
+
+
 def test_median_impute_numeric_columns_do_not_warn(small_data, caplog):
     with caplog.at_level(logging.WARNING):
         median_impute(small_data)
