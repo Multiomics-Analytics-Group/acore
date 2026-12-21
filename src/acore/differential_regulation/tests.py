@@ -4,6 +4,7 @@ function starting with `run_`.
 """
 
 import re
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -397,9 +398,11 @@ def calculate_repeated_measures_anova(
         t, pvalue = aov_result.loc[0, ["F", "p-unc"]].values.tolist()
         df1, df2 = aov_result["DF"]
     except Exception as e:  # noqa: BLE001
-        print(
-            f"Repeated measurements Anova for column: {column} could not be calculated."
-            f" Error {e}"
+        warnings.warn(
+            f"Repeated measurements Anova for column: {column} could not be"
+            f" calculated and NaN is returned. Error: {e}",
+            RuntimeWarning,
+            stacklevel=2,
         )
 
     return (column, df1, df2, t, pvalue)
