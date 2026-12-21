@@ -218,7 +218,7 @@ def test_run_deseq2_matches_pydeseq2(course_data, course_df):
 
     # When run_deseq2 compares treatment with control
     result = dr.run_deseq2(
-        course_df, "treatment", "control", drop_cols=["sample", "subject"]
+        course_df, "group", "treatment", "control", drop_cols=["sample", "subject"]
     )
 
     # Then the statistics are pyDESeq2's and the result follows the schema
@@ -239,6 +239,7 @@ def test_run_deseq2_shrinkage_matches_pydeseq2(course_data, course_df):
 
     result = dr.run_deseq2(
         course_df,
+        "group",
         "treatment",
         "control",
         drop_cols=["sample", "subject"],
@@ -253,11 +254,11 @@ def test_run_deseq2_shrinkage_matches_pydeseq2(course_data, course_df):
 def test_run_deseq2_infers_two_conditions_in_sort_order(course_df):
     # Given a group column with exactly two groups
     # When no conditions are passed
-    inferred = dr.run_deseq2(course_df, drop_cols=["sample", "subject"])
+    inferred = dr.run_deseq2(course_df, "group", drop_cols=["sample", "subject"])
 
     # Then the conditions are the groups in sort order: control vs. treatment
     explicit = dr.run_deseq2(
-        course_df, "control", "treatment", drop_cols=["sample", "subject"]
+        course_df, "group", "control", "treatment", drop_cols=["sample", "subject"]
     )
     pd.testing.assert_frame_equal(inferred, explicit)
 
@@ -266,24 +267,24 @@ def test_run_deseq2_uses_a_custom_group_column(course_df):
     df = course_df.rename(columns={"group": "condition"})
 
     result = dr.run_deseq2(
-        df, "treatment", "control", group="condition", drop_cols=["sample", "subject"]
+        df, "condition", "treatment", "control", drop_cols=["sample", "subject"]
     )
 
     expected = dr.run_deseq2(
-        course_df, "treatment", "control", drop_cols=["sample", "subject"]
+        course_df, "group", "treatment", "control", drop_cols=["sample", "subject"]
     )
     pd.testing.assert_frame_equal(result, expected)
 
 
 def test_run_deseq2_needs_both_conditions(course_df):
     with pytest.raises(ValueError, match="both condition1 and condition2"):
-        dr.run_deseq2(course_df, "treatment", drop_cols=["sample", "subject"])
+        dr.run_deseq2(course_df, "group", "treatment", drop_cols=["sample", "subject"])
 
 
 def test_run_deseq2_needs_conditions_for_more_than_two_groups(synthetic_data):
     counts, groups = synthetic_data
     with pytest.raises(ValueError, match="Found 3 groups"):
-        dr.run_deseq2(counts.assign(group=groups))
+        dr.run_deseq2(counts.assign(group=groups), "group")
 
 
 def test_run_deseq2_names_a_missing_group_column(course_df):
@@ -294,7 +295,7 @@ def test_run_deseq2_names_a_missing_group_column(course_df):
 def test_run_deseq2_rejects_non_count_columns(course_df):
     # Given a non-numeric column that was not dropped
     with pytest.raises(ValueError, match="raw counts.*sample"):
-        dr.run_deseq2(course_df, drop_cols=["subject"])
+        dr.run_deseq2(course_df, "group", drop_cols=["subject"])
 
 
 def test_run_deseq2_rejects_estimated_counts(course_df):
@@ -304,7 +305,7 @@ def test_run_deseq2_rejects_estimated_counts(course_df):
     df[gene] = df[gene] + 0.5
 
     with pytest.raises(ValueError, match="round estimated counts"):
-        dr.run_deseq2(df)
+        dr.run_deseq2(df, "group")
 
 
 def test_run_deseq2_compares_two_of_three_groups(synthetic_data):
@@ -312,7 +313,7 @@ def test_run_deseq2_compares_two_of_three_groups(synthetic_data):
     counts, groups = synthetic_data
     df = counts.assign(group=groups)
 
-    result = dr.run_deseq2(df, "C", "B")
+    result = dr.run_deseq2(df, "group", "C", "B")
 
     # Then the result is the reference port's for that contrast
     expected = run_deseq2_wald(df, "C", "B")
@@ -323,7 +324,7 @@ def test_run_deseq2_compares_two_of_three_groups(synthetic_data):
 def test_run_deseq2_keeps_minus_log10_pvalue_finite(course_df):
     # Given a gene whose p-value underflows to 0 (Wald statistic of about -40)
     result = dr.run_deseq2(
-        course_df, "treatment", "control", drop_cols=["sample", "subject"]
+        course_df, "group", "treatment", "control", drop_cols=["sample", "subject"]
     )
     assert (result["pvalue"] == 0).any()
 

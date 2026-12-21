@@ -51,8 +51,8 @@ Load → normalize → impute → test → correct → enrich. Snippets are in
 | Normalize | `normalization.normalize_data(df, method="median", drop_cols=meta_cols)` | §1 |
 | Impute (KNN) | `imputation_analysis.imputation_KNN(df, ...)` | §2 |
 | ANOVA | `differential_regulation.run_anova(df, group="group")` | §3 |
-| t-test | `differential_regulation.run_ttest(df, c1, c2)` | §4 |
-| DESeq2 (raw RNA-seq counts) | `differential_regulation.run_deseq2(df, c1, c2)` | — |
+| t-test | `differential_regulation.run_ttest(df, group="group", condition1=c1, condition2=c2)` | §4 |
+| DESeq2 (raw RNA-seq counts) | `differential_regulation.run_deseq2(df, group="group", condition1=c1, condition2=c2)` | — |
 | p-value correction | `multiple_testing.apply_pvalue_correction(pvals, method="fdr_bh")` | §5 |
 | UniProt annotations | `io.uniprot.fetch_annotations(ids, ...)` | §6 |
 | Up/down enrichment | `enrichment_analysis.run_up_down_regulation_enrichment(...)` | §7 |
@@ -65,11 +65,13 @@ Load → normalize → impute → test → correct → enrich. Snippets are in
 | Feature QC table | `exploratory_analysis.qc.feature_qc(df, group=groups, qc="QC", blank="Blank")` | see `acore_api.md` |
 | PCA | `exploratory_analysis.decomposition.run_pca(df, group="group")` | see `acore_api.md` |
 
-Two defaults bite on data that isn't in acore's canonical shape: `drop_cols=None` drops nothing,
-and `run_ttest` defaults to `subject="subject"`, which groups on a `subject` column — a `KeyError`
-if the frame has none. Pass `subject=None` for unpaired t-tests. `run_anova` differs: it defaults
-to `subject=None`, so it never detects pairing on its own; name the subject column explicitly for
-a paired/repeated-measures design.
+acore does not guess the grouping columns: `group` (and `within`/`between`, the `subject` of the
+repeated-measures tests) has no default where a test needs it, so name the column every time.
+Where a grouping is optional (PCA/t-SNE/UMAP, missingness filters, `run_correlation`) it defaults
+to `None`, meaning no grouping. `drop_cols=None` drops nothing. `run_anova`/`run_ttest`/
+`run_ancova` default to `subject=None` (unpaired); pass the subject column for a paired
+design. A text column left in the table, such as `sample` or an unused `subject`, belongs
+in `drop_cols`.
 
 A fuller module→function map (survival, networks, WGCNA, power, ssGSEA, ANCOVA/mixed ANOVA,
 decomposition) is in [`references/acore_api.md`](references/acore_api.md).

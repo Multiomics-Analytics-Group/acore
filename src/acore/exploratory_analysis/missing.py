@@ -5,9 +5,7 @@ from acore.utils import columns_to_drop, metadata_column, resolve_metadata
 
 def _missingness_input(data, group, drop_cols):
     labels = resolve_metadata(data, group, "group") if group is not None else None
-    cols = columns_to_drop(
-        data, ["sample"] if drop_cols is None else drop_cols, "drop_cols"
-    )
+    cols = columns_to_drop(data, drop_cols, "drop_cols")
     group_column = metadata_column(data, labels) if labels is not None else None
     if group_column is not None:
         cols.append(group_column)
@@ -18,7 +16,7 @@ def extract_number_missing(
     data: pd.DataFrame,
     min_valid: int,
     drop_cols: list[str] | None = None,
-    group: str | pd.Series | None = "group",
+    group: str | pd.Series | None = None,
 ) -> list[str]:
     """
     Counts how many valid values exist in each column and filters column labels with more
@@ -33,8 +31,8 @@ def extract_number_missing(
                           this many valid values in at least one group (in all samples
                           if ``group`` is None).
     :param list drop_cols: column labels to be dropped, such as the column holding the
-                           sample IDs of a table read from a file. Default is
-                           ['sample'] if None.
+                           sample IDs of a table read from a file. ``None`` drops
+                           no columns.
     :return: List of column labels above the threshold.
 
     Example::
@@ -56,7 +54,7 @@ def extract_percentage_missing(
     data: pd.DataFrame,
     missing_max: float,
     drop_cols: list[str] | None = None,
-    group: str | pd.Series | None = "group",
+    group: str | pd.Series | None = None,
     how: str = "all",
 ) -> list[str]:
     """
@@ -66,7 +64,7 @@ def extract_percentage_missing(
     :param data: pandas dataframe with group as rows and protein identifier as column.
     :param float missing_max: maximum ratio of missing/valid values to be filtered.
     :param list drop_cols: column labels to be dropped from the dataframe.
-                           Default is ['sample'] if None.
+                           ``None`` drops no columns.
     :param group: group column or Series indexed by samples.
                       If None, ratio is calculated across all samples,
                       otherwise is calculated per unique group identifier.

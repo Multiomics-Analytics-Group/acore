@@ -240,7 +240,7 @@ res = run_correlation(
     load("normalized.csv"),
     alpha=0.05,
     subject=None,  # set for repeated measures
-    group="group",
+    group=None,  # needed together with subject, to check pairing
     method="pearson",  # or "spearman"
     correction="fdr_bh",
     numeric_only=True,
