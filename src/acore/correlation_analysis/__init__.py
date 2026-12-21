@@ -56,6 +56,10 @@ def calculate_correlations(
         coefficient, pvalue = stats.pearsonr(x, y)
     elif method == "spearman":
         coefficient, pvalue = stats.spearmanr(x, y)
+    else:
+        raise ValueError(
+            f"Unknown correlation method '{method}'. Use 'pearson' or 'spearman'."
+        )
 
     return CorrelationCoefficient(coefficient, pvalue)
 
@@ -406,6 +410,10 @@ def run_efficient_correlation(
         if matrix.shape[1] == 2:
             r = np.array([[1.0, r], [r, 1.0]])
             p = np.array([[1.0, p], [p, 1.0]])
+    else:
+        raise ValueError(
+            f"Unknown correlation method '{method}'. Use 'pearson' or 'spearman'."
+        )
 
     if p is None:
         p = calculate_pvalue_correlation(r, n_obs=matrix.shape[0])

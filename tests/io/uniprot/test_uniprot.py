@@ -1,8 +1,14 @@
 import pathlib
 
 import pandas as pd
+import pytest
 
-from acore.io.uniprot import filter_annotations, process_annotations
+import acore.io.uniprot as uniprot_module
+from acore.io.uniprot import (
+    fetch_annotations,
+    filter_annotations,
+    process_annotations,
+)
 
 folder = pathlib.Path(__file__).parent
 
@@ -44,3 +50,18 @@ def test_filter_annotations_any_keyword():
         "cell apoptosis [GO:0042981]",
         "mitochondria",
     }
+
+
+def test_fetch_annotations_raises_when_the_job_has_no_results(monkeypatch):
+    # Given an id mapping job that finishes with no results and no failed ids
+    monkeypatch.setattr(uniprot_module, "submit_id_mapping", lambda **kwargs: "job1")
+    monkeypatch.setattr(
+        uniprot_module, "check_id_mapping_results_ready", lambda job_id: False
+    )
+
+    # When the annotations are fetched
+    with pytest.raises(ValueError) as error:
+        fetch_annotations(["P12345"])
+
+    # Then the message names the job
+    assert "job1" in str(error.value)
