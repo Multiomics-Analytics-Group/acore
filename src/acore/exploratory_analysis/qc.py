@@ -39,12 +39,15 @@ def sample_qc(
 
     :param data: wide DataFrame with samples as rows and features as columns. May contain
         the group column named by ``group``.
-    :param drop_cols: metadata columns to exclude from the calculations.
     :param group: column label in ``data`` holding the group of each sample, or a Series
         with the group per sample, indexed like ``data``.
     :param method: correlation method passed to :meth:`pandas.DataFrame.corr`.
     :param min_shared: minimum fraction of features two samples must both have measured
         for their correlation to be used.
+    :param drop_cols: columns of ``data`` that are not features, such as the sample id,
+        subject, batch or a covariate like age. The ``group`` column is excluded without
+        being listed. Every other column is treated as a feature: a leftover text column
+        makes the call fail, and a leftover numeric one is used as a feature.
     :return: DataFrame indexed by sample with columns ``group``, ``missing_pct``,
         ``median_peer_r`` and ``peers_compared``. ``median_peer_r`` is NaN for samples
         without any valid peer.
@@ -105,7 +108,6 @@ def feature_qc(
 
     :param data: wide DataFrame with samples as rows and features as columns. May contain
         the group column named by ``group``.
-    :param drop_cols: metadata columns to exclude from the calculations.
     :param group: column label in ``data`` holding the group of each sample, or a Series
         with the group per sample, indexed like ``data``.
     :param qc: group label of the pooled QC samples. If None or absent, the QC columns
@@ -114,6 +116,10 @@ def feature_qc(
         blank signal.
     :param missing_max: maximum fraction of missing values allowed in each study group.
     :param blank_threshold: maximum ratio of mean blank to mean study signal.
+    :param drop_cols: columns of ``data`` that are not features, such as the sample id,
+        subject, batch or a covariate like age. The ``group`` column is excluded without
+        being listed. Every other column is treated as a feature: a leftover text column
+        makes the call fail, and a leftover numeric one is used as a feature.
     :return: DataFrame indexed by feature with columns ``missing_pct_<group>`` per study
         group, ``worst_group_missing_pct``, ``coverage_flag``, ``qc_missing_pct``,
         ``qc_cv_pct``, ``blanks_observed``, ``blank_to_study`` and ``blank_flag``.
