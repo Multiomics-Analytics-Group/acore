@@ -373,6 +373,7 @@ def run_umap(
         min_dist=min_dist,
         metric=metric,
         n_components=components,
+        compatibility_layout=False,
     ).fit_transform(X)
     embedding_cols, args = _embedding_columns(components, "UMAP")
     resultDf = pd.DataFrame(X, columns=embedding_cols)
