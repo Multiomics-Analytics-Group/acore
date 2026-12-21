@@ -18,6 +18,11 @@ capability from its submodule; `import acore` alone exposes nothing but `__versi
 
 **`acore.imputation_analysis`**
 
+All imputation functions share one contract: `drop_cols` columns are removed from the
+result (the `group` column is kept and returned first), numeric columns are imputed, and
+other non-numeric columns are returned unchanged, in their original order, with a
+`UserWarning`.
+
 - `imputation_KNN(data, drop_cols=None, group=None, cutoff=0.6, alone=True, n_neighbors=3)`
 - `imputation_mixed_norm_KNN(...)`
 - `imputation_normal_distribution(data, drop_cols=None, shift=1.8, nstd=0.3, random_state=112736)`

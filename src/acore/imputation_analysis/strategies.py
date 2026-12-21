@@ -7,6 +7,7 @@ in the output dataframe.
 """
 
 import logging
+import warnings
 from collections.abc import Iterable
 
 import numpy as np
@@ -30,9 +31,10 @@ def median_impute(
     """Replace missing values with the median of each column.
 
     :param X: Dataframe with samples as rows and features as columns.
-    :param list drop_cols: column labels to be dropped before imputation, e.g.
-                           non-numeric metadata columns. All remaining columns
-                           must be numeric.
+    :param list drop_cols: column labels to be dropped before imputation and from the
+                           result, e.g. metadata columns such as 'sample'. Non-numeric
+                           columns not listed are not imputed and are returned unchanged,
+                           with a warning.
     :param group: group column or Series indexed by samples. If set, the median
                       is computed within each group. Columns that are entirely missing
                       within a group are left as NaN for that group. Rows with a
@@ -42,10 +44,9 @@ def median_impute(
                                      (in all rows) and fill them with zero. Otherwise,
                                      drop them.
     :return: Imputed dataframe with the original row index and all columns except
-             `drop_cols` (and entirely missing columns if `keep_empty_features`
-             is False).
-    :raises ValueError: if columns remaining after dropping `drop_cols` are
-                        non-numeric, or `group` is not a column (or is in `drop_cols`).
+             `drop_cols` (and entirely missing columns if `keep_empty_features` is
+             False), in their original order after the group column.
+    :raises ValueError: if `group` is not a column (or is in `drop_cols`).
     """
     drop_cols = columns_to_drop(X, drop_cols, "drop_cols")
     X, metadata = bind_metadata(X, group=group)
@@ -58,11 +59,10 @@ def median_impute(
             )
         labels = df[group]
         df = df.drop(columns=group)
-    non_numeric = df.select_dtypes(exclude="number").columns.tolist()
-    if non_numeric:
-        raise ValueError(
-            f"Non-numeric columns found, add them to `drop_cols`: {non_numeric}"
-        )
+    all_columns = list(df.columns)
+    numeric = numeric_features(df, returned=True)
+    text_columns = df.drop(columns=numeric.columns)
+    df = numeric
     if df.shape[1] == 0:
         imputed = df.copy()
     elif group is None:
@@ -80,9 +80,22 @@ def median_impute(
         else:
             imputed = imputed.drop(columns=empty)
 
+    imputed = _restore_columns(imputed, text_columns, all_columns)
     if group is not None:
         imputed.insert(0, group, labels)
     return imputed
+
+
+def _restore_columns(
+    imputed: pd.DataFrame, text_columns: pd.DataFrame, all_columns: list
+) -> pd.DataFrame:
+    """Add the non-numeric columns back, in the original column order.
+
+    Columns dropped during imputation (e.g. features with too many missing values)
+    stay dropped.
+    """
+    result = pd.concat([imputed, text_columns], axis=1)
+    return result[[column for column in all_columns if column in result.columns]]
 
 
 def imputation_KNN(
@@ -104,14 +117,18 @@ def imputation_KNN(
     :param group: group column or Series indexed by samples, restricted to be one
                       single column for now. If present, it is returned as the first
                       column.
-    :param list drop_cols: column labels to be dropped. Final dataframe should only
-                           have gene/protein/etc identifiers as columns. Any iterable
-                           of labels, such as a list or a generator, is read once.
+    :param list drop_cols: column labels to be dropped before imputation and from the
+                           result, e.g. metadata columns such as 'sample'. The ``group``
+                           column is kept even if listed. Non-numeric columns not listed
+                           are not imputed and are returned unchanged, with a warning.
+                           Any iterable of labels, such as a list or a generator, is read
+                           once.
     :param float cutoff: minimum fraction of valid values required to impute
                          a each column.
-    :param bool alone: if True removes all columns with any missing values after initial
-                       imputation.
-    :return: Pandas dataframe with samples as rows and protein identifiers as columns.
+    :param bool alone: if True removes all feature columns with any missing values after
+                       initial imputation.
+    :return: Pandas dataframe with samples as rows and protein identifiers as columns, in
+             their original order after the group column.
 
     Example::
 
@@ -123,19 +140,15 @@ def imputation_KNN(
     drop_cols = columns_to_drop(data, drop_cols, "drop_cols")
     df, metadata = bind_metadata(data, group=group)
     group = metadata["group"]
+    df = df.drop(columns=[c for c in drop_cols if c != group])
 
-    # Prefer explicit numeric selection over deprecated/private pandas helpers
-    df_numeric = df.select_dtypes(include="number").copy()
+    features = df.drop(columns=group) if group is not None else df
+    all_columns = list(features.columns)
+    df_numeric = numeric_features(features, returned=True).copy()
+    text_columns = features.drop(columns=df_numeric.columns)
+    value_cols = list(df_numeric.columns)
 
-    # Columns to pass through (keep original order) which are non-numeric or the group
-    # variable
-    passthrough_cols = [
-        c for c in df.columns if c not in df_numeric.columns and c != group
-    ]
-    logger.debug(f"Non-numeric columns ignored for imputation: {passthrough_cols}")
-    value_cols = [c for c in df_numeric.columns if c not in drop_cols and c != group]
-
-    if group is not None and group in df.columns:
+    if group is not None:
         df_numeric[group] = df[group]
         for g in df_numeric[group].dropna().unique():
             miss_df = df_numeric.loc[df_numeric[group] == g, value_cols]
@@ -164,17 +177,14 @@ def imputation_KNN(
                 pd.DataFrame(X_trans, index=miss_df.index, columns=miss_df.columns)
             )
 
+    imputed = df_numeric[value_cols]
     if alone:
-        df_numeric = df_numeric.dropna(axis="columns")
+        imputed = imputed.dropna(axis="columns")
 
-    # Re-attach passthrough columns (including group/sample/subject, etc.)
-    if passthrough_cols:
-        df_numeric = df_numeric.join(df[passthrough_cols])
-
-    if group is not None and group in df_numeric.columns:
-        df_numeric = df_numeric[[group, *df_numeric.columns.drop(group)]]
-
-    return df_numeric
+    imputed = _restore_columns(imputed, text_columns, all_columns)
+    if group is not None:
+        imputed.insert(0, group, df[group])
+    return imputed
 
 
 def imputation_mixed_norm_KNN(
@@ -199,8 +209,11 @@ def imputation_mixed_norm_KNN(
                  columns (with additional columns 'group', 'sample' and 'subject').
     :param group: group column or Series indexed by samples. If present, it is
                       returned as the first column.
-    :param list drop_cols: list of column labels to be set as dataframe index. Any
-                           iterable of labels, such as a list or a generator, is read
+    :param list drop_cols: column labels to be dropped before imputation and from the
+                           result, e.g. metadata columns such as 'sample'. The ``group``
+                           column is kept even if listed. Non-numeric columns not listed
+                           are not imputed and are returned unchanged, with a warning.
+                           Any iterable of labels, such as a list or a generator, is read
                            once.
     :param float shift: specifies the amount by which the distribution used for the
                         random numbers is shifted downwards. This is in units of the
@@ -224,22 +237,30 @@ def imputation_mixed_norm_KNN(
     data, metadata = bind_metadata(data, group=group)
     group = metadata["group"]
 
-    knn_df = imputation_KNN(
-        data,
-        drop_cols=drop_cols,
-        group=group,
-        cutoff=cutoff,
-        alone=False,
-        n_neighbors=n_neighbors,
-    )
-    df = imputation_normal_distribution(
-        knn_df,
-        drop_cols=[col for col in drop_cols if col in knn_df.columns],
-        group=group if group in knn_df.columns else None,
-        shift=shift,
-        nstd=nstd,
-        random_state=random_state,
-    )
+    # warn once, at the caller, about the non-numeric columns both steps leave as they are
+    excluded = [c for c in drop_cols if c != group]
+    if group is not None:
+        excluded.append(group)
+    numeric_features(data.drop(columns=excluded), returned=True)
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore", message="Non-numeric columns", category=UserWarning
+        )
+        knn_df = imputation_KNN(
+            data,
+            drop_cols=drop_cols,
+            group=group,
+            cutoff=cutoff,
+            alone=False,
+            n_neighbors=n_neighbors,
+        )
+        df = imputation_normal_distribution(
+            knn_df,
+            group=group,
+            shift=shift,
+            nstd=nstd,
+            random_state=random_state,
+        )
     return df
 
 
@@ -268,7 +289,10 @@ replacemissingfromgaussian.html
 
     :param data: pandas dataframe with samples as rows and protein identifiers as
                  columns (with additional columns 'group', 'sample' and 'subject').
-    :param list drop_cols: list of column labels to be dropped from the imputation.
+    :param list drop_cols: column labels to be dropped before imputation and from the
+                           result, e.g. metadata columns such as 'sample'. Non-numeric
+                           columns not listed are not imputed and are returned unchanged,
+                           with a warning.
     :param group: group column or Series indexed by samples. It is not used for
                       the imputation, but excluded from it and returned as the first
                       column.
@@ -369,8 +393,8 @@ def imputation_zeros(
     :param data: DataFrame with samples as rows and features as columns.
     :param list drop_cols: columns to permanently drop before imputation. If a column
                            appears in both "on_cols" and "drop_cols" it will be dropped
-                           and a warning is emitted. Text columns need not be listed,
-                           only numeric columns are filled.
+                           and a warning is emitted. Non-numeric columns not listed are
+                           not filled and are returned unchanged, with a warning.
     :param group: group column or Series indexed by samples. It is not imputed,
                       is kept even if listed in "drop_cols", and is returned as the
                       first column.
@@ -417,7 +441,8 @@ def imputation_half_minimum(
     :param data: DataFrame with samples as rows and features as columns.
     :param list drop_cols: columns to permanently drop before imputation. If a column
                            appears in both ``on_cols`` and ``drop_cols`` it will be dropped
-                           and a warning is emitted.
+                           and a warning is emitted. Non-numeric columns not listed
+                           are not imputed and are returned unchanged, with a warning.
     :param group: group column or Series indexed by samples. If set, the minimum is
                       computed within each group (and within ``on_rows``, if given).
                       Columns without observed values in a group are left as NaN for
