@@ -39,21 +39,38 @@ def lookup_cid_to_kegg_id(pubchem_cid: Iterable[int]) -> pd.Series | None:
     pd.Series | None
         A Series mapping PubChem CIDs to KEGG IDs, or None if no matches are found.
     """
-    s_cid_to_kegg = pd.read_csv(DUMP_CID_TO_KEGGID, index_col=0).squeeze()
+    try:
+        s_cid_to_kegg = pd.read_csv(DUMP_CID_TO_KEGGID, index_col=0).squeeze()
+    except (OSError, pd.errors.ParserError, pd.errors.EmptyDataError) as error:
+        raise RuntimeError(
+            f"Could not read the bundled PubChem-to-KEGG mapping at "
+            f"{DUMP_CID_TO_KEGGID}: {error}. Reinstall acore to restore the file."
+        ) from error
     ret = s_cid_to_kegg.loc[s_cid_to_kegg.index.isin(pubchem_cid)]
     return ret if not ret.empty else None
 
 
 def cid_to_kegg_id(pubchem_cid: int) -> str | None:
     """Convert a single PubChem CID to a KEGG compound ID via KEGG conv API."""
-    r = requests.get(
-        f"https://rest.kegg.jp/conv/compound/pubchem:{pubchem_cid}", timeout=30
-    )
-    r.raise_for_status()
-    if not r.text.strip():
+    url = f"{KEGG_API_BASE_URL}/conv/compound/pubchem:{pubchem_cid}"
+    r = requests.get(url, timeout=30)
+    try:
+        r.raise_for_status()
+    except requests.HTTPError as error:
+        raise RuntimeError(
+            f"KEGG request for PubChem CID {pubchem_cid} failed ({url}): {error}"
+        ) from error
+    response_text = r.text.strip()
+    if not response_text:
         return None
     # Response format: "pubchem:{cid}\tcpd:{kegg_id}"
-    kegg_id = r.text.strip().split("\t")[1].removeprefix("cpd:")
+    columns = response_text.split("\t")
+    if len(columns) < 2:
+        raise ValueError(
+            f"Unexpected KEGG response for PubChem CID {pubchem_cid} ({url}): "
+            f"expected 'pubchem:<cid>\\tcpd:<id>', got {response_text!r}."
+        )
+    kegg_id = columns[1].removeprefix("cpd:")
     return kegg_id
 
 
@@ -81,8 +98,14 @@ def link_kegg_batch(target_db: str, gene_ids: Iterable[str]) -> str:
     # ! To Do: see if this is true also for link requests.
     for i in range(0, len(gene_ids), MAX_KEGG_BATCH_SIZE):
         batch = "+".join(gene_ids[i : i + MAX_KEGG_BATCH_SIZE])
-        r = requests.get(f"{KEGG_API_BASE_URL}/link/{target_db}/{batch}", timeout=30)
-        r.raise_for_status()
+        url = f"{KEGG_API_BASE_URL}/link/{target_db}/{batch}"
+        r = requests.get(url, timeout=30)
+        try:
+            r.raise_for_status()
+        except requests.HTTPError as error:
+            raise RuntimeError(
+                f"KEGG link request for batch {batch!r} failed ({url}): {error}"
+            ) from error
         results.append(r.text)
     return "".join(results)
 
@@ -91,8 +114,16 @@ def parse_compound_pathway_mapping(raw_mapping: str) -> dict[str, list[str]]:
     """Parse tab-delimited KEGG-style compound/pathway mappings into a dictionary."""
     compound_to_pathways: defaultdict[str, list[str]] = defaultdict(list)
 
-    for line in raw_mapping.strip().strip("'").splitlines():
-        compound_id, pathway_id = line.split("\t", maxsplit=1)
+    for line_number, line in enumerate(
+        raw_mapping.strip().strip("'").splitlines(), start=1
+    ):
+        columns = line.split("\t", maxsplit=1)
+        if len(columns) != 2:
+            raise ValueError(
+                f"Malformed KEGG mapping on line {line_number}: expected "
+                f"'<compound>\\t<pathway>', got {line!r}."
+            )
+        compound_id, pathway_id = columns
         compound_to_pathways[compound_id].append(pathway_id)
 
     return dict(compound_to_pathways)

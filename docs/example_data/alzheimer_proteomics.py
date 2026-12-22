@@ -25,9 +25,7 @@ BASE = (
 META: str = "meta.csv"  # clincial data
 CLINIC_ML: str = "clinic_ml.csv"  # clinical data
 OMICS: str = "proteome.csv"  # omics data
-freq_cutoff: float = (
-    0.7  # at least x percent of samples must have a value for a feature (here: protein group)
-)
+freq_cutoff: float = 0.7  # at least x percent of samples must have a value for a feature (here: protein group)
 #
 covariates: list[str] = [
     "age",
@@ -40,7 +38,7 @@ factor_and_covars: list[str] = [group, *covariates]
 
 # BASE = (
 #     "https://raw.githubusercontent.com/Multiomics-Analytics-Group/acore/"
-#     "HEAD/example_data/MTBLS13311/"
+#     "HEAD/example_data/MTBLS13411/"
 #     ""
 # )
 # CLINIC_ML: str = "MTBLS13411_meta_data.csv"  # clinical data
@@ -86,8 +84,8 @@ M_before = omics.shape[1]
 omics = omics.dropna(thresh=int(len(omics) * freq_cutoff), axis=1)
 M_after = omics.shape[1]
 msg = (
-    f"Removed {M_before-M_after} features "
-    f"with more than {(1-freq_cutoff)*100:.2f}% missing values."
+    f"Removed {M_before - M_after} features "
+    f"with more than {(1 - freq_cutoff) * 100:.2f}% missing values."
     f"\nRemaining features: {M_after} (of {M_before})"
 )
 print(msg)

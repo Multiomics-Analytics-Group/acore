@@ -1,3 +1,5 @@
+from typing import Any
+
 import pandas as pd
 
 try:
@@ -11,13 +13,17 @@ except ImportError as e:
     ) from e
 
 
-def get_data_ready_for_km(dfs_dict, args):
+from acore.utils import bind_metadata, check_columns_in_data, columns_to_drop
+
+
+def get_data_ready_for_km(
+    dfs_dict: dict[str, pd.DataFrame], args: dict[str, Any]
+) -> pd.DataFrame | None:
     kmdf = None
-    for df_key in dfs_dict:
+    for df_key, df in dfs_dict.items():
         if df_key == "clinical":
-            kmdf = dfs_dict[df_key]
+            kmdf = df
         else:
-            df = dfs_dict[df_key]
             if "marker" in args and "index_col" in args:
                 how = "half"
                 value = None
@@ -36,7 +42,13 @@ def get_data_ready_for_km(dfs_dict, args):
     return kmdf
 
 
-def group_data_based_on_marker(df, marker, index_col, how, value):
+def group_data_based_on_marker(
+    df: pd.DataFrame,
+    marker: str | None,
+    index_col: str | None,
+    how: str,
+    value: float | None,
+) -> pd.DataFrame:
     mdf = pd.DataFrame()
     if (
         index_col is not None
@@ -70,7 +82,19 @@ def group_data_based_on_marker(df, marker, index_col, how, value):
     return mdf
 
 
-def run_km(data, time_col, event_col, group_col, args=None):
+def run_km(
+    data: pd.DataFrame | dict[str, pd.DataFrame],
+    time_col: str | pd.Series,
+    event_col: str | pd.Series,
+    group_col: str | pd.Series,
+    args: dict[str, Any] | None = None,
+    *,
+    drop_cols: list[str] | None = None,
+) -> tuple[list[KaplanMeierFitter] | pd.DataFrame, str | None]:
+    """Fit survival curves using columns or sample-indexed Series.
+
+    :param drop_cols: metadata columns to exclude from the survival input.
+    """
     if args is None:
         args = {}
     kmdf = None
@@ -83,12 +107,22 @@ def run_km(data, time_col, event_col, group_col, args=None):
         kmdf = data
 
     if kmdf is not None:
-        kmf, summary = get_km_results(kmdf, group_col, time_col, event_col)
+        excluded = columns_to_drop(kmdf, drop_cols, "drop_cols")
+        kmdf, columns = bind_metadata(
+            kmdf, group_col=group_col, time_col=time_col, event_col=event_col
+        )
+        check_columns_in_data(kmdf, **columns)
+        kmdf = kmdf.drop(
+            columns=[col for col in excluded if col not in columns.values()]
+        )
+        kmf, summary = get_km_results(kmdf, **columns)
 
     return kmf, summary
 
 
-def get_km_results(df, group_col, time_col, event_col):
+def get_km_results(
+    df: pd.DataFrame, group_col: str, time_col: str, event_col: str
+) -> tuple[list[KaplanMeierFitter], str | None]:
     models = []
     summary_ = None
     summary_result = None
@@ -101,9 +135,7 @@ def get_km_results(df, group_col, time_col, event_col):
             kmf = KaplanMeierFitter()
             t = grouped_df[time_col]
             e = grouped_df[event_col]
-            kmf.fit(
-                t, event_observed=e, label=name + " (N=" + str(len(t.tolist())) + ")"
-            )
+            kmf.fit(t, event_observed=e, label=f"{name} (N={len(t)})")
             models.append(kmf)
 
         summary_ = multivariate_logrank_test(
@@ -122,7 +154,9 @@ def get_km_results(df, group_col, time_col, event_col):
     return models, summary_result
 
 
-def get_hazard_ratio_results(df, group_col, time_col, event_col):
+def get_hazard_ratio_results(
+    df: pd.DataFrame, group_col: str, time_col: str, event_col: str
+) -> list[NelsonAalenFitter]:
     models = []
     df = df[[event_col, time_col, group_col]].dropna()
     df[event_col] = df[event_col].astype("category")

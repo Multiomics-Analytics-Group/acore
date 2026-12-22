@@ -1,47 +1,55 @@
 # Acore Documentation
 
 ```{include} ./sections_readme/home_page.md
-:caption: VueGen
 :relative-docs: docs
 :relative-images:
 :start-line: 0
-:end-line: 40
+:end-line: 62
 ```
 
 ```{toctree}
 :maxdepth: 1
-:caption: Module examples
+:caption: Getting started
 :hidden:
 
-api_examples_module/index.md
-api_examples_module/0_inputs.ipynb
+getting_started/input_formats.ipynb
 ```
 
 ```{toctree}
 :maxdepth: 1
-:caption: Analysis examples
+:caption: API examples
 :hidden:
 
-examples_single_analysis/index.md
-examples_single_analysis/filter_metabolomics
-examples_single_analysis/normalization_analysis
-examples_single_analysis/batch_correction
-examples_single_analysis/imputation
-examples_single_analysis/imputation_metabolomics
-examples_single_analysis/exploratory_analysis
-examples_single_analysis/drift_correction
-examples_single_analysis/diff_regulation_anova_ttest_two_groups
-examples_single_analysis/diff_regulation_anova_more_than_two_groups
-examples_single_analysis/diff_regulation_ancova
-examples_single_analysis/enrichment_analysis
+api/overview
+api/exploratory_analysis/index.md
+api/preprocessing/index.md
+api/imputation/index.md
+api/diff_reg/index.md
+api/enrichment_analysis.ipynb
+api/network_analysis/index.md
+api/testing/index.md
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Analyses
+:hidden:
+
+analyses/overview.md
+analyses/quality_control.ipynb
+analyses/ovarian_cancer_enrichment.ipynb
+analyses/MTBLS13411_metabolomics.ipynb
+analyses/PRJNA1158806_transcriptomics.ipynb
+analyses/PXD040621 proteomics reanalysis </downloaded/PXD040621_analysis>
 ```
 
 ```{toctree}
 :maxdepth: 1
-:caption: Entire Reanalysis
+:caption: Method discussions
 :hidden:
 
-PXD040621 <downloaded/PXD040621_analysis>
+method_discussions/index
+method_discussions/index_enrichment
 ```
 
 ```{toctree}
@@ -49,10 +57,11 @@ PXD040621 <downloaded/PXD040621_analysis>
 :caption: Example dataset (preprocessing)
 :hidden:
 
-example_data/Download_PRIDE_data
-example_data/ovarian_cancer
-example_data/alzheimer_proteomics
-example_data/MTBLS13411
+example_data/overview.md
+example_data/index_proteomics.md
+example_data/index_metabolomics.md
+example_data/index_transcriptomics.md
+example_data/index_multiomics.md
 ```
 
 ```{toctree}
@@ -74,7 +83,7 @@ reference/acore
 :caption: MISC:
 :hidden:
 
-llms
+skills
 contributing
 authors
 history

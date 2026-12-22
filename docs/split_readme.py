@@ -36,9 +36,11 @@ def convert_gfm_to_sphinx(content, links):
     # Convert GFM admonitions (like > [!IMPORTANT] and > [!NOTE])
     content = re.sub(
         r"(^|\n)> \[!(\w+)\]([^\n]*)((?:\n> [^\n]*)*)",
-        lambda m: f"\n:::{{{m.group(2)}}}\n"  # Note the curly braces here
-        + re.sub(r"^> ", "", m.group(4), flags=re.MULTILINE).strip()
-        + "\n:::\n",
+        lambda m: (
+            f"\n:::{{{m.group(2)}}}\n"  # Note the curly braces here
+            + re.sub(r"^> ", "", m.group(4), flags=re.MULTILINE).strip()
+            + "\n:::\n"
+        ),
         content,
     )
 
@@ -106,7 +108,7 @@ def process_readme(readme_path, output_dir):
                 seen_files.add(filename)
             else:
                 with fpath.open("a") as f:
-                    f.write(myst_content)
+                    f.write(f"\n\n{myst_content}")
                 print(f"Appended to {filename}")
 
         else:

@@ -5,7 +5,9 @@ from sklearn import preprocessing
 
 
 # ! update docstring: example is not correct
-def median_zero_normalization(data, normalize="samples"):
+def median_zero_normalization(
+    data: pd.DataFrame, normalize: str | None = "samples"
+) -> pd.DataFrame:
     """
     This function normalizes each sample by using its median.
 
@@ -36,11 +38,17 @@ def median_zero_normalization(data, normalize="samples"):
 
 
 # ! Update docstring: example is not correct
-def median_normalization(data, normalize="samples"):
+def median_normalization(
+    data: pd.DataFrame, normalize: str | None = "samples"
+) -> pd.DataFrame:
     """
     This function normalizes each sample by using its median.
 
-    :param data:
+    :param data: pandas.DataFrame with numbers only, samples as rows and features as
+        columns. This function has no ``drop_cols`` parameter and fails on a text column such as
+        'sample' or 'group' (``Cannot convert [['P000' 'site_A' ...``). To normalize a
+        table that also has text columns, call ``normalize_data(data, method='median')``,
+        which normalizes the numeric columns and keeps the text columns in the result.
     :param str normalize: whether the normalization should be done by 'features' (columns)
                           or 'samples' (rows)
     :return: pandas.DataFrame.
@@ -66,7 +74,9 @@ def median_normalization(data, normalize="samples"):
     return norm_data
 
 
-def zscore_normalization(data, normalize="samples"):
+def zscore_normalization(
+    data: pd.DataFrame, normalize: str | None = "samples"
+) -> pd.DataFrame:
     """
     This function normalizes each sample by using its mean and standard deviation
     (mean=0, std=1).
@@ -98,7 +108,9 @@ def zscore_normalization(data, normalize="samples"):
     return norm_data
 
 
-def median_polish_normalization(data, max_iter=250):
+def median_polish_normalization(
+    data: pd.DataFrame, max_iter: int = 250
+) -> pd.DataFrame:
     """
     This function iteratively normalizes each sample and each feature to its
     median until medians converge.
@@ -136,7 +148,7 @@ def median_polish_normalization(data, max_iter=250):
     return norm_data
 
 
-def quantile_normalization(data) -> pd.DataFrame:
+def quantile_normalization(data: pd.DataFrame) -> pd.DataFrame:
     """
     Applies quantile normalization to each column in pandas.DataFrame.
 
@@ -166,7 +178,9 @@ def quantile_normalization(data) -> pd.DataFrame:
 
 # ToDo: check if fillna(0) is necessary for normalize. Imputation should be handled
 # separately.
-def linear_normalization(data, method="l1", normalize="samples") -> pd.DataFrame:
+def linear_normalization(
+    data: pd.DataFrame, method: str = "l1", normalize: str | None = "samples"
+) -> pd.DataFrame:
     """
     This function scales input data to a unit norm. For more information visit:
     https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.normalize.html

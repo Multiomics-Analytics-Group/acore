@@ -8,13 +8,12 @@ dynamic = ["version"]
 description = "A Python package with statistical functions to analyse multimodal molecular data"
 license = { text = "GNU General Public License v3" }
 readme = "README.rst"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
   "Natural Language :: English",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -27,7 +26,7 @@ dependencies = [
   "pandas<3.0.0", # ToDo: update to remove upper limit. Related to pinned pingouin version.
   "dsp-pandas",   # https://github.com/biosustain/dsp_pandas  (import dsp_pandas)
   # scientific computing
-  "scipy",
+  "scipy>=1.11.0",     # PR 111: fisher exact test odds ratio CI (1.10); deseq2 uses stats.false_discovery_control (1.11).
   "scikit-learn>=1.5",
   # enrichment analysis dependencies
   "gseapy!=1.1.5",
@@ -55,19 +54,20 @@ docs = [
   "sphinx-copybutton",
   "sphinx-llms-txt",
   # Multi-Omics-Analysis group package for visualisation of results in the documentation
-  "vuecore",
+  "vuecore>=0.3.2",
 ]
 dev = [
-  "black[jupyter]",
   "flake8",
   "ruff",
-  "isort",
   "pytest",
   "pytest-cov",
   "twine",
   "wheel",
   "jupytext",
   "ipykernel",
+  "pre-commit",
+  "snfpy",      # reference implementation, tests check acore.network_analysis.snfpy against it
+  "pydeseq2",   # reference version for acore.differential_regulation.deseq2 parity tests
 ]
 
 all = [ # Optional dependencies for all non-core analysis modules
@@ -81,8 +81,6 @@ all = [ # Optional dependencies for all non-core analysis modules
   # Kaplan-Meier-analysis dependencies
   "lifelines",
   "kmapper",
-  # network_analysis dependencies
-  "snfpy",
 ]
 
 [project.urls]
@@ -98,7 +96,9 @@ Documentation = "https://analytics-core.readthedocs.io/"
 # 1. Enable flake8-bugbear (`B`) rules
 # 2. Enable pycodestyle (`E`) errors and (`W`) warnings
 # 3. Pyflakes (`F`) errors
+# 4. Enable isort (`I`) rules: import sorting (replaces the isort package)
 # extend-select = ["E", "W", "F", "B"]
+extend-select = ["I"] # default rules (E4, E7, E9, F) plus import sorting
 # Ignore line length errors:
 # ignore = ["E501"]
 
@@ -109,9 +109,6 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools_scm]
 # https://setuptools-scm.readthedocs.io/ 
 # used to pick up the version from the git tags or the latest commit.
-
-[tool.isort]
-profile = "black"
 
 # [entrypoints]
 # console_scripts = {

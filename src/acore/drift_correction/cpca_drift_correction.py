@@ -11,10 +11,12 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
+from acore.utils import columns_to_drop
+
 logger = logging.getLogger(__name__)
 
 
-def check_missingness(df: pd.DataFrame, rows_to_check: list):
+def check_missingness(df: pd.DataFrame, rows_to_check: list) -> bool:
     """
     This function checks for NAs in the data frame inside some user-provided rows.
 
@@ -39,7 +41,12 @@ def check_missingness(df: pd.DataFrame, rows_to_check: list):
 
 
 def run_cpca_drift_correction(
-    df: pd.DataFrame, sample_rows, qc_rows, n_comps: int = 1
+    df: pd.DataFrame,
+    sample_rows: list,
+    qc_rows: list,
+    n_comps: int = 1,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     Corrects technical drift using Common Principal Components Analysis (CPCA).
@@ -52,11 +59,14 @@ def run_cpca_drift_correction(
     qc_rows     : list of QC row indices
     n_comps     : number of common principal components to remove (default 1)
 
+    drop_cols   : metadata columns to exclude from correction and output
+
     Returns
     -------
-    Full input DataFrame with corrected values applied to the intensity rows
+    Input features with corrected values applied to the intensity rows
     (sample_rows + qc_rows). Rows outside those arguments are returned unchanged.
     """
+    df = df.drop(columns=columns_to_drop(df, drop_cols, "drop_cols"))
     intensity_rows = sample_rows + qc_rows
 
     X = df.loc[intensity_rows].values.astype(float)  # shape: (n_samples, n_features)
@@ -83,7 +93,7 @@ def run_cpca_drift_correction(
     var_cpc = np.round(var_projected / np.sum(Xs**2), 3)[:n_comps]
     logger.info(
         "CPC explained variance: %s",
-        str(dict(zip([f"CPC{i+1}" for i in range(n_comps)], var_cpc))),
+        str(dict(zip([f"CPC{i + 1}" for i in range(n_comps)], var_cpc))),
     )
 
     W = cpcs[:, :n_comps]
@@ -99,10 +109,40 @@ def run_cpca_drift_correction(
 
 def cpca_centroid(
     df: pd.DataFrame,
-    sample_rows,  # list of row indices, OR dict {group_name: [row indices]}
+    # list of row indices, OR dict {group_name: [row indices]}
+    sample_rows: list | dict[str, list],
     qc_rows: list,
     log_transform: bool = True,
-):
+) -> float:
+    """
+    Measures how tightly the QC samples cluster after drift correction.
+
+    The QC rows and the sample rows are projected onto the first two principal
+    components, and the average Euclidean distance of the QC points to their own
+    centroid is returned. Pooled QCs are the same material, so after a good drift
+    correction they lie close together: compare the result for corrections with a
+    different ``n_comps`` in ``run_cpca_drift_correction`` and prefer the smallest.
+    The sample rows only shape the principal components; the distance is computed
+    for the QC points alone, also when ``sample_rows`` is a dict of groups.
+
+    Before the PCA, values are coerced to numbers, features (columns) with any
+    missing value in the selected rows are dropped, values are optionally
+    log-transformed with ``log1p`` after clipping negatives to zero, and each
+    feature is standardized. Row labels that are not in the index are skipped.
+
+    Parameters
+    ----------
+    df            : samples as rows, features as columns, e.g. the output of
+                    run_cpca_drift_correction
+    sample_rows   : list of sample row indices, or dict {group name: [row indices]}
+    qc_rows       : list of QC row indices, at least two
+    log_transform : apply log1p to the values before scaling (default True)
+
+    Returns
+    -------
+    Float: average distance of the QC points to their centroid on the first two
+    principal components; smaller means the QCs agree better.
+    """
     # Normalise sample_rows to a dict
     if isinstance(sample_rows, list):
         sample_groups = {"Samples": sample_rows}
