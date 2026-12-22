@@ -12,6 +12,7 @@ import os
 import re
 
 import gseapy as gp
+import numpy as np
 import pandas as pd
 from pandera.typing.pandas import DataFrame
 from scipy.stats.contingency import odds_ratio as _scipy_odds_ratio
@@ -24,6 +25,7 @@ from acore.enrichment_analysis.statistical_tests.kolmogorov_smirnov import (
 )
 from acore.multiple_testing import apply_pvalue_correction
 from acore.types.enrichment_analysis import EnrichmentAnalysisSchema
+from acore.utils import bind_metadata, columns_to_drop
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +42,7 @@ __all__ = [
     "run_kolmogorov_smirnov",
     "run_regulation_enrichment",
     "run_site_regulation_enrichment",
+    "run_ssgsea",
     "run_up_down_regulation_enrichment",
 ]
 
@@ -149,53 +152,73 @@ def run_up_down_regulation_enrichment(
     seed: int | None = None,
 ) -> DataFrame[EnrichmentAnalysisSchema]:
     """
+    Tests up- and downregulated features of a differential analysis for enriched terms.
+
     This function runs a simple enrichment analysis for significantly regulated proteins
     distinguishing between upregulation per group defined by the `groups`.
     Only overrepresentation is tested using one-sided Fisher's exact tests.
 
     :param pandas.DataFrame regulation_data: pandas.DataFrame resulting from differential regulation
-        analysis (CKG's regulation table).
+        analysis (CKG's regulation table), such as the result of ``run_ttest``: one row
+        per feature, with the feature ``identifier``, the two columns named in ``groups``,
+        the ``pval_col`` column and the ``log2fc_col`` column. It is not a membership
+        list with a 'group' column of 'foreground' and 'background' (that table is the
+        ``data`` of ``run_enrichment``) and not a table of measurements: both fail with
+        ``KeyError: 'group1'``.
     :param pandas.DataFrame annotation: pandas.DataFrame with annotations for features
-        (columns: 'annotation', 'identifier' (feature identifiers), and 'source').
-    :param str identifier: name of the column from annotation containing feature identifiers.
-    :param list[str] groups: column names from regulation_data containing group identifiers.
-            See `pandas.DataFrame.groupby`_ for more information.
-            
-            .. _pandas.DataFrame.groupby: https://pandas.pydata.org/pandas-docs/stable/\
-reference/api/pandas.DataFrame.groupby.html
+        (columns: 'annotation', 'identifier' (feature identifiers), and 'source'). Its
+        identifiers must be written exactly as in ``regulation_data``. If nothing is
+        enriched, the call fails with ``column 'terms' not in dataframe``. That happens
+        when no identifier matches, for example when one table has site-level names
+        such as 'AKT1~P31749_S495-1' and the other protein-level names such as
+        'AKT1~P31749'.
+    :param str identifier: name of the column with feature identifiers; both
+        ``regulation_data`` and ``annotation`` need a column of this name.
+    :param list[str] groups: the names of exactly two columns of ``regulation_data`` that
+        say which two groups a row compares. The default ``['group1', 'group2']`` fits the
+        result of ``run_ttest``. They are column names, not group labels such as 'EGF' or
+        'control', and one name such as ``['group']`` fails with ``groups should contains
+        exactly two columns``. They are passed to ``pandas.DataFrame.groupby``.
     :param str annotation_col: name of the column from annotation containing annotation terms.
-    :param str rejected_col: name of the column from regulation_data containing boolean for
-        rejected null hypothesis.
-    :param str group_col: column name for new column in annotation dataframe determining
-        if feature belongs to foreground or background.
+    :param str pval_col: name of the column of ``regulation_data`` with the p-values that
+        are compared with ``correction_alpha``. The default 'pval' is not a column of the
+        result of ``run_ttest``: pass ``pval_col='pvalue'`` (or 'padj') for it.
+    :param str group_col: name of a new column that is added to ``annotation`` to mark
+        each feature as foreground or background. It is an output name, so leave it at
+        'group'; do not pass an existing column such as 'source'.
+    :param str log2fc_col: name of the column of ``regulation_data`` with the log2 fold
+        changes. The default 'log2FC' is the column of the result of ``run_ttest``.
     :param str method: method used to compute enrichment
         (only 'fisher' is supported currently).
+    :param int min_detected_in_set: minimum number of regulated features a term needs.
     :param str correction: method to be used for multiple-testing correction.
         Use ``'efdr'`` to apply empirical FDR via permutation (requires
         ``permutations > 0``).
-    :param float alpha: adjusted p-value cutoff to define significance
+    :param float correction_alpha: p-value cutoff to define a regulated feature and
+        significance level of the correction.
     :param float lfc_cutoff: log fold-change cutoff to define practical significance
     :param int permutations: number of permutations used to estimate the empirical FDR
         when ``correction='efdr'``. Ignored for other correction methods.
-    :param int | None seed: seed of the random number generator used for the
+    :param int seed: seed of the random number generator used for the
         permutations when ``correction='efdr'``, for reproducible results.
     :return: DataFrame adhering to EnrichmentAnalysisSchema
     :rtype: DataFrame[EnrichmentAnalysisSchema]
 
     Example::
 
+        # regulation_data is the result of run_ttest; annotation has the columns
+        # 'identifier' and 'annotation'
         result = run_up_down_regulation_enrichment(
             regulation_data,
             annotation,
             identifier='identifier',
-            groups=['group1',
-            'group2'],
+            groups=['group1', 'group2'],
             annotation_col='annotation',
-            rejected_col='rejected',
-            group_col='group',
+            pval_col='pvalue',
+            log2fc_col='log2FC',
             method='fisher',
             correction='fdr_bh',
-            alpha=0.05,
+            correction_alpha=0.05,
             lfc_cutoff=1,
         )
     """
@@ -209,7 +232,6 @@ reference/api/pandas.DataFrame.groupby.html
     ret = []
     # In case of multiple comparisons this is used to get all possible combinations
     for g1, g2 in regulation_data.groupby(groups).groups:
-
         df = regulation_data.groupby(groups).get_group((g1, g2))
 
         df["up_pairwise_regulation"] = (df[pval_col] <= correction_alpha) & (
@@ -303,7 +325,7 @@ def run_regulation_enrichment(
         ``permutations > 0``).
     :param int permutations: number of permutations used to estimate the empirical FDR
         when ``correction='efdr'``. Ignored for other correction methods.
-    :param int | None seed: seed of the random number generator used for the
+    :param int seed: seed of the random number generator used for the
         permutations when ``correction='efdr'``, for reproducible results.
     :return: pandas.DataFrame with columns: 'terms', 'identifiers', 'foreground',
         'background', 'foreground_pop', 'background_pop', 'odds_ratio',
@@ -359,7 +381,11 @@ def run_regulation_enrichment(
         correction_alpha=correction_alpha,
         permutations=permutations,
         seed=seed,
-    ).convert_dtypes(convert_boolean=False)
+    )
+    # an infinite odds ratio (all detected features of a set are in the foreground)
+    # makes pandas warn while it checks whether the column can be cast to integers
+    with np.errstate(invalid="ignore"):
+        result = result.convert_dtypes(convert_boolean=False)
     return result
 
 
@@ -371,7 +397,7 @@ def run_enrichment(
     background_pop: int,
     min_detected_in_set: int = 2,
     annotation_col: str = "annotation",
-    group_col: str = "group",
+    group_col: str | pd.Series = "group",
     identifier_col: str = "identifier",
     method: str = "fisher",
     correction: str = "fdr_bh",
@@ -394,8 +420,8 @@ def run_enrichment(
         ``background_pop - foreground_pop`` features.
     :param int min_detected_in_set: minimum number of features in the foreground
     :param str annotation_col: name of the column containing annotation terms.
-    :param str group_col: name of column containing the group identifiers,
-                          e.g. specifying belonging to 'foreground' or 'background'.
+    :param group_col: column or Series indexed by the rows of data, labelling the
+        foreground and background.
     :param str identifier_col: name of column containing dependent variables identifiers.
     :param str method: method used to compute enrichment
                        (only 'fisher' is supported currently).
@@ -410,7 +436,7 @@ generated/statsmodels.stats.multitest.multipletests.html
     :param float correction_alpha: adjusted p-value cutoff to define significance.
     :param int permutations: number of permutations used to estimate the empirical FDR
         when ``correction='efdr'``. Ignored for other correction methods.
-    :param int | None seed: seed of the random number generator used for the
+    :param int seed: seed of the random number generator used for the
         permutations when ``correction='efdr'``, for reproducible results.
         Must be greater than 0 when ``correction='efdr'``.
     :return: pandas.DataFrame with columns: annotation terms, features,
@@ -460,6 +486,8 @@ generated/statsmodels.stats.multitest.multipletests.html
             "Left at zero so it is set explicitly to e.g. 10000."
         )
 
+    data, columns = bind_metadata(data, group_col=group_col)
+    group_col = columns["group_col"]
     terms = []
     ids = []
     pvalues = []
@@ -555,15 +583,17 @@ generated/statsmodels.stats.multitest.multipletests.html
 
 def run_ssgsea(
     data: pd.DataFrame,
-    annotation: str,
-    set_index: list[str] | None = None,
+    annotation: pd.DataFrame,
+    set_index: str | pd.Series | list[str | pd.Series] | None = None,
     annotation_col: str = "annotation",
     identifier_col: str = "identifier",
-    outdir: str = "tmp",
+    outdir: str | None = None,
     min_size: int = 15,
     max_size: int = 500,
     scale: bool = False,
     permutations: int = 0,
+    *,
+    drop_cols: list[str] | None = None,
 ) -> pd.DataFrame:
     """
     Project each sample within a data set onto a space of gene set enrichment scores using
@@ -573,15 +603,19 @@ def run_ssgsea(
 
     :param pd.DataFrame data: pandas.DataFrame with the quantified features
                               (i.e. subject x proteins)
-    :param str annotation: pandas.DataFrame with the annotation to be used in the
-                            enrichment (i.e. CKG pathway annotation file)
-    :param list[str] set_index: column/s to be used as index. Enrichment will be
+    :param pd.DataFrame annotation: table with the annotation to be used in the
+                                    enrichment (i.e. CKG pathway annotation file), in
+                                    long format: one row per feature and term, with the
+                                    term in ``annotation_col`` and the feature in
+                                    ``identifier_col``.
+    :param set_index: sample identifier columns or sample-indexed Series. Enrichment will be
         calculated for these values (i.e ["subject"] will return subjects x pathways
         matrix of enrichment scores)
+    :param drop_cols: metadata columns to exclude from enrichment.
     :param str annotation_col: name of the column containing annotation terms.
     :param str identifier_col: name of column containing dependent variables identifiers.
-    :param str out_dir: directory path where results will be stored
-        (default None, tmp folder is used)
+    :param str | None outdir: directory path where results will be stored
+        (default None, no result files are written)
     :param int min_size: minimum number of features (i.e. proteins) in enriched terms
         (i.e. pathways)
     :param int max_size: maximum number of features (i.e. proteins) in enriched terms
@@ -624,27 +658,25 @@ def run_ssgsea(
             permutations=0
         )
     """
-    df = data.copy()
-    if not os.path.exists(outdir):
+    excluded = columns_to_drop(data, drop_cols, "drop_cols")
+    if outdir is not None and not os.path.exists(outdir):
         os.makedirs(outdir)
 
-    # Comine columns to create a unique name for each set (?)
-    name = []
     if set_index is None:
         index = data.index.to_frame()
-        set_index = index.columns.tolist()
     else:
-        index = data[set_index]
-        df = df.drop(set_index, axis=1)
+        keys = set_index if isinstance(set_index, list) else [set_index]
+        data, metadata = bind_metadata(
+            data, **{f"sample_{i}": key for i, key in enumerate(keys)}
+        )
+        keys = list(metadata.values())
+        index = data[keys]
+        excluded.extend(keys)
 
-    for _, row in index.iterrows():
-        name.append(
-            "_".join(row[set_index].tolist())
-        )  # this assumes strings as identifiers
-
-    df["Name"] = name
+    name = index.astype(str).agg("_".join, axis=1).tolist()
+    df = data.drop(columns=excluded).set_axis(name)
     index.index = name
-    df = df.set_index("Name").transpose()
+    df = df.rename_axis("Name").T
 
     if annotation_col not in annotation:
         raise ValueError(

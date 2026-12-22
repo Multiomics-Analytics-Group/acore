@@ -1,4 +1,4 @@
-## Testing
+# Testing
 
 ```{toctree}
 :maxdepth: 1

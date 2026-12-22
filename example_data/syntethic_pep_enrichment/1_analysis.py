@@ -2,6 +2,7 @@
 # # Example of running up/down regulation enrichment analysis on synthetic peptide data
 # - load synthetic peptide data (can be manipulated to simulate different scenarios)
 # - extend annotations to duplicate proteins with peptides
+
 # %%
 from pathlib import Path
 
@@ -55,8 +56,8 @@ res = ea.run_up_down_regulation_enrichment(
 res
 
 # %% [markdown]
-# playing with the components of single test to understand
-# fisher exact test and how it works:
+# Playing with the components of single test to understand fisher exact
+# test and how it works:
 
 
 # %%
@@ -78,9 +79,9 @@ res = fisher_exact(
 print(f"Fisher exact test p-value: {res.pvalue:.4f}")
 
 # %% [markdown]
-# We have a population of M peptides of which n are upregulated in a condition
-# defining the foreground.
-# We find N peptides in a pathway of interest, of which x are in the foreground.
+# We have a population of M peptides of which n are upregulated in a
+# condition defining the foreground. We find N peptides in a pathway of interest, of
+# which x are in the foreground.
 # - fixed for a certain foreground and background population (constant)
 # - pathway size only inderectly taken into account through size of background population
 # - foreground population and number of peptides in foreground are important

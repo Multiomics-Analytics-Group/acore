@@ -20,7 +20,7 @@ many times (e.g., 10,000 times) — reassigning which values belong to which gro
 values that could arise purely by chance. Compare the observed statistic to this
 permuted/null distribution. The p-value is the proportion of permuted statistics that are
 as extreme or more extreme than the observed one using all the data and/or correct labels.
- If the observed effect is unusually
+If the observed effect is unusually
 large compared to the shuffled versions, that's evidence it's not just random noise.
 
 paired_permutation: For paired samples. Since pairing must be preserved, it doesn't
@@ -30,6 +30,7 @@ value is "cond1" vs "cond2" is arbitrary.
 
 chi2_permutation: For categorical data. It shuffles group membership (via _permute) and
 recomputes the chi-squared statistic on the resulting contingency table each time.
+
 indep_permutation: For independent samples. It pools and reshuffles values between group1
 and group2 (via _permute) since under the null there's no real distinction between the
 groups. In all three, the p-value is computed as the fraction of permuted statistics whose
@@ -39,6 +40,7 @@ observed).
 
 import warnings
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 from scipy.stats import (
@@ -53,6 +55,8 @@ from acore.types.permutation_test import PermutationResult
 
 from .internal_functions import _check_degeneracy, _contingency_table, _permute
 
+__all__ = ["chi2_permutation", "indep_permutation", "paired_permutation"]
+
 warnings.simplefilter("always", UserWarning)
 
 STATS_PAIRED: list[str] = [ttest_rel.__name__, wilcoxon.__name__]
@@ -63,8 +67,8 @@ def paired_permutation(
     cond2: np.ndarray,
     metric: str | Callable = "t-statistic",
     n_permutations: int = 10000,
-    rng: np.random.Generator = None,
-    **kwargs,
+    rng: np.random.Generator | None = None,
+    **kwargs: Any,
 ) -> dict:
     """
     Perform a permutation test for paired samples.
@@ -95,7 +99,10 @@ def paired_permutation(
     """
     # Validate input
     if cond1.shape != cond2.shape:
-        raise ValueError("Input arrays must have the same shape.")
+        raise ValueError(
+            "Input arrays must have the same shape, got "
+            f"cond1.shape={cond1.shape} and cond2.shape={cond2.shape}."
+        )
 
     if rng is None:
         rng = np.random.default_rng(seed=12345)
@@ -144,7 +151,9 @@ def paired_permutation(
         # postcondition check
         if not (permuted_diff == (new_cond1 - new_cond2)).all():
             raise ArithmeticError(
-                "Postcondition failed: Issue with permuted differences"
+                "Postcondition failed: the permuted conditions do not reproduce "
+                "the sign-flipped paired differences (new_cond1 - new_cond2 != "
+                "permuted_diff). Check the inputs for NaN or non-finite values."
             )
         # prep args and compute permuted metric
         if calculator.__name__ in STATS_PAIRED:
@@ -186,9 +195,9 @@ def paired_permutation(
 
 
 def chi2_permutation(
-    *groups,
+    *groups: np.ndarray,
     n_permutations: int = 10000,
-    rng: np.random.Generator = None,
+    rng: np.random.Generator | None = None,
 ) -> dict:
     """
     Perform a permutation test for categorical data using the chi-squared statistic.
@@ -248,8 +257,8 @@ def indep_permutation(
     group2: np.ndarray,
     metric: str | Callable = "t-statistic",
     n_permutations: int = 10000,
-    rng: np.random.Generator = None,
-    **kwargs,
+    rng: np.random.Generator | None = None,
+    **kwargs: Any,
 ) -> dict:
     """
     Perform a permutation test for independent samples.

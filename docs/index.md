@@ -1,7 +1,6 @@
 # Acore Documentation
 
 ```{include} ./sections_readme/home_page.md
-:caption: VueGen
 :relative-docs: docs
 :relative-images:
 :start-line: 0
@@ -27,6 +26,7 @@ api/preprocessing/index.md
 api/imputation/index.md
 api/diff_reg/index.md
 api/enrichment_analysis.ipynb
+api/network_analysis/index.md
 api/testing/index.md
 ```
 
@@ -36,7 +36,10 @@ api/testing/index.md
 :hidden:
 
 analyses/overview.md
+analyses/quality_control.ipynb
 analyses/ovarian_cancer_enrichment.ipynb
+analyses/MTBLS13411_metabolomics.ipynb
+analyses/PRJNA1158806_transcriptomics.ipynb
 analyses/PXD040621 proteomics reanalysis </downloaded/PXD040621_analysis>
 ```
 
@@ -57,6 +60,8 @@ method_discussions/index_enrichment
 example_data/overview.md
 example_data/index_proteomics.md
 example_data/index_metabolomics.md
+example_data/index_transcriptomics.md
+example_data/index_multiomics.md
 ```
 
 ```{toctree}

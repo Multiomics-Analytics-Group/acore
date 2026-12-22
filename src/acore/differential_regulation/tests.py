@@ -4,6 +4,7 @@ function starting with `run_`.
 """
 
 import re
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -11,11 +12,24 @@ import pingouin as pg
 import scipy.stats
 from statsmodels.formula.api import ols
 
-from acore.multiple_testing import (
-    apply_pvalue_correction,
-    apply_pvalue_permutation_fdrcorrection,
-    get_max_permutations,
-)
+from acore.differential_regulation.effect_sizes import eta_squared, omega_squared
+
+__all__ = [
+    "calc_means_between_groups",
+    "calc_ttest",
+    "calculate_ancova",
+    "calculate_anova",
+    "calculate_mixed_anova",
+    "calculate_pairwise_ttest",
+    "calculate_pvalue_from_tstats",
+    "calculate_repeated_measures_anova",
+    "calculate_thsd",
+    "calculate_ttest",
+    "complement_posthoc",
+    "eta_squared",
+    "omega_squared",
+    "pairwise_ttest_with_covariates",
+]
 
 
 # njab.stats.groups_comparision.py (partly renamed functions)
@@ -72,18 +86,28 @@ def calculate_ttest(
 ) -> tuple[float, float, float, float, float, float, float, str]:
     """
     Calculates the t-test for the means of independent samples belonging to two different
-    groups using scipy.stats.ttest_ind_.
-    
-    .. _scipy.stats.ttest_ind: \
-    https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html.
+    groups using `pingouin.ttest
+    <https://pingouin-stats.org/generated/pingouin.ttest.html>`_ or if non-parametric
+    Mann-Whitney U test using `pingouin.mwu
+    <https://pingouin-stats.org/generated/pingouin.mwu.html>`_.
 
     :param df: pandas dataframe with groups and subjects as rows and protein identifier
                as column.
     :param str condition1: identifier of first group.
     :param str condition2: ientifier of second group.
-    :param bool is_logged: data is logged transformed
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :param bool non_par: if True, normality and variance equality assumptions are checked
                          and non-parametric test Mann Whitney U test if not passed
+    :param bool paired: if True, perform a paired t-test
+    :param str tail: alternative hypothesis. Can be 'two-sided', 'greater' or 'less'
+    :param str correction: For unpaired two sample T-tests, specify whether or not to
+        correct for unequal variances using Welch separate variances T-test. If 'auto',
+        it will automatically uses Welch T-test when the sample sizes are unequal, as
+        recommended by Zimmerman 2004.
+    :param float r: Cauchy scale factor for computing the Bayes Factor.
+
     :return: Tuple with t-statistics, two-tailed p-value, mean of first group,
              mean of second group and logfc.
 
@@ -91,6 +115,7 @@ def calculate_ttest(
 
         result = calculate_ttest(df, 'group1', 'group2')
     """
+
     t = None
     pvalue = np.nan
     group1 = df[[condition1]].values
@@ -129,7 +154,7 @@ def calculate_ttest(
     return (t, pvalue, mean1, mean2, std1, std2, fc, test)
 
 
-def calculate_thsd(df, column, group="group", alpha=0.05, is_logged=True):
+def calculate_thsd(df, column, group, alpha=0.05, is_logged=True):
     """
     Pairwise Tukey-HSD posthoc test using pingouin.pairwise_tukey_.
 
@@ -140,6 +165,9 @@ def calculate_thsd(df, column, group="group", alpha=0.05, is_logged=True):
     :param str column: column containing the protein identifier
     :param str group: column label containing the between factor
     :param float alpha: significance level
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :return: Pandas dataframe.
 
     Example::
@@ -168,10 +196,11 @@ def calculate_thsd(df, column, group="group", alpha=0.05, is_logged=True):
 def calculate_pairwise_ttest(
     df: pd.DataFrame,
     column: str,
-    subject: str = "subject",
-    group: str = "group",
+    group: str,
+    subject: str | None = None,
     correction: str = "none",
     is_logged: bool = True,
+    paired: bool = False,
 ) -> pd.DataFrame:
     """
     Performs pairwise t-test using pingouin, as a posthoc test,
@@ -182,9 +211,18 @@ def calculate_pairwise_ttest(
 
     :param df: pandas dataframe with subject and group as rows and protein identifier as column.
     :param str column: column label containing the dependant variable
-    :param str subject: column label containing subject identifiers
-    :param str group: column label containing the between factor
+    :param str group: column label containing the between factor, or the within
+                      factor if ``paired`` is True
+    :param subject: column label containing subject identifiers. Required if
+                    ``paired`` is True, not used otherwise.
     :param str correction: method used for testing and adjustment of p-values.
+    :param bool paired: if True, ``group`` holds repeated measurements of each
+                        subject and the t-tests are paired by ``subject``; subjects
+                        missing a measurement are left out. If False, the groups are
+                        independent and ``subject`` is not used.
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :return: Pandas dataframe with means, standard deviations, test-statistics, 
              degrees of freedom and effect size columns.
 
@@ -192,7 +230,6 @@ def calculate_pairwise_ttest(
 
         result = calculate_pairwise_ttest(df,
                                           'protein a',
-                                          subject='subject',
                                           group='group',
                                           correction='none'
                 )
@@ -231,10 +268,14 @@ def calculate_pairwise_ttest(
         "posthoc BF10",
         "posthoc effsize",
     ]
+    if paired and subject is None:
+        raise ValueError("A paired t-test needs the subject column: pass subject.")
+    # pingouin pairs the samples of one subject only for a within factor
+    factor = {"within": group} if paired else {"between": group}
     # equivalent to calling `pg.pairwise_tests(data=df, ...)`
     posthoc = df.pairwise_tests(
         dv=column,
-        between=group,
+        **factor,
         subject=subject,
         effsize="hedges",
         return_desc=True,
@@ -255,6 +296,9 @@ def complement_posthoc(posthoc, identifier, is_logged):
     :param posthoc: pandas dataframe from posthoc test. Should have at least columns
                     'mean(group1)' and 'mean(group2)'.
     :param str identifier: feature identifier.
+    :param bool is_logged: whether data is log-transformed. Only affects how fold changes
+        (``FC``, ``log2FC``) are computed and reported; test statistics and p-values are
+        always computed on the data as given and the data is never transformed
     :return: Pandas dataframe with additional columns 'identifier', 'log2FC' and 'FC'.
     """
     posthoc["identifier"] = identifier
@@ -267,7 +311,7 @@ def complement_posthoc(posthoc, identifier, is_logged):
     return posthoc
 
 
-def calculate_anova(df: pd.DataFrame, column: str, group: str = "group"):
+def calculate_anova(df: pd.DataFrame, column: str, group: str):
     """
     Calculates one-way ANOVA using pingouin.
 
@@ -286,17 +330,26 @@ def calculate_anova(df: pd.DataFrame, column: str, group: str = "group"):
 def calculate_ancova(
     data: pd.DataFrame,
     column: str,
-    group: str = "group",
+    group: str,
     covariates: list[str] | None = None,
 ):
     """
     Calculates one-way ANCOVA using pingouin.
 
-    :param df: pandas dataframe with group as rows and protein identifier as column
-    :param str column: name of the column in df to run ANOVA on
-    :param str group: column with group identifiers
-    :param list covariates: list of covariates (columns in df)
+    :param data: pandas dataframe with group as rows and protein identifier as column.
+    :param str column: name of the one measurement column in data to run ANOVA on, for
+                       example 'CRP'. It must be a different column from ``group`` and
+                       from every covariate: ``column='arm', group='arm'`` fails with
+                       ``categorical data cannot be >1-dimensional``.
+    :param str group: column with group identifiers, as written in the table header
+    :param list covariates: list of covariates (columns in data), always a list of
+                            column names, for example ``['age']``
     :return: Tuple with column, F-statistics and p-value.
+
+    Example::
+
+        # columns: arm, age, CRP, IL6 and more measurements
+        result = calculate_ancova(data, column='CRP', group='arm', covariates=['age'])
     """
     if covariates is None:
         covariates = []
@@ -311,7 +364,7 @@ def calculate_ancova(
 
 
 def calculate_repeated_measures_anova(
-    df: pd.DataFrame, column: str, subject: str = "subject", within: str = "group"
+    df: pd.DataFrame, column: str, subject: str, within: str
 ):
     """
     One-way and two-way repeated measures ANOVA using pingouin stats.
@@ -347,9 +400,11 @@ def calculate_repeated_measures_anova(
         t, pvalue = aov_result.loc[0, ["F", "p-unc"]].values.tolist()
         df1, df2 = aov_result["DF"]
     except Exception as e:  # noqa: BLE001
-        print(
-            f"Repeated measurements Anova for column: {column} could not be calculated."
-            f" Error {e}"
+        warnings.warn(
+            f"Repeated measurements Anova for column: {column} could not be"
+            f" calculated and NaN is returned. Error: {e}",
+            RuntimeWarning,
+            stacklevel=2,
         )
 
     return (column, df1, df2, t, pvalue)
@@ -358,9 +413,9 @@ def calculate_repeated_measures_anova(
 def calculate_mixed_anova(
     df: pd.DataFrame,
     column: str,
-    subject: str = "subject",
-    within: str = "group",
-    between: str = "group2",
+    subject: str,
+    within: str,
+    between: str,
 ):
     """
     One-way and two-way repeated measures ANOVA using pingouin stats.
@@ -394,6 +449,10 @@ def calculate_mixed_anova(
         aov_result["identifier"] = column
     except Exception as e:  # noqa: BLE001
         print(f"Mixed Anova for column: {column} could not be calculated. Error {e}")
+        # empty result with expected columns, so callers can still concatenate
+        return pd.DataFrame(
+            columns=["identifier", "DF1", "DF2", "F", "p-unc", "Source"]
+        )
 
     return aov_result[["identifier", "DF1", "DF2", "F", "p-unc", "Source"]]
 
@@ -401,7 +460,11 @@ def calculate_mixed_anova(
 def pairwise_ttest_with_covariates(
     df: pd.DataFrame, column: str, group: str, covariates: list[str], is_logged: bool
 ):
-    """Pairwise t-test with covariates using statsmodels."""
+    """Pairwise t-test with covariates using statsmodels.
+
+    ``is_logged`` only affects how fold changes (``FC``, ``log2FC``) are computed and
+    reported; p-values are always computed on the data as given.
+    """
     formula = f"Q('{column}') ~ C(Q('{group}'))"
     for c in covariates:
         formula += f" + Q('{c}')"
@@ -445,119 +508,23 @@ def pairwise_ttest_with_covariates(
     return pw
 
 
-def format_anova_table(
-    df: pd.DataFrame,
-    aov_results: list[tuple],
-    pairwise_results,
-    pairwise_cols,
-    group: str,
-    permutations: int,
-    alpha: float,
-    correction: str,
-) -> pd.DataFrame:
-    """
-    Performs p-value correction (permutation-based and FDR) and converts pandas dataframe
-    into final format.
-
-    :param df: pandas dataframe with samples as rows and protein identifiers as columns
-               (with additional columns 'group', 'sample' and 'subject').
-    :param list[tuple] aov_results: list of tuples with anova results (one tuple per feature).
-    :param list[dataframes] pairwise_results: list of pandas dataframes with
-                                              posthoc tests results
-    :param str group: column with group identifiers
-    :param float alpha: error rate for multiple hypothesis correction
-    :param int permutations: number of permutations used to estimate false discovery rates
-    :return: Pandas dataframe
-    """
-    columns = ["identifier", "dfk", "dfn", "F-statistics", "pvalue"]
-    scores = pd.DataFrame(aov_results, columns=columns)
-    scores = scores.set_index("identifier")
-    corrected = False
-    # FDR correction
-    if permutations > 0:
-        max_perm = get_max_permutations(df, group=group)
-        if max_perm >= 10:
-            permutations = min(permutations, max_perm)
-            observed_pvalues = scores.pvalue
-            count = apply_pvalue_permutation_fdrcorrection(
-                df,
-                observed_pvalues,
-                group=group,
-                alpha=alpha,
-                permutations=permutations,
-            )
-            scores = scores.join(count)
-            scores["correction"] = f"permutation FDR ({permutations} perm)"
-            corrected = True
-
-    if not corrected:
-        _, padj = apply_pvalue_correction(
-            scores["pvalue"].tolist(), alpha=alpha, method=correction
-        )
-        scores["correction"] = "FDR correction BH"
-        scores["padj"] = padj
-        corrected = True
-    # ! scores is omnibus result
-    res = pd.DataFrame(pairwise_results, columns=pairwise_cols).set_index("identifier")
-    if not res.empty:
-        res = res.join(scores[["F-statistics", "pvalue", "padj"]].astype("float"))
-        res["correction"] = scores["correction"]
-    else:
-        res = scores
-        res["log2FC"] = np.nan
-
-    res = res.reset_index()
-    if {"group1", "group2"}.issubset(res.columns):
-        res["posthoc comparison"] = (
-            res["group1"].astype(str) + "~~" + res["group2"].astype(str)
-        )
-    res["rejected"] = res["padj"] < alpha
-    # ! double check this
-    if "posthoc pvalue" in res.columns:
-        res["-log10 posthoc pvalue"] = [
-            -np.log10(x) for x in res["posthoc pvalue"].values
-        ]
-    if "pvalue" in res.columns:
-        res["-log10 pvalue"] = [-np.log10(x) for x in res["pvalue"].values]
-
-    return res
-
-
 def calculate_pvalue_from_tstats(tstat, dfn):
     """
     Calculate two-tailed p-values from T- or F-statistics.
 
-    tstat: T/F distribution
-    dfn: degrees of freedrom *n* (values) per protein (keys),
-         i.e. number of obervations - number of groups (dict)
+    Parameters
+    ----------
+    tstat : array-like
+        T/F distribution.
+    dfn : dict
+        Degrees of freedom *n* (values) per protein (keys), i.e. number of
+        observations - number of groups.
+
+    Returns
+    -------
+    array-like
+        Two-tailed p-values.
     """
     pval = scipy.stats.t.sf(np.abs(tstat), dfn) * 2
 
     return pval
-
-
-def eta_squared(aov: pd.DataFrame) -> pd.DataFrame:
-    """
-    Calculates the effect size using Eta-squared.
-
-    :param aov: pandas dataframe with anova results from statsmodels.
-    :return: Pandas dataframe with additional Eta-squared column.
-    """
-    aov["eta_sq"] = "NaN"
-    aov["eta_sq"] = aov[:-1]["sum_sq"] / sum(aov["sum_sq"])
-    return aov
-
-
-def omega_squared(aov: pd.DataFrame) -> pd.DataFrame:
-    """
-    Calculates the effect size using Omega-squared.
-
-    :param aov: pandas dataframe with anova results from statsmodels.
-    :return: Pandas dataframe with additional Omega-squared column.
-    """
-    mse = aov["sum_sq"][-1] / aov["df"][-1]
-    aov["omega_sq"] = "NaN"
-    aov["omega_sq"] = (aov[:-1]["sum_sq"] - (aov[:-1]["df"] * mse)) / (
-        sum(aov["sum_sq"]) + mse
-    )
-    return aov

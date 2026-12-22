@@ -3,13 +3,21 @@ Functions for metabolomics drift correction.
 """
 
 import logging
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
 from scipy.interpolate import CubicSpline
 from statsmodels.nonparametric.smoothers_lowess import lowess
 
+from acore.utils import columns_to_drop
+
 logger = logging.getLogger(__name__)
+
+
+class LoessDriftCurve(NamedTuple):
+    drift_curve: np.ndarray
+    best_alpha: float
 
 
 def filter_features_by_qc(
@@ -39,7 +47,7 @@ def filter_features_by_qc(
     :raises ValueError:
         If `threshold` is not between 0 and 1.
 
-    **Example**
+    **Example**::
 
         import pandas as pd
         import numpy as np
@@ -71,19 +79,20 @@ _DEFAULT_ALPHA_CANDIDATES = np.arange(0.4, 1.01, 0.05)
 
 
 def qc_rlsc_loess(
-    x_qc,
-    y_qc,
-    x_all,
-    always_use_default=False,
-    default=0.75,
-    alpha_candidates=None,
-):
+    x_qc: np.ndarray,
+    y_qc: np.ndarray,
+    x_all: np.ndarray,
+    always_use_default: bool = False,
+    default: float = 0.75,
+    alpha_candidates: list[float] | np.ndarray | None = None,
+) -> LoessDriftCurve:
     """
     Estimate a QC-based drift curve using LOESS smoothing with
     leave-one-out cross-validation (LOOCV) to select the optimal
     smoothing span (alpha).
 
     This function:
+
     1. Tests multiple LOESS spans (alpha values).
     2. Fits LOESS to QC points for each candidate span.
     3. Performs LOOCV to compute prediction error for each span.
@@ -117,6 +126,8 @@ def qc_rlsc_loess(
         are clamped to the nearest in-range LOESS value.
     best_alpha : float
         The alpha value producing the lowest LOOCV error.
+
+    Both values are the fields of the returned ``LoessDriftCurve`` named tuple.
 
     Notes
     -----
@@ -189,24 +200,27 @@ def qc_rlsc_loess(
     drift_curve[x_all > x_max] = loess_fit_sorted[-1]
     drift_curve = np.clip(drift_curve, a_min=1e-6, a_max=None)  # Ensure no negatives
 
-    return drift_curve, best_alpha
+    return LoessDriftCurve(drift_curve=drift_curve, best_alpha=best_alpha)
 
 
 def run_loess_drift_correction(
-    data,
-    qc_rows,
-    sample_rows,
+    data: pd.DataFrame,
+    qc_rows: list[str],
+    sample_rows: list[str],
     sample_order: pd.DataFrame,
     filter_percent: float | None = None,
     qc_min_threshold: int = 4,
-    always_use_default=False,
-    default=0.75,
-):
+    always_use_default: bool = False,
+    default: float = 0.75,
+    *,
+    drop_cols: list[str] | None = None,
+) -> tuple[pd.DataFrame, dict[str, dict]]:
     """
     Perform QC-based drift correction across multiple features using
     LOESS regression and spline interpolation.
 
     For each feature:
+
     1. Extract QC intensities and corresponding injection order.
     2. Optionally filter features based on QC completeness.
     3. Compute QC relative standard deviation (RSD).
@@ -243,10 +257,13 @@ def run_loess_drift_correction(
         Default alpha to use when `always_use_default=True` or when LOOCV fails.
         Defaults to 0.75.
 
+    drop_cols : list of str, optional
+        Metadata columns to exclude from correction and output.
+
     Returns
     -------
     corrected_df : pandas.DataFrame
-        Full input DataFrame with corrected values applied to
+        Input features with corrected values applied to
         sample_rows + qc_rows. Rows outside those arguments are
         returned unchanged. Features that fail QC requirements are
         returned unchanged.
@@ -269,8 +286,8 @@ def run_loess_drift_correction(
       unchanged.
     - Sample names in `data` and `sample_order` must match exactly.
     """
-    df_out = data.copy()
-    df = data.copy()
+    df_out = data.drop(columns=columns_to_drop(data, drop_cols, "drop_cols"))
+    df = df_out
     correction_info = {}  # Feature name -> dict with 'alpha' and 'drift_curve'
     all_rows = sample_rows + qc_rows
 
@@ -307,7 +324,6 @@ def run_loess_drift_correction(
 
     # Loop through all features (columns) in filtered df
     for feature_name, col in df.loc[all_rows].items():
-
         # Y VALUES ARE INTENSITIES
         # X VALUES ARE RUN ORDER IDX
 
@@ -368,8 +384,8 @@ def run_loess_drift_correction(
                 y_all.copy()
             )  # Preserve original values where correction is not possible
             corrected[valid_mask] = (
-                y_all[valid_mask] / drift_curve[valid_mask]
-            ) * median_qc  # Only valid positions get corrected; skipped samples retain original intensity
+                (y_all[valid_mask] / drift_curve[valid_mask]) * median_qc
+            )  # Only valid positions get corrected; skipped samples retain original intensity
 
             corrected_df[feature_name] = corrected
 

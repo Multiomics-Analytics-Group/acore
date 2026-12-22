@@ -60,7 +60,7 @@ from acore.imputation_analysis import (
 def plot_umap(X_scaled, y, meta_column=None, random_state=42) -> plt.Axes:
     """Fit and plot UMAP embedding with two components with colors defined by meta_column."""
     embedding = acore.decomposition.umap.run_umap(
-        X_scaled, y, random_state=random_state
+        X_scaled, group=y, random_state=random_state
     )
     if meta_column is None:
         meta_column = y.name
@@ -376,7 +376,7 @@ fig.tight_layout()
 imputation_normal_distribution(
     data=omics_and_meta,
     drop_cols=meta_cols,
-    group=group,
+    group=omics_and_meta[group],
 )
 
 # %% [markdown]

@@ -1,4 +1,4 @@
-## Exploratory Analysis
+# Exploratory Analysis
 
 ```{toctree}
 :maxdepth: 1

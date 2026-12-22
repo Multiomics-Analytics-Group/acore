@@ -57,7 +57,7 @@ def plot_tic(
 
 
 # %% [markdown]
-# #### Data preparation
+# ## Data preparation
 # Load in your data. The example data set can be found in
 # `example_data/DidacMauricio_hilic`.
 
@@ -107,7 +107,7 @@ samples = [label for label in data.index if label not in blanks and label not in
 
 print(
     "Checking... all group labels accounted for in our lists:"
-    f" {(len(blanks)+len(qcs)+len(samples)) == len(data.index)}"
+    f" {(len(blanks) + len(qcs) + len(samples)) == len(data.index)}"
 )
 
 samples_a = [idx for idx in data.index if idx.startswith("AAA")]
@@ -115,7 +115,7 @@ samples_p = [idx for idx in data.index if idx.startswith("P")]
 
 print(
     "Checking... all sample names accounted for in our lists: "
-    f"{(len(samples_a)+len(samples_p)) == len(samples)}"
+    f"{(len(samples_a) + len(samples_p)) == len(samples)}"
 )
 
 s_groups = pd.Series("other", index=data.index)
@@ -128,7 +128,7 @@ s_groups.loc[blanks] = "blanks"
 # Now we are ready to filter our data.
 
 # %% [markdown]
-# ### Filtering by missingness: 80%-rule
+# ## Filtering by missingness: 80%-rule
 #
 # The 80%-rule filters out features with too much missingness from our data. More
 # specifically, if for a feature, more than 20% of the data is missing across all sample
@@ -160,7 +160,7 @@ print(
     f"Num. of features after filtering: {data_missingness_80_classic.shape[1]}"
 )
 print(
-    f"Difference: {data.shape[1]-data_missingness_80_classic.shape[1]} features removed."
+    f"Difference: {data.shape[1] - data_missingness_80_classic.shape[1]} features removed."
 )
 
 # %% [markdown]
@@ -178,7 +178,7 @@ print(
     f"Num. of features after filtering: {data_missingness_60_classic.shape[1]}"
 )
 print(
-    f"Difference: {data.shape[1]-data_missingness_60_classic.shape[1]} features removed."
+    f"Difference: {data.shape[1] - data_missingness_60_classic.shape[1]} features removed."
 )
 
 # %% [markdown]
@@ -228,11 +228,13 @@ print(
     .T[["samples_a", "samples_p"]]
     .sort_values(by=["samples_a", "samples_p"], ascending=[False, True])
     .assign(
-        global_average=lambda df: df.multiply(
-            s_groups.value_counts().loc[["samples_a", "samples_p"]], axis="columns"
+        global_average=lambda df: (
+            df.multiply(
+                s_groups.value_counts().loc[["samples_a", "samples_p"]], axis="columns"
+            )
+            .sum(axis=1)
+            .div(s_groups.value_counts().loc[["samples_a", "samples_p"]].sum())
         )
-        .sum(axis=1)
-        .div(s_groups.value_counts().loc[["samples_a", "samples_p"]].sum())
     )
 )
 
@@ -250,7 +252,7 @@ counts = s_groups.value_counts()
 
 
 # %% [markdown]
-# ### Filtering by Coefficient of Variation (CV)
+# ## Filtering by Coefficient of Variation (CV)
 
 # %% [markdown]
 # In this method, we are taking into account the quality control (QC) samples.
@@ -272,10 +274,10 @@ print(
     f"Num. of features before filtering: {data.shape[1]}\n"
     f"Num. of features after filtering: {data_cv.shape[1]}"
 )
-print(f"Difference: {data.shape[1]-data_cv.shape[1]} features removed.")
+print(f"Difference: {data.shape[1] - data_cv.shape[1]} features removed.")
 
 # %% [markdown]
-# ### Filtering with the blanks control: Removing background noise and carryover
+# ## Filtering with the blanks control: Removing background noise and carryover
 #
 # This method removes features that have too high intensities in the blanks control,
 # measured by the ratio of the mean intensity in blanks to the mean intensity in
@@ -305,7 +307,7 @@ print(
     f"Num. of features before filtering: {data.shape[1]}\n"
     f"Num. of features after filtering: {data_blanks_05.shape[1]}"
 )
-print(f"Difference: {data.shape[1]-data_blanks_05.shape[1]} features removed.")
+print(f"Difference: {data.shape[1] - data_blanks_05.shape[1]} features removed.")
 
 plot_tic(
     data_blanks_05,
@@ -326,7 +328,7 @@ print(
     f"Num. of features before filtering: {data.shape[1]}\n"
     f"Num. of features after filtering: {data_blanks_01.shape[1]}"
 )
-print(f"Difference: {data.shape[1]-data_blanks_01.shape[1]} features removed.")
+print(f"Difference: {data.shape[1] - data_blanks_01.shape[1]} features removed.")
 
 plot_tic(
     data_blanks_01,

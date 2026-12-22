@@ -42,13 +42,14 @@ def fetch_annotations(
     job_id = submit_id_mapping(from_db="UniProtKB_AC-ID", to_db="UniProtKB", ids=ids)
     # tsv used here to return a DataFrame. Maybe other formats are availale at some points
     _format = "tsv"
-    if check_id_mapping_results_ready(job_id):
-        link = get_id_mapping_results_link(job_id)
-        # add fields to the link to get more information
-        # From and Entry (accession) are the same for UniProt IDs.
-        results = get_id_mapping_results_search(
-            link + f"?fields={fields}&format={_format}"
+    if not check_id_mapping_results_ready(job_id):
+        raise ValueError(
+            f"UniProt id mapping job {job_id} finished with no results and no failed ids."
         )
+    link = get_id_mapping_results_link(job_id)
+    # add fields to the link to get more information
+    # From and Entry (accession) are the same for UniProt IDs.
+    results = get_id_mapping_results_search(link + f"?fields={fields}&format={_format}")
     header = results.pop(0).split("\t")
     results = [line.split("\t") for line in results]
     df = pd.DataFrame(results, columns=header)
@@ -102,11 +103,18 @@ def process_annotations(annotations: pd.DataFrame, fields: str) -> pd.DataFrame:
         annotations = annotations.explode("annotation").reset_index(drop=True)
         annotations = annotations.dropna(subset=["annotation"])
         annotations["annotation"] = annotations["annotation"].str.strip().dropna()
-    if annotations["annotation"].isna().sum() > 0:
-        raise ValueError("There are still NaN values in the annotation column.")
-    if not annotations["annotation"].str.contains(";").sum() == 0:
+    n_nan = int(annotations["annotation"].isna().sum())
+    if n_nan > 0:
+        nan_rows = annotations.index[annotations["annotation"].isna()].tolist()
         raise ValueError(
-            "There are still semicolon-separated values in the annotation column."
+            f"There are still {n_nan} NaN values in the annotation column "
+            f"(rows {nan_rows[:10]})."
+        )
+    n_semicolons = int(annotations["annotation"].str.contains(";").sum())
+    if n_semicolons != 0:
+        raise ValueError(
+            f"There are still {n_semicolons} semicolon-separated values in the "
+            "annotation column."
         )
     # if go, go_f, go_c, go_p are all fetched, there will be duplicates. Only keep one.
     annotations = annotations.drop_duplicates(

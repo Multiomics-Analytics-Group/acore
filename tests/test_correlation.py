@@ -3,6 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 import pingouin as pg
+import pytest
 from scipy import stats
 
 import acore.correlation_analysis as ca
@@ -86,6 +87,33 @@ class TestCalculateCorrelations(unittest.TestCase):
         self.assertAlmostEqual(result[2], expected_result["r"].values[0])
         self.assertAlmostEqual(result[3], expected_result["pval"].values[0])
         self.assertEqual(result[4], expected_result["dof"].values[0])
+
+
+def test_calculate_correlations_unknown_method_raises():
+    # Given two arrays and a method that is not supported
+    x = np.array([1.0, 2.0, 3.0, 4.0])
+    y = np.array([2.0, 1.0, 4.0, 3.0])
+
+    # When the correlation is calculated
+    with pytest.raises(ValueError) as error:
+        ca.calculate_correlations(x, y, method="kendall")
+
+    # Then the message names the method and the supported ones
+    assert "kendall" in str(error.value)
+    assert "pearson" in str(error.value)
+
+
+def test_run_efficient_correlation_unknown_method_raises():
+    # Given a table and a method that is not supported
+    df = pd.DataFrame(data)
+
+    # When the correlations are calculated
+    with pytest.raises(ValueError) as error:
+        ca.run_efficient_correlation(df, method="kendall")
+
+    # Then the message names the method and the supported ones
+    assert "kendall" in str(error.value)
+    assert "spearman" in str(error.value)
 
 
 def test_run_efficient_correlation_pearson():

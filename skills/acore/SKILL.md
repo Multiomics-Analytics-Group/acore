@@ -30,12 +30,11 @@ from acore.multiple_testing import apply_pvalue_correction
 
 ## DataFrame conventions (read before writing any call)
 
-- **Shape**: wide numeric matrix (rows = samples, columns = features), plus metadata columns.
-  Most `run_*` functions expect metadata columns named `sample`, `subject`, and `group`.
-- **`drop_cols`**: non-numeric/metadata columns to exclude. Defaults to `None` (drop nothing) —
-  **always pass it explicitly**, or metadata columns are treated as features. The `group` column
-  is named separately and does not go in `drop_cols`.
-- **`group`**: the column holding the condition/class label used for comparisons.
+- Use a wide DataFrame with samples as rows and features as columns.
+- Pass `group="condition"` to read a metadata column from the input table, or
+  `group=metadata["condition"]` when the labels are stored separately. Use the same
+  sample identifiers in both indices.
+- Pass other metadata columns in `drop_cols` to exclude them from the analysis.
 - **`correction`**: multiple-testing method; default `"fdr_bh"`. Keep it unless there is a reason.
 - **`is_logged`**: whether values are already log-transformed. Differential functions assume
   `True`; setting it wrong silently corrupts log2FC.
@@ -49,10 +48,11 @@ Load → normalize → impute → test → correct → enrich. Snippets are in
 
 | Step | acore code | Snippet |
 |---|---|---|
-| Normalize | `normalization.normalize_data(features, method="median")` (feature columns only) | §1 |
+| Normalize | `normalization.normalize_data(df, method="median", drop_cols=meta_cols)` | §1 |
 | Impute (KNN) | `imputation_analysis.imputation_KNN(df, ...)` | §2 |
 | ANOVA | `differential_regulation.run_anova(df, group="group")` | §3 |
-| t-test | `differential_regulation.run_ttest(df, c1, c2)` | §4 |
+| t-test | `differential_regulation.run_ttest(df, group="group", condition1=c1, condition2=c2)` | §4 |
+| DESeq2 (raw RNA-seq counts) | `differential_regulation.run_deseq2(df, group="group", condition1=c1, condition2=c2)` | — |
 | p-value correction | `multiple_testing.apply_pvalue_correction(pvals, method="fdr_bh")` | §5 |
 | UniProt annotations | `io.uniprot.fetch_annotations(ids, ...)` | §6 |
 | Up/down enrichment | `enrichment_analysis.run_up_down_regulation_enrichment(...)` | §7 |
@@ -61,13 +61,17 @@ Load → normalize → impute → test → correct → enrich. Snippets are in
 | Batch correction | `batch_correction.combat_batch_correction(df, batch_col)` | §10 |
 | Coefficient of variation | `exploratory_analysis.variation.calculate_coefficient_variation(df)` | §11 |
 | Enrichment plot | `vuecore.viz.get_enrichment_plots(...)` | §12 |
+| Sample QC table | `exploratory_analysis.qc.sample_qc(np.log2(df), group=groups)` | see `acore_api.md` |
+| Feature QC table | `exploratory_analysis.qc.feature_qc(df, group=groups, qc="QC", blank="Blank")` | see `acore_api.md` |
 | PCA | `exploratory_analysis.decomposition.run_pca(df, group="group")` | see `acore_api.md` |
 
-Two defaults bite on data that isn't in acore's canonical shape: `drop_cols=None` drops nothing,
-and `run_ttest` defaults to `subject="subject"`, which groups on a `subject` column — a `KeyError`
-if the frame has none. Pass `subject=None` for unpaired t-tests. `run_anova` differs: it defaults
-to `subject=None`, so it never detects pairing on its own; name the subject column explicitly for
-a paired/repeated-measures design.
+acore does not guess the grouping columns: `group` (and `within`/`between`, the `subject` of the
+repeated-measures tests) has no default where a test needs it, so name the column every time.
+Where a grouping is optional (PCA/t-SNE/UMAP, missingness filters, `run_correlation`) it defaults
+to `None`, meaning no grouping. `drop_cols=None` drops nothing. `run_anova`/`run_ttest`/
+`run_ancova` default to `subject=None` (unpaired); pass the subject column for a paired
+design. A text column left in the table, such as `sample` or an unused `subject`, belongs
+in `drop_cols`.
 
 A fuller module→function map (survival, networks, WGCNA, power, ssGSEA, ANCOVA/mixed ANOVA,
 decomposition) is in [`references/acore_api.md`](references/acore_api.md).

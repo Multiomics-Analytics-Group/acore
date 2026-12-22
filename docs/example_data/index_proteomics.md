@@ -34,11 +34,11 @@ import pandas as pd
 df = pd.read_csv(
     "https://raw.githubusercontent.com/Multiomics-Analytics-Group/acore/refs/heads/main/"
     "example_data/alzheimer_proteomics/alzheimer_example_omics_and_clinic.csv",
-    index_col="Sample ID"
+    index_col="Sample ID",
 )
 
-meta = df.iloc[:,:4]
-omics= df.drop(meta.columns, axis=1)
+meta = df.iloc[:, :4]
+omics = df.drop(meta.columns, axis=1)
 ```
 
 ```{toctree}

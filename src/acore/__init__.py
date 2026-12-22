@@ -15,6 +15,9 @@ from . import (
     io,
     multiple_testing,
     normalization,
+    permutation_test,
+    types,
+    utils,
 )
 
 __all__ = [
@@ -31,5 +34,8 @@ __all__ = [
     "io",
     "multiple_testing",
     "normalization",
+    "permutation_test",
+    "types",
+    "utils",
 ]
 __version__ = version("acore")

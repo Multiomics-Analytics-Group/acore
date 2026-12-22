@@ -284,7 +284,7 @@ df
 #
 # Note: If you do not have metadata that contains the order in which samples and QCs
 # were run, you can use the second method explained in this notebook,
-# [CPCA](#common-principal-components-analysis-based-drift-correction).
+# [CPCA](#2-common-principal-components-analysis-based-drift-correction).
 
 # %%
 sample_order = pd.read_csv(

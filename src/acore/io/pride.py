@@ -8,12 +8,12 @@ from .ftp import download_from_ftp
 
 
 def download_PRIDE_data(
-    pxd_id,
-    file_name,
-    to=".",
-    user="",
-    password="",
-    date_field="publicationDate",
+    pxd_id: str,
+    file_name: str,
+    to: str | Path = ".",
+    user: str = "",
+    password: str = "",
+    date_field: str = "publicationDate",
     overwrite: bool = False,
 ) -> dict:
     """
@@ -25,7 +25,7 @@ def download_PRIDE_data(
 
     :param str pxd_id: PRIDE project identifier (id. PXD013599).
     :param str file_name: name of the file to dowload
-    :param str to: local directory where the file should be downloaded
+    :param str | Path to: local directory where the file should be downloaded
     :param str user: username to access biomedical database server if required.
     :param str password: password to access biomedical database server if required.
     :param str date_field: projects deposited in PRIDE are search based on date, either
@@ -39,7 +39,19 @@ def download_PRIDE_data(
     url_pride_api = "http://www.ebi.ac.uk/pride/ws/archive/v3/projects/" + pxd_id
     data = None
     r = requests.get(url_pride_api, timeout=60)
+    try:
+        r.raise_for_status()
+    except requests.HTTPError as error:
+        raise RuntimeError(
+            f"PRIDE request for project {pxd_id!r} failed ({url_pride_api}): {error}"
+        ) from error
     data = r.json()
+    if date_field not in data:
+        raise KeyError(
+            f"PRIDE project {pxd_id!r} has no field {date_field!r}. "
+            f"Available fields: {sorted(data)}. Use date_field='publicationDate' "
+            "or 'submissionDate'."
+        )
     submission_date = data[date_field]
     year, month, _ = submission_date.split("-")
 

@@ -1,3 +1,3 @@
-from . import decomposition, missing, variation
+from . import decomposition, missing, qc, variation
 
-__all__ = ["decomposition", "missing", "variation"]
+__all__ = ["decomposition", "missing", "qc", "variation"]

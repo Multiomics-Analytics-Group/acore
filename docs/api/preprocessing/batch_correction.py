@@ -44,7 +44,7 @@ import acore.decomposition
 def plot_umap(X_scaled, y, meta_column=None, random_state=42) -> plt.Axes:
     """Fit and plot UMAP embedding with two components with colors defined by meta_column."""
     embedding = acore.decomposition.umap.run_umap(
-        X_scaled, y, random_state=random_state
+        X_scaled, group=y, random_state=random_state
     )
     if meta_column is None:
         meta_column = y.name
@@ -154,8 +154,8 @@ ax = plot_umap(omics_imp, y)
 # %%time
 X = median_impute(omics)
 X = acore.batch_correction.combat_batch_correction(
-    X.join(y.astype("category")),
-    batch_col=y.name,
+    X,
+    batch_col=y,
 )
 X
 

@@ -1,3 +1,4 @@
+import warnings
 from urllib import error
 
 import pandas as pd
@@ -16,7 +17,16 @@ except ImportError as e:
 Entrez.email = "kg@dtu.dk"
 
 
-def getMedlineAbstracts(idList):
+def _warn_entrez_failure(id_list, error_name, exc):
+    warnings.warn(
+        f"{error_name}: Request to Bio.Entrez for PubMed ids {id_list} failed, "
+        f"returning an empty DataFrame. Error: {exc}",
+        RuntimeWarning,
+        stacklevel=3,
+    )
+
+
+def getMedlineAbstracts(idList: list[str]) -> pd.DataFrame:
     fields = {
         "TI": "title",
         "AU": "authors",
@@ -47,22 +57,22 @@ def getMedlineAbstracts(idList):
             results.append(aux)
 
         abstracts = pd.DataFrame.from_dict(results)
-    except error.URLError as e:
-        print(f"URLError: Request to Bio.Entrez failed. Error: {e}")
     except error.HTTPError as e:
-        print(f"HTTPError: Request to Bio.Entrez failed. Error: {e}")
+        _warn_entrez_failure(idList, "HTTPError", e)
+    except error.URLError as e:
+        _warn_entrez_failure(idList, "URLError", e)
     except Exception as e:  # noqa: BLE001
-        print(f"Request to Bio.Entrez failed. Error: {e}")
+        _warn_entrez_failure(idList, type(e).__name__, e)
 
     return abstracts
 
 
 def get_publications_abstracts(
-    data,
-    publication_col="publication",
-    join_by=None,
-    index="PMID",
-):
+    data: pd.DataFrame,
+    publication_col: str = "publication",
+    join_by: list[str] | None = None,
+    index: str = "PMID",
+) -> pd.DataFrame:
     """
     Accesses NCBI PubMed over the WWW and retrieves the abstracts corresponding
     to a list of one or more PubMed IDs.
