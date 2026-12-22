@@ -42,10 +42,11 @@ jobs:
         run: |
           pre-commit run nbstripout --all-files --show-diff-on-failure
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         python-version: ["3.12", "3.14"]
+        os: ["ubuntu-latest", "macOS-latest", "windows-latest"]
       fail-fast: false
     steps:
       - uses: actions/checkout@v4
