@@ -211,7 +211,9 @@ def test_repeated_measures_anova_warns_when_it_fails():
 
     # When calculating
     with pytest.warns(RuntimeWarning, match="column: x"):
-        result = dr_tests.calculate_repeated_measures_anova(df, "x")
+        result = dr_tests.calculate_repeated_measures_anova(
+            df, "x", subject="subject", within="within"
+        )
 
     # Then NaN values are still returned
     assert result[0] == "x"

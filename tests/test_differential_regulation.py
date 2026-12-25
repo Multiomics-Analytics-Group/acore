@@ -528,7 +528,7 @@ class TestDropColsOptional(unittest.TestCase):
 
         # When the test is run
         with self.assertRaises(ValueError) as error:
-            dr.run_anova(df, subject="subject", drop_cols=["protein"])
+            dr.run_anova(df, group="group", subject="subject", drop_cols=["protein"])
 
         # Then the message says that no measurement column is left
         self.assertIn("no measurement columns left", str(error.exception))
@@ -544,6 +544,7 @@ class TestDropColsOptional(unittest.TestCase):
         with self.assertRaises(ValueError) as error:
             dr.run_ancova(
                 df,
+                group="group",
                 covariates=["age"],
                 subject="subject",
                 drop_cols=["protein"],
