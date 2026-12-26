@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import pandas as pd
 
-from acore.utils import columns_to_drop, metadata_column, resolve_metadata
+from acore.utils import (
+    columns_to_drop,
+    metadata_column,
+    numeric_features,
+    resolve_metadata,
+)
 
 # PyPI pycombat as described in the docstring was never used:
 # https://pypi.org/project/pycombat/
@@ -27,7 +32,8 @@ def combat_batch_correction(
 
     :param data: pandas.DataFrame with samples as rows and protein identifiers as columns.
                  Columns that are not numbers, such as 'sample' and 'group', are kept
-                 unchanged in the result, unless listed in ``drop_cols``.
+                 unchanged in the result, with a warning, unless listed in
+                 ``drop_cols``.
                  It must have no missing values (NaN): otherwise the call fails with
                  ``The count matrix contains NaN values``. Run an imputation first, for
                  example ``imputation_KNN``, and pass its result here, not the original
@@ -66,7 +72,7 @@ def combat_batch_correction(
     if batch_column is not None:
         excluded.append(batch_column)
     df = data.drop(columns=excluded)
-    df_numeric = df.select_dtypes("number")
+    df_numeric = numeric_features(df, returned=True)
     num_batches = batches.nunique(dropna=False)
     if df_numeric.empty:
         raise ValueError("No numeric columns found in data.")

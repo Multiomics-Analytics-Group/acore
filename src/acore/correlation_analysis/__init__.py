@@ -87,9 +87,9 @@ def run_correlation(
     :param df: pandas dataframe with samples as rows and features as columns.
     :param subject: subject column or Series indexed by samples. Keep it ``None``
         (the default) unless you want a repeated measures correlation, used when every
-        subject appears in more than one row. With ``None``, text columns such as
-        'sample' or 'subject' are skipped by ``numeric_only``; list a numeric
-        non-measurement column in ``drop_cols``. Note: with fewer than 200
+        subject appears in more than one row. With ``None``, non-numeric columns such
+        as 'sample' or 'subject' are skipped by ``numeric_only`` with a warning; list
+        them, and any numeric non-measurement column, in ``drop_cols``. Note: with fewer than 200
         columns and more than two subjects, the repeated measures route fails with
         ``KeyError: None of [Index([1.0, 0.0, ...])] are in the [columns]`` (the 1.0
         and 0.0 are the 'rejected' flags of the result).
@@ -103,7 +103,7 @@ def run_correlation(
     :param str correction: type of correction see apply_pvalue_correction for methods
     :param drop_cols: metadata columns to exclude from correlation.
     :param bool numeric_only: if True, only numeric columns are considered
-                for correlation calculation.
+                for correlation calculation, and a warning names the others.
     :param bool dropna: if True, columns with NaN values are dropped before
                 correlation calculation.
     :return: Pandas dataframe with columns: 'node1', 'node2', 'weight',
@@ -138,7 +138,7 @@ def run_correlation(
     if dropna:
         df = df.dropna(axis=1, how="any")
     if numeric_only:
-        df = df.select_dtypes(include="number")
+        df = utils.numeric_features(df)
     if df.empty:
         raise ValueError("Input dataframe has no data.")
 

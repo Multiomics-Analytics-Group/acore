@@ -5,7 +5,12 @@ import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 
-from acore.utils import columns_to_drop, metadata_column, resolve_metadata
+from acore.utils import (
+    columns_to_drop,
+    metadata_column,
+    numeric_features,
+    resolve_metadata,
+)
 
 
 def _get_annotations(data, annotation_cols):
@@ -53,7 +58,7 @@ def _prepare_embedding(data, group, drop_cols, annotation_cols, dropna):
     group_column = metadata_column(data, groups) if group is not None else None
     if group_column is not None:
         non_feature_cols.add(group_column)
-    features = data.drop(columns=list(non_feature_cols)).select_dtypes("number")
+    features = numeric_features(data.drop(columns=list(non_feature_cols)), stacklevel=4)
     if dropna:
         features = features.dropna(axis=1)
     return features, groups, annotations
@@ -101,9 +106,9 @@ def run_pca(
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is [] if None. Drop the identifier columns that are
                            not measurements, such as 'sample' and 'subject'.
-                           Names that are not columns are ignored with a warning, and
-                           text columns are never used as features, so list only
-                           numeric columns that are not measurements, such as 'age'.
+                           Names that are not columns are ignored with a warning.
+                           Non-numeric columns left over are not used as features, with
+                           a warning; numeric ones such as 'age' are used, so list them.
     :param group: group column or Series indexed by samples. Use None for unlabelled
                   samples (the default).
                   A table returned by ``combat_batch_correction`` has no batch
@@ -207,9 +212,10 @@ def run_tsne(
     :param data: pandas dataframe with samples as rows and protein identifiers as columns
                  (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: column labels to be dropped from the dataframe. Names that are
-                           not columns are ignored with a warning, and text columns are
-                           never used as features, so list only numeric columns that are
-                           not measurements, such as 'age'. Default is [] if None.
+                           not columns are ignored with a warning. Non-numeric columns
+                           left over are not used as features, with a warning; numeric
+                           ones such as 'age' are used, so list them. Default is [] if
+                           None.
     :param group: group column or Series indexed by samples. Use None for unlabelled
                   samples (the default).
     :param int components: dimension of the embedded space, at least 1. The columns
@@ -313,9 +319,9 @@ def run_umap(
                  (with additional columns 'group', 'sample' and 'subject').
     :param list drop_cols: column labels to be dropped from the dataframe.
                            Default is [] if None.
-                           Names that are not columns are ignored with a warning, and
-                           text columns are never used as features, so list only
-                           numeric columns that are not measurements, such as 'age'.
+                           Names that are not columns are ignored with a warning.
+                           Non-numeric columns left over are not used as features, with
+                           a warning; numeric ones such as 'age' are used, so list them.
     :param group: group column or Series indexed by samples. Use None for unlabelled
                   samples (the default).
     :param list annotation_cols: list of columns to be added in the scatter plot annotation.

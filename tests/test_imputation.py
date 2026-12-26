@@ -295,11 +295,27 @@ def test_imputation_KNN_drop_cols_not_imputed():
             "A": [1.0, 2.0, nan, 4.0],
             "B": [10.0, nan, 12.0, 13.0],
             "meta": [1.0, nan, 3.0, 4.0],
+            "sample": ["s1", "s2", "s3", "s4"],
         }
     )
-    result = imputation_KNN(df, drop_cols=["meta"], cutoff=0.3, alone=False)
+    result = imputation_KNN(df, drop_cols=["meta", "sample"], cutoff=0.3, alone=False)
     assert not result[["A", "B"]].isna().any().any()
-    assert result["meta"].isna().sum() == 1  # left untouched
+    assert list(result.columns) == ["A", "B"]
+
+
+def test_imputation_KNN_keeps_column_order_and_group_first():
+    df = pd.DataFrame(
+        {
+            "label": ["a", "b", "c", "d"],
+            "A": [1.0, 2.0, nan, 4.0],
+            "group": ["X", "X", "Y", "Y"],
+            "B": [10.0, nan, nan, nan],
+        }
+    )
+    with pytest.warns(UserWarning, match=r"\['label'\] .* returned unchanged"):
+        result = imputation_KNN(df, group="group", cutoff=0.3)
+    # alone=True drops B, which has no value in group Y to impute from
+    assert list(result.columns) == ["group", "label", "A"]
 
 
 def test_imputation_KNN_no_missing_unchanged():
@@ -372,6 +388,26 @@ def test_imputation_mixed_norm_KNN_with_group_and_drop_cols():
     assert "subject" not in result.columns
 
 
+def test_imputation_mixed_norm_KNN_warns_once_at_the_caller():
+    df = pd.DataFrame(
+        {
+            "sample": ["s1", "s2", "s3", "s4", "s5", "s6"],
+            "A": [1.0, 2.0, nan, 4.0, 5.0, nan],
+            "B": [10.0, nan, 12.0, 13.0, nan, 15.0],
+            "group": ["X", "X", "X", "Y", "Y", "Y"],
+        }
+    )
+    with pytest.warns(UserWarning, match=r"\['sample'\]") as record:
+        result = imputation_mixed_norm_KNN(
+            df, group="group", cutoff=0.3, random_state=42
+        )
+    (warning,) = [w for w in record if "Non-numeric" in str(w.message)]
+    assert warning.filename == __file__
+    assert list(result.columns) == ["group", "sample", "A", "B"]
+    assert result["sample"].tolist() == df["sample"].tolist()
+    assert result[["A", "B"]].notna().all().all()
+
+
 def test_imputation_mixed_norm_KNN_drop_cols_none_with_group():
     df = pd.DataFrame(
         {
@@ -433,7 +469,7 @@ def test_median_impute_drop_cols():
     pd.testing.assert_frame_equal(df, original)
 
 
-def test_median_impute_raises_on_non_numeric_columns():
+def test_median_impute_keeps_non_numeric_columns():
     df = pd.DataFrame(
         {
             "text": ["1", "2", "3"],
@@ -441,10 +477,13 @@ def test_median_impute_raises_on_non_numeric_columns():
             "flag": [True, False, True],
         }
     )
-    with pytest.raises(ValueError, match=r"\['text', 'flag'\]"):
-        median_impute(df)
-    with pytest.raises(ValueError, match=r"\['flag'\]"):
-        median_impute(df, drop_cols=["text"])
+    with pytest.warns(UserWarning, match=r"\['text', 'flag'\] .* returned unchanged"):
+        result = median_impute(df)
+    expected = df.assign(A=[1.0, 2.0, 3.0])
+    pd.testing.assert_frame_equal(result, expected)
+    with pytest.warns(UserWarning, match=r"\['flag'\]"):
+        result = median_impute(df, drop_cols=["text"])
+    assert list(result.columns) == ["A", "flag"]
 
 
 def test_median_impute_all_columns_dropped():
@@ -478,6 +517,31 @@ def test_median_impute_group_errors():
         median_impute(df, group="missing")
     with pytest.raises(ValueError, match="group"):
         median_impute(df, group="group", drop_cols=["group"])
+
+
+@pytest.mark.parametrize(
+    "impute",
+    [
+        median_impute,
+        imputation_KNN,
+        imputation_mixed_norm_KNN,
+        imputation_normal_distribution,
+        imputation_zeros,
+        imputation_half_minimum,
+    ],
+)
+@pytest.mark.parametrize("as_series", [False, True])
+def test_group_listed_in_drop_cols_raises(impute, as_series):
+    df = pd.DataFrame(
+        {
+            "group": ["a", "a", "b", "b"],
+            "sample": ["s1", "s2", "s3", "s4"],
+            "A": [1.0, nan, 3.0, 4.0],
+        }
+    )
+    group = df["group"] if as_series else "group"
+    with pytest.raises(ValueError, match=r"group='group' is also listed in drop_cols"):
+        impute(df, drop_cols=["group", "sample"], group=group)
 
 
 def test_median_impute_numeric_columns_do_not_warn(small_data, caplog):

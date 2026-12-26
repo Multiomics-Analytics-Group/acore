@@ -117,7 +117,7 @@ group: str = "collection_site"
 subject_col: str = "Sample ID"
 drop_cols: list[str] = ["AD"]
 factor_and_covars: list[str] = [group, *covariates]
-# metadata columns which are not imputed, but kept in the data (besides the group)
+# metadata columns which are not imputed and left out of the result (unlike the group)
 meta_cols: list[str] = [*covariates, *drop_cols]
 group_label: Optional[str] = "site"  # optional: rename target variable
 

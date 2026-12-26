@@ -10,7 +10,12 @@ from __future__ import annotations
 
 import pandas as pd
 
-from acore.utils import columns_to_drop, metadata_column, resolve_metadata
+from acore.utils import (
+    columns_to_drop,
+    metadata_column,
+    numeric_features,
+    resolve_metadata,
+)
 
 from .strategies import (
     linear_normalization,
@@ -81,8 +86,8 @@ def normalize_data(
     data, but keeps the non-numeric columns in the output DataFrame.
 
     :param data: DataFrame with the data to be normalized (samples x features).
-        Text columns such as 'sample' or 'group' can stay in the table, they are kept
-        unchanged in the result, and there is no ``drop_cols`` parameter.
+        Non-numeric columns such as 'sample' or 'group' that are not in ``drop_cols``
+        are kept unchanged in the result, with a warning.
     :param str method: normalization method to choose among: median (default),
                        median_polish, median_zero, quantile, linear, zscore
     :param str normalize: whether the normalization should be done by 'features' (columns)
@@ -95,12 +100,8 @@ def normalize_data(
         result = normalize_data(data, method='median_polish')
     """
     data = data.drop(columns=columns_to_drop(data, drop_cols, "drop_cols"))
-    numeric_cols = data.select_dtypes(
-        include=["int64", "float64"]
-    )  # ! too restrictive?
-    non_numeric_cols = data.select_dtypes(
-        exclude=["int64", "float64"]
-    )  # ! too restrictive?
+    numeric_cols = numeric_features(data, returned=True)
+    non_numeric_cols = data.drop(columns=numeric_cols.columns)
     if numeric_cols.empty:
         raise ValueError("No numeric columns found in data.")
 
